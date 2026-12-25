@@ -1,6 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
+import { getSession } from '@/lib/auth/session';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Container } from '@/components/ui/Container';
@@ -16,8 +18,26 @@ interface PageProps {
 }
 
 export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
+  const session = await getSession();
+  if (!session) {
+    redirect('/login');
+  }
+
   const { orderId } = await searchParams;
-  const order = orderId ? getOrderById(orderId) : undefined;
+  if (!orderId) {
+    redirect('/learning/orders');
+  }
+
+  const order = await getOrderById(orderId);
+  if (!order) {
+    redirect('/learning/orders');
+  }
+
+  // Security guard: Fail closed on cross-user order snooping
+  if (order.studentId !== session.user.id && session.user.role !== 'admin') {
+    redirect('/learning');
+  }
+
   const isCompleted = order?.status === 'completed';
 
   return (

@@ -16,7 +16,8 @@ export type TechIconType =
   | 'ai-engineer'
   | 'agentic-ai'
   | 'azure-devops'
-  | 'business-analyst';
+  | 'microsoft-fabric'
+  | 'databricks';
 
 interface CourseTechIconProps {
   type: TechIconType;
@@ -31,52 +32,56 @@ const REAL_TECH_LOGOS: Record<
   { src: string; alt: string }
 > = {
   excel: {
-    src: '/logos/tools/excel.svg',
+    src: '/images/program-logos/excel.svg',
     alt: 'Microsoft Excel',
   },
   sql: {
-    src: '/logos/tools/postgresql.svg',
-    alt: 'SQL (PostgreSQL)',
+    src: '/images/program-logos/postgresql.svg',
+    alt: 'PostgreSQL SQL',
   },
   'power-bi': {
-    src: '/logos/tools/powerbi.svg',
+    src: '/images/program-logos/power-bi.svg',
     alt: 'Microsoft Power BI',
   },
   tableau: {
-    src: '/logos/tools/tableau.svg',
+    src: '/images/program-logos/tableau.svg',
     alt: 'Tableau',
   },
   'data-analytics': {
-    src: '/logos/tools/pandas.svg',
-    alt: 'Pandas & Data Analytics',
+    src: '/logos/tools/ai-analytics-dashboard.svg',
+    alt: 'Data Analytics with Gen AI',
   },
   python: {
-    src: '/logos/tools/python.svg',
+    src: '/images/program-logos/python.svg',
     alt: 'Python',
   },
   'ai-ml': {
-    src: '/logos/tools/scikit-learn.svg',
-    alt: 'Scikit-Learn Machine Learning',
+    src: '/logos/tools/ai-brain-network.svg',
+    alt: 'AI & Machine Learning',
   },
   'data-science': {
-    src: '/logos/tools/jupyter.svg',
-    alt: 'Jupyter & Data Science',
+    src: '/logos/tools/ai-analytics-brain.svg',
+    alt: 'Data Science with Gen AI',
   },
   'ai-engineer': {
-    src: '/logos/tools/openai.svg',
-    alt: 'OpenAI AI Engineer',
+    src: '/images/program-logos/openai.svg',
+    alt: 'OpenAI',
   },
   'agentic-ai': {
-    src: '/logos/tools/langchain.svg',
-    alt: 'LangChain Agentic AI',
+    src: '/images/program-logos/agentic-ai.svg',
+    alt: 'Gen AI with Agentic AI',
   },
   'azure-devops': {
-    src: '/logos/tools/azure-devops.svg',
+    src: '/images/program-logos/azure-devops.svg',
     alt: 'Microsoft Azure DevOps',
   },
-  'business-analyst': {
-    src: '/logos/tools/jira.svg',
-    alt: 'Atlassian Jira Business Analyst',
+  'microsoft-fabric': {
+    src: '/images/program-logos/microsoft-fabric.svg',
+    alt: 'Microsoft Fabric Data Engineer',
+  },
+  databricks: {
+    src: '/images/program-logos/databricks.svg',
+    alt: 'Databricks',
   },
 };
 

@@ -35,6 +35,29 @@ export function generateToken(bytes = 32): string {
 }
 
 /**
+ * Deterministically hash a single-use password reset token using SHA-256.
+ * Only the hash is stored in the database; the raw token is never persisted.
+ */
+export function hashResetToken(rawToken: string): string {
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
+}
+
+/**
+ * Generate a cryptographically secure 6-digit numeric OTP using crypto.randomInt.
+ */
+export function generateOtpCode(): string {
+  return crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
+}
+
+/**
+ * Hash a 6-digit OTP bound to its unique token record ID using SHA-256.
+ * Ensures raw OTPs are never stored and hashes cannot collide across records.
+ */
+export function hashOtpCode(tokenId: string, otpCode: string): string {
+  return crypto.createHash('sha256').update(`${tokenId}:${otpCode}`).digest('hex');
+}
+
+/**
  * Sign payload using HMAC-SHA256 for secure session cookies.
  */
 export function signPayload(payload: object, secret: string): string {

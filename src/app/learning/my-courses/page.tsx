@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { requireAuth } from '@/lib/auth/session';
-import { getEnrollmentsByStudentId, getDatabase } from '@/lib/db';
+import { getStudentLiveTraining, getStudentELearning } from '@/lib/db';
 import { Container } from '@/components/ui/Container';
 import { MyLearningTabsView, EnrolledProgramItem } from '@/components/learning/MyLearningTabsView';
 
@@ -12,45 +12,36 @@ export const metadata = {
 
 export default async function MyCoursesPage() {
   const user = await requireAuth();
-  const db = getDatabase();
 
-  const enrollments = getEnrollmentsByStudentId(user.id);
-  const items: EnrolledProgramItem[] = enrollments
-    .map((enr) => {
-      const course = db.courses.find((c) => c.id === enr.courseId);
-      if (!course) return null;
+  const [liveTrainings, eLearningCourses] = await Promise.all([
+    getStudentLiveTraining(user.id),
+    getStudentELearning(user.id),
+  ]);
 
-      // Match live batch if applicable
-      const batch =
-        (db.liveBatches || []).find((b) => b.id === enr.batchId) ||
-        (db.liveBatches || []).find((b) => b.courseId === course.id);
-
-      // Calculate attendance rate for live batch
-      const studentAttendance = (db.attendanceRecords || []).filter(
-        (ar) => ar.batchId === batch?.id && ar.studentId === user.id
-      );
-      const totalSessions = studentAttendance.length;
-      const presentSessions = studentAttendance.filter((ar) => ar.status === 'present').length;
-      const attendanceRate = totalSessions > 0 ? Math.round((presentSessions / totalSessions) * 100) : 100;
-
-      // Calculate lesson progress for self-paced video track
-      const totalLessons = db.lessons.filter((l) => l.courseId === enr.courseId).length;
-      const completedLessons = db.lessonProgress.filter(
-        (lp) => lp.studentId === user.id && lp.courseId === enr.courseId && lp.isCompleted
-      ).length;
-      const completionPercentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-
-      return {
-        enrollment: enr,
-        course,
-        batch,
-        attendanceRate,
-        totalLessons,
-        completedLessons,
-        completionPercentage,
-      };
-    })
-    .filter(Boolean) as EnrolledProgramItem[];
+  const items: EnrolledProgramItem[] = [
+    ...liveTrainings
+      .filter((t): t is NonNullable<typeof t> => Boolean(t))
+      .map((t) => ({
+        enrollment: t.enrollment,
+        course: t.course,
+        batch: t.batch,
+        attendanceRate: t.attendanceRate,
+        totalLessons: 0,
+        completedLessons: 0,
+        completionPercentage: 0,
+      })),
+    ...eLearningCourses
+      .filter((e): e is NonNullable<typeof e> => Boolean(e))
+      .map((e) => ({
+        enrollment: e.enrollment,
+        course: e.course,
+        batch: undefined,
+        attendanceRate: 100,
+        totalLessons: e.totalLessons,
+        completedLessons: e.completedLessons,
+        completionPercentage: e.completionPercentage,
+      })),
+  ];
 
   return (
     <div className="py-8 sm:py-12 bg-[#F8FAFA] min-h-[85vh]">

@@ -10,6 +10,7 @@ import {
   toggleBatchPublishAction,
   recordBatchAttendanceAction,
 } from '@/app/actions/admin';
+import { useDialog } from '@/components/ui/AppDialogProvider';
 
 interface Instructor {
   id: string;
@@ -30,6 +31,7 @@ export function LiveBatchesView({
   instructors,
   batchEnrollments,
 }: LiveBatchesViewProps) {
+  const dialog = useDialog();
   const [batches, setBatches] = useState<LiveBatch[]>(initialBatches);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingBatch, setEditingBatch] = useState<LiveBatch | null>(null);
@@ -166,7 +168,14 @@ export function LiveBatchesView({
   };
 
   const handleDeleteBatch = async (batchId: string) => {
-    if (!confirm('Are you sure you want to delete this cohort batch?')) return;
+    const confirmed = await dialog.confirm({
+      title: 'Delete Cohort Batch',
+      message: 'Are you sure you want to permanently delete this cohort batch?',
+      confirmLabel: 'Delete Batch',
+      cancelLabel: 'Cancel',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     setLoading(true);
     setFeedback(null);
     try {

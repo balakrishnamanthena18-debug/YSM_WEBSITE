@@ -1,4 +1,6 @@
 import React from 'react';
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/auth/session';
 import { getAllOrders, getAllUsers } from '@/lib/db';
 
 export const metadata = {
@@ -7,6 +9,11 @@ export const metadata = {
 };
 
 export default async function AdminOrdersPage() {
+  const session = await getSession();
+  if (!session || session.user.role !== 'admin') {
+    redirect('/admin/courses');
+  }
+
   const orders = await getAllOrders();
   const users = await getAllUsers();
 

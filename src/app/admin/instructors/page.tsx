@@ -8,8 +8,7 @@ export const metadata = {
 };
 
 export default async function AdminInstructorsPage() {
-  const instructors = getAllInstructors();
-  const courses = getAllCourses();
+  const [instructors, courses] = await Promise.all([getAllInstructors(), getAllCourses()]);
 
   return (
     <div className="p-6 sm:p-8 space-y-6">

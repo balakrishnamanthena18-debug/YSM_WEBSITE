@@ -64,7 +64,7 @@ export async function generateMetadata({
 export default async function CoursePage({ params }: PageProps) {
   const { slug } = await params;
   const course = getCourseBySlug(slug);
-  const dbCourse = getDbCourseBySlug(slug);
+  const dbCourse = await getDbCourseBySlug(slug);
 
   if (!course && !dbCourse) {
     notFound();

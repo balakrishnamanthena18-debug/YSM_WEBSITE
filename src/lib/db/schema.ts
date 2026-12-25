@@ -55,6 +55,24 @@ export interface AttendanceRecord {
   createdAt: string;
 }
 
+export interface LiveSession {
+  id: string;
+  batchId: string;
+  sessionNumber: number;
+  title: string;
+  sessionDate: string; // "YYYY-MM-DD"
+  startTime: string; // e.g. "07:00 AM"
+  endTime: string; // e.g. "08:30 AM"
+  meetingPlatform: 'zoom' | 'google_meet' | 'microsoft_teams' | 'custom';
+  meetingLink?: string; // Private: only visible to assigned enrolled students / instructors
+  meetingId?: string;
+  meetingPasscode?: string;
+  status: 'scheduled' | 'live' | 'completed' | 'cancelled';
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type EnrollmentSource =
   | 'purchase'
   | 'manual_admin'
@@ -94,6 +112,7 @@ export interface User {
   role: UserRole;
   avatarUrl?: string;
   isActive: boolean;
+  sessionVersion?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -116,6 +135,17 @@ export interface InstructorProfile {
   expertise: string[];
   assignedCourseIds: string[];
   updatedAt: string;
+}
+
+export interface InstructorViewRecord {
+  id: string; // User ID
+  name: string;
+  email: string;
+  title: string;
+  bio: string;
+  expertise: string[];
+  avatarUrl?: string;
+  assignedCourseIds: string[];
 }
 
 export interface CourseCategory {
@@ -536,6 +566,17 @@ export interface AuditLog {
   createdAt: string;
 }
 
+export interface PasswordResetToken {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: string;
+  usedAt?: string;
+  failedAttempts?: number;
+  maxAttempts?: number;
+  createdAt: string;
+}
+
 /**
  * Root Database Document Structure
  */
@@ -546,6 +587,7 @@ export interface LMSDatabase {
   categories: CourseCategory[];
   courses: Course[];
   liveBatches: LiveBatch[];
+  liveSessions?: LiveSession[];
   batchEnrollments: BatchEnrollment[];
   attendanceRecords: AttendanceRecord[];
   sections: CourseSection[];
@@ -568,4 +610,5 @@ export interface LMSDatabase {
   notifications: Notification[];
   announcements: Announcement[];
   auditLogs: AuditLog[];
+  passwordResetTokens?: PasswordResetToken[];
 }

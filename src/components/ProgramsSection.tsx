@@ -16,12 +16,16 @@ export function ProgramsSection() {
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] =
     useState<ProgramCategorySlug>('all');
+  const [isExpanded, setIsExpanded] = useState(false);
   const [hasScrolledIntoView, setHasScrolledIntoView] = useState(false);
 
   const coursesGridRef = useRef<HTMLDivElement>(null);
 
   // Filter courses based on active category
   const displayedCourses = getCoursesByCategory(selectedCategory);
+  const visibleCourses = isExpanded
+    ? displayedCourses
+    : displayedCourses.slice(0, 8);
   const activeCategoryMeta = PROGRAM_CATEGORIES.find(
     (c) => c.id === selectedCategory
   );
@@ -90,123 +94,59 @@ export function ProgramsSection() {
     };
   }, [router]);
 
-  // Bottom "View All Programs" handler
-  const handleViewAllPrograms = () => {
-    setSelectedCategory('all');
-    if (coursesGridRef.current) {
-      coursesGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Toggle "View All Programs" / "Show Less" without resetting category filter
+  const handleToggleExpand = () => {
+    if (isExpanded) {
+      setIsExpanded(false);
+      if (coursesGridRef.current) {
+        coursesGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      setIsExpanded(true);
     }
   };
 
   return (
     <section
       id="programs"
-      className="relative pt-10 sm:pt-12 md:pt-14 pb-20 sm:pb-24 lg:pb-28 bg-gradient-to-b from-[#FFFFFF] via-[#F4FAF9] to-[#FFFFFF] overflow-hidden"
+      className="relative pt-14 sm:pt-16 md:pt-20 pb-20 sm:pb-24 bg-[#FFFFFF]"
       aria-labelledby="course-explorer-heading"
     >
       {/* Anchors for #courses links */}
       <div id="courses" className="absolute -top-24" aria-hidden="true" />
-      {/* Subtle Background Architectural Grid Pattern */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(to_right,rgba(0,107,104,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,107,104,0.04)_1px,transparent_1px)] [background-size:48px_48px]"
-        aria-hidden="true"
-      />
 
-      {/* Slowly Shifting Teal Radial Lighting Blooms */}
-      <div
-        className="pointer-events-none absolute -top-16 right-[8%] w-[560px] h-[560px] rounded-full bg-[#12AFA8]/6 blur-[130px] animate-bg-breathe"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute bottom-12 left-[5%] w-[480px] h-[480px] rounded-full bg-[#006B68]/5 blur-[120px]"
-        aria-hidden="true"
-      />
-
-      <Container className="relative z-10">
+      <Container>
         {/* =========================================================================
-            1. HERO INTRODUCTION: Left Content + Right 3D Tech Illustration
-            Proportionately balanced with tight vertical rhythm after preceding logo strip
+            1. EDITORIAL SECTION HEADER + ILLUSTRATION
             ========================================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-14 items-center">
-          
-          {/* Left Column: Eyebrow, Main Heading, Supporting Text, 3 Key Benefits (7 cols) */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-left">
-            {/* Eyebrow */}
-            <div className="animate-hero-fade inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#006B68]/8 border border-[#006B68]/18 text-[#006B68]">
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em]">
-                MASTER TOMORROW&apos;S TECHNOLOGY
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-7 space-y-5 text-left">
+            <div className="flex items-center gap-3">
+              <span className="h-[2px] w-6 bg-[#16B6B8]" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#176B68]">
+                Programs &amp; Certifications
               </span>
             </div>
 
-            {/* Main Heading (prominent without consuming excessive vertical space) */}
             <h2
               id="course-explorer-heading"
-              className="animate-hero-fade delay-1 text-[32px] sm:text-[38px] md:text-[44px] lg:text-[46px] xl:text-[50px] font-bold tracking-tight text-[#071B1C] leading-[1.12]"
+              className="text-[30px] sm:text-[38px] md:text-[42px] font-bold tracking-tight text-[#111817] leading-[1.12]"
             >
-              Build Skills for the <span className="text-[#006B68]">AI-Powered Future</span>
+              Specialized tracks in Data, AI, and Cloud Engineering.
             </h2>
 
-            {/* Supporting Text */}
-            <p className="animate-hero-fade delay-2 text-[15px] sm:text-[16.5px] leading-[1.62] text-[#071B1C]/75 font-normal max-w-xl">
-              Explore industry-focused programs in data analytics, artificial intelligence, programming, and cloud engineering—designed to help you develop practical, job-ready skills.
+            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#586765] font-normal max-w-xl">
+              Choose a structured live cohort or self-paced e-learning track. Every program includes practical lab manuals and direct instructor guidance.
             </p>
-
-            {/* Three Supporting Benefits Cards with Staggered Entrance & Micro-Interactions */}
-            <div className="animate-hero-fade delay-3 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
-              {/* Benefit 1 */}
-              <div className="group flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md hover:border-[#006B68]/30 hover:-translate-y-1 transition-all duration-300">
-                <span className="w-8 h-8 rounded-lg bg-[#006B68]/10 text-[#006B68] flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                  </svg>
-                </span>
-                <div>
-                  <h3 className="text-[13px] font-bold text-[#071B1C] leading-tight group-hover:text-[#006B68] transition-colors">Practical Curriculum</h3>
-                  <p className="text-[11px] text-[#071B1C]/65 leading-tight mt-0.5">Designed by Industry Experts</p>
-                </div>
-              </div>
-
-              {/* Benefit 2 */}
-              <div className="group flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md hover:border-[#008F8B]/30 hover:-translate-y-1 transition-all duration-300">
-                <span className="w-8 h-8 rounded-lg bg-[#12AFA8]/12 text-[#008F8B] flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="16 18 22 12 16 6" />
-                    <polyline points="8 6 2 12 8 18" />
-                  </svg>
-                </span>
-                <div>
-                  <h3 className="text-[13px] font-bold text-[#071B1C] leading-tight group-hover:text-[#008F8B] transition-colors">Real-World Projects</h3>
-                  <p className="text-[11px] text-[#071B1C]/65 leading-tight mt-0.5">Build Job-Ready Skills</p>
-                </div>
-              </div>
-
-              {/* Benefit 3 */}
-              <div className="group flex items-start gap-3 p-3.5 rounded-xl bg-white border border-[#E3ECEA] shadow-xs hover:shadow-md hover:border-[#176B68]/30 hover:-translate-y-0.5 transition-all duration-300">
-                <span className="w-8 h-8 rounded-lg bg-[#16B6B8]/15 text-[#176B68] flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                    <polyline points="22 4 12 14.01 9 11.01" />
-                  </svg>
-                </span>
-                <div>
-                  <h3 className="text-[13px] font-bold text-[#111817] leading-tight group-hover:text-[#176B68] transition-colors">Career Support</h3>
-                  <p className="text-[11px] text-[#586765] leading-tight mt-0.5">Guidance for Your Growth</p>
-                </div>
-              </div>
-            </div>
           </div>
 
-          {/* Right Column: 3D Art-Directed Technology Illustration with entrance scale (5 cols) */}
-          <div className="lg:col-span-5 w-full animate-hero-image delay-2">
+          <div className="lg:col-span-5 w-full">
             <CourseExplorerIllustration />
           </div>
-
         </div>
 
         {/* =========================================================================
-            2. NATURAL TRANSITION INTO COURSE CATALOG & CATEGORY NAVIGATION
-            Deliberate vertical breathing room and structured domain indicator
+            2. CATEGORY NAVIGATION
             ========================================================================= */}
         <div ref={coursesGridRef} className="scroll-mt-24 mt-16 sm:mt-20 md:mt-24 mb-10 sm:mb-12">
           
@@ -218,32 +158,34 @@ export function ProgramsSection() {
               </span>
             </div>
             <div className="text-xs font-medium text-[#006B68]">
-              Showing {displayedCourses.length} of {ALL_12_COURSES.length} specialized tracks
+              {isExpanded || displayedCourses.length <= 4 ? (
+                <span>Showing all {displayedCourses.length} programs</span>
+              ) : (
+                <>
+                  <span className="sm:hidden">
+                    Showing {Math.min(4, displayedCourses.length)} of {displayedCourses.length} programs
+                  </span>
+                  <span className="hidden sm:inline">
+                    {displayedCourses.length <= 8
+                      ? `Showing all ${displayedCourses.length} programs`
+                      : `Showing 8 of ${displayedCourses.length} programs`}
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Horizontal Category Navigation */}
           <nav
-            className="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Filter courses by category"
             role="tablist"
           >
             {PROGRAM_CATEGORIES.map((cat) => {
               const isActive = selectedCategory === cat.id;
-              // Compute dynamic count for badge
               const count =
                 cat.id === 'all'
                   ? ALL_12_COURSES.length
                   : ALL_12_COURSES.filter((c) => c.categories.includes(cat.id)).length;
-
-              const activeStyle = {
-                all: 'bg-[#176B68] text-white shadow-md shadow-[#176B68]/20 border-[#176B68]',
-                'data-analytics': 'bg-[#104E4D] text-white shadow-md shadow-[#104E4D]/20 border-[#104E4D]',
-                'artificial-intelligence': 'bg-[#176B68] text-white shadow-md shadow-[#176B68]/20 border-[#176B68]',
-                programming: 'bg-[#104E4D] text-white shadow-md shadow-[#104E4D]/20 border-[#104E4D]',
-                'cloud-devops': 'bg-[#176B68] text-white shadow-md shadow-[#176B68]/20 border-[#176B68]',
-                'business-strategy': 'bg-[#104E4D] text-white shadow-md shadow-[#104E4D]/20 border-[#104E4D]',
-              }[cat.id];
 
               return (
                 <button
@@ -253,19 +195,17 @@ export function ProgramsSection() {
                   aria-selected={isActive}
                   aria-controls="course-collection-grid"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`inline-flex items-center gap-2 px-4.5 sm:px-5 py-2.5 rounded-full text-xs sm:text-[13px] font-semibold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006B68]/40 ${
-                    isActive
-                      ? `${activeStyle} border`
-                      : 'bg-white hover:bg-slate-50 text-[#071B1C]/80 hover:text-[#006B68] border border-slate-200/90 hover:border-[#006B68]/30 hover:-translate-y-0.5 shadow-xs'
-                  }`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B68]/40 ${isActive
+                    ? 'bg-[#176B68] text-white border border-[#176B68]'
+                    : 'bg-[#F5F9F8] hover:bg-white text-[#111817] hover:text-[#176B68] border border-[#E3ECEA]'
+                    }`}
                 >
                   <span>{cat.label}</span>
                   <span
-                    className={`inline-flex items-center justify-center px-1.5 py-0.2 rounded-full text-[10.5px] font-mono ${
-                      isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-slate-100 text-[#071B1C]/60'
-                    }`}
+                    className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10.5px] font-mono ${isActive
+                      ? 'bg-white/20 text-white'
+                      : 'bg-white text-[#586765]'
+                      }`}
                   >
                     {count}
                   </span>
@@ -277,17 +217,14 @@ export function ProgramsSection() {
 
         {/* Category Description Banner when filtered */}
         {selectedCategory !== 'all' && activeCategoryMeta && (
-          <div className="mb-8 p-4 rounded-xl bg-white border border-[#006B68]/18 shadow-xs flex items-center justify-between gap-4 flex-wrap animate-card-reveal">
-            <div className="flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#006B68]" />
-              <p className="text-xs sm:text-sm text-[#071B1C]/80 font-medium">
-                {activeCategoryMeta.description}
-              </p>
-            </div>
+          <div className="mb-8 p-4 rounded-lg bg-[#F5F9F8] border border-[#E3ECEA] flex items-center justify-between gap-4 flex-wrap">
+            <p className="text-xs sm:text-sm text-[#111817] font-medium">
+              {activeCategoryMeta.description}
+            </p>
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className="text-xs font-semibold text-[#006B68] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#176B68] hover:underline cursor-pointer"
             >
               Reset to All Programs &times;
             </button>
@@ -302,48 +239,70 @@ export function ProgramsSection() {
           id="course-collection-grid"
           role="tabpanel"
           key={selectedCategory}
-          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6 items-stretch transition-opacity duration-700 ${
-            hasScrolledIntoView ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6 items-stretch transition-opacity duration-700 ${hasScrolledIntoView ? 'opacity-100' : 'opacity-0'
+            }`}
         >
-          {displayedCourses.map((course, idx) => (
-            <CourseCard
+          {visibleCourses.map((course, idx) => (
+            <div
               key={course.id}
-              course={course}
-              index={idx}
-            />
+              className={!isExpanded && idx >= 4 ? 'hidden sm:flex' : 'flex'}
+            >
+              <CourseCard course={course} index={idx} />
+            </div>
           ))}
         </div>
 
         {/* =========================================================================
-            4. BOTTOM NAVIGATION: Centered "View All Programs" Button
+            4. BOTTOM NAVIGATION: Centered "View All Programs" / "Show Less" Button
             ========================================================================= */}
-        <div className="mt-14 sm:mt-16 text-center flex flex-col items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={handleViewAllPrograms}
-            className="group inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-white text-[#006B68] border-2 border-[#006B68] hover:bg-[#006B68] hover:text-white transition-all duration-200 font-semibold text-sm sm:text-[15px] tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#006B68]/15 cursor-pointer active:scale-[0.98]"
+        {(displayedCourses.length > 4) && (
+          <div
+            className={`mt-14 sm:mt-16 text-center flex-col items-center justify-center gap-3 ${
+              displayedCourses.length <= 8 && !isExpanded ? 'flex sm:hidden' : 'flex'
+            }`}
           >
-            <span>View All Programs</span>
-            <svg
-              className="w-4 h-4 text-[#006B68] group-hover:text-white transition-transform duration-200 group-hover:translate-x-1"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+            <button
+              type="button"
+              onClick={handleToggleExpand}
+              className="group inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-white text-[#006B68] border-2 border-[#006B68] hover:bg-[#006B68] hover:text-white transition-all duration-200 font-semibold text-sm sm:text-[15px] tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#006B68]/15 cursor-pointer active:scale-[0.98]"
             >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </button>
+              <span>{isExpanded ? 'Show Less' : 'View All Programs'}</span>
+              <svg
+                className={`w-4 h-4 text-[#006B68] group-hover:text-white transition-transform duration-200 ${
+                  isExpanded ? '-rotate-90' : 'group-hover:translate-x-1'
+                }`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
 
-          <span className="text-xs font-mono text-[#071B1C]/50">
-            Showing all 12 enterprise curricula • ISO 9001:2015 Certified
-          </span>
-        </div>
+            <span className="text-xs font-mono text-[#071B1C]/50">
+              {isExpanded || displayedCourses.length <= 4 ? (
+                <span>Showing all {displayedCourses.length} programs</span>
+              ) : (
+                <>
+                  <span className="sm:hidden">
+                    Showing {Math.min(4, displayedCourses.length)} of {displayedCourses.length} programs
+                  </span>
+                  <span className="hidden sm:inline">
+                    {displayedCourses.length <= 8
+                      ? `Showing all ${displayedCourses.length} programs`
+                      : `Showing 8 of ${displayedCourses.length} programs`}
+                  </span>
+                </>
+              )}{' '}
+              &bull; ISO 9001:2015 Certified
+            </span>
+          </div>
+        )}
       </Container>
     </section>
   );

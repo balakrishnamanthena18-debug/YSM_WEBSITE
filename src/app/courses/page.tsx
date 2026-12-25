@@ -17,9 +17,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CoursesMarketplacePage() {
-  const courses = getPublishedCourses();
-  const categories = getCategories();
+export default async function CoursesMarketplacePage() {
+  const [courses, categories] = await Promise.all([getPublishedCourses(), getCategories()]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#111817] selection:bg-[#16B6B8]/20 selection:text-[#176B68]">

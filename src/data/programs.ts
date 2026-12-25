@@ -44,7 +44,8 @@ export interface ProgramCourse {
     | 'ai-engineer'
     | 'agentic-ai'
     | 'azure-devops'
-    | 'business-analyst';
+    | 'microsoft-fabric'
+    | 'databricks';
   curriculum: string[];
   careerRoles: string[];
   inquiryMessage: string;
@@ -360,27 +361,50 @@ export const ALL_12_COURSES: ProgramCourse[] = [
     href: 'https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20would%20like%20to%20inquire%20about%20the%20Azure%20DevOps%20course.',
   },
   {
-    id: 'business-analyst-ai',
+    id: 'microsoft-fabric-data-engineer',
     number: '12',
-    title: 'Business Analyst with AI',
-    slug: 'business-analyst-ai',
-    category: 'Business & Strategy',
-    categorySlug: 'business-strategy',
-    categories: ['business-strategy', 'data-analytics'],
+    title: 'Microsoft Fabric Data Engineer',
+    slug: 'microsoft-fabric-data-engineer',
+    category: 'Cloud & DevOps',
+    categorySlug: 'cloud-devops',
+    categories: ['cloud-devops', 'data-analytics'],
     description:
-      'Bridge business requirements and modern technology. Learn AI-augmented requirement gathering, agile sprint planning, BPMN process modeling, and data storytelling.',
-    tags: ['Agile & Jira', 'BPMN Workflows', 'AI Requirements'],
-    accent: 'amber',
-    iconType: 'business-analyst',
+      'Design unified Lakehouse architectures in OneLake, build Data Factory pipelines, run PySpark notebooks, and deliver Direct Lake Power BI models.',
+    tags: ['OneLake & Spark', 'Data Factory', 'Direct Lake BI'],
+    accent: 'cyan',
+    iconType: 'microsoft-fabric',
     curriculum: [
-      'Requirements Gathering, User Stories & AI-Augmented Documentation',
-      'Business Process Model and Notation (BPMN 2.0) & Workflow Mapping',
-      'Agile Sprint Ceremonies, Jira Backlog Management & Acceptance Criteria',
-      'Stakeholder Alignment, Financial Feasibility & Data-Driven Presentations',
+      'Microsoft Fabric Workspaces, OneLake Shortcuts & Medallion Architecture',
+      'Data Factory Pipelines, Dataflows Gen2 & Incremental Ingestion',
+      'PySpark Notebooks, Delta Lake Tables & V-Order Optimization',
+      'Synapse Data Warehouse, Real-Time KQL & Direct Lake Semantic Models',
     ],
-    careerRoles: ['Business Analyst', 'Product Owner Assistant', 'IT Strategy Consultant'],
-    inquiryMessage: 'Hi YSM Infotech, I would like to inquire about the Business Analyst with AI course curriculum and upcoming batch timings.',
-    href: 'https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20would%20like%20to%20inquire%20about%20the%20Business%20Analyst%20with%20AI%20course.',
+    careerRoles: ['Microsoft Fabric Data Engineer', 'Azure Data Engineer', 'Lakehouse Architect'],
+    inquiryMessage: 'Hi YSM Infotech, I would like to inquire about the Microsoft Fabric Data Engineer course curriculum and upcoming batch timings.',
+    href: 'https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20would%20like%20to%20inquire%20about%20the%20Microsoft%20Fabric%20Data%20Engineer%20course.',
+  },
+  {
+    id: 'databricks',
+    number: '13',
+    title: 'Databricks',
+    slug: 'databricks',
+    category: 'Data Analytics',
+    categorySlug: 'data-analytics',
+    categories: ['data-analytics', 'cloud-devops', 'artificial-intelligence'],
+    description:
+      'Master the Databricks Data Intelligence Platform with Apache Spark, Delta Lake, Delta Live Tables, Unity Catalog governance, and Databricks SQL.',
+    tags: ['Apache Spark', 'Delta Lake & DLT', 'Unity Catalog'],
+    accent: 'blue',
+    iconType: 'databricks',
+    curriculum: [
+      'Databricks Lakehouse, Photon Engine & Distributed PySpark Processing',
+      'Delta Lake ACID Transactions, Time Travel & Liquid Clustering',
+      'Auto Loader Incremental Ingestion & Delta Live Tables (DLT)',
+      'Unity Catalog Governance, Databricks Workflows & SQL Warehouses',
+    ],
+    careerRoles: ['Databricks Data Engineer', 'Spark & Lakehouse Engineer', 'Cloud Data Platform Engineer'],
+    inquiryMessage: 'Hi YSM Infotech, I would like to inquire about the Databricks course curriculum and upcoming batch timings.',
+    href: 'https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20would%20like%20to%20inquire%20about%20the%20Databricks%20course.',
   },
 ];
 

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { registerAction } from '@/app/actions/auth';
 import { Container } from '@/components/ui/Container';
 
-export function RegisterView() {
+export function RegisterView({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -25,6 +25,7 @@ export function RegisterView() {
     formData.append('email', email);
     formData.append('phone', phone);
     formData.append('password', password);
+    if (redirectTo) formData.append('redirectTo', redirectTo);
 
     try {
       const res = await registerAction(null, formData);
@@ -149,7 +150,14 @@ export function RegisterView() {
 
           <div className="mt-6 text-center text-xs text-[#586765]">
             Already have an account?{' '}
-            <Link href="/login" className="font-bold text-[#176B68] hover:underline">
+            <Link
+              href={
+                redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')
+                  ? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
+                  : '/login'
+              }
+              className="font-bold text-[#176B68] hover:underline"
+            >
               Sign In
             </Link>
           </div>

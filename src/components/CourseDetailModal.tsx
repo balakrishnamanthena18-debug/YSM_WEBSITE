@@ -64,7 +64,7 @@ export function CourseDetailModal({ course, isOpen, onClose }: CourseDetailModal
             <CourseTechIcon type={course.iconType} accent={course.accent} size="md" />
             <div>
               <span className="text-[11.5px] font-medium tracking-wide text-[#071B1C]/60 block">
-                Track {course.number} of 12 Specialized Programs
+                Track {course.number} of 13 Specialized Programs
               </span>
               <span
                 className={`inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide border mt-1 ${accentBadgeStyles[course.accent] || 'bg-slate-100 text-slate-700'}`}

@@ -42,7 +42,8 @@ export type CourseTechIconType =
   | 'ai-engineer'
   | 'agentic-ai'
   | 'azure-devops'
-  | 'business-analyst';
+  | 'microsoft-fabric'
+  | 'databricks';
 
 export interface DetailedCourse {
   slug: string;

@@ -31,8 +31,10 @@ function getCourseIconType(slug: string): TechIconType {
       return 'agentic-ai';
     case 'azure-devops':
       return 'azure-devops';
-    case 'business-analyst-ai':
-      return 'business-analyst';
+    case 'microsoft-fabric-data-engineer':
+      return 'microsoft-fabric';
+    case 'databricks':
+      return 'databricks';
     default:
       return 'python';
   }

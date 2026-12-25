@@ -1,0 +1,4 @@
+export const MAX_PLACEMENT_UPLOAD_BYTES = 1024 * 1024; // 1 MB (1,048,576 bytes)
+export const MAX_CANDIDATE_BYTES = MAX_PLACEMENT_UPLOAD_BYTES;
+export const MAX_LOGO_BYTES = MAX_PLACEMENT_UPLOAD_BYTES;
+export const PLACEMENT_BUCKET = 'placement-assets';

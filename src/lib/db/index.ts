@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -19,20 +20,110 @@ import {
   QuizAttempt,
   Assignment,
   AssignmentSubmission,
+  Announcement,
   Review,
   Certificate,
   Coupon,
   LiveBatch,
+  LiveSession,
   BatchEnrollment,
   AttendanceRecord,
+  PasswordResetToken,
 } from './schema';
 import { createInitialSeed } from './seed';
+import {
+  isStrictPostgresRuntime,
+  assertDatabaseConfigured,
+  isPostgresConfigured,
+  loadDatabaseFromPostgres,
+  pgUpsertCourse,
+  pgDeleteCourse,
+  pgUpsertSection,
+  pgDeleteSection,
+  pgUpsertLesson,
+  pgDeleteLesson,
+  pgUpsertLiveBatch,
+  pgDeleteLiveBatch,
+  pgUpsertLiveSession,
+  pgDeleteLiveSession,
+  pgUpsertBatchEnrollment,
+  pgUpsertAttendanceRecord,
+  pgUpsertEnrollment,
+  pgUpsertCourseProgress,
+  pgUpsertLessonProgress,
+  pgUpsertOrder,
+  pgRecordPaymentAndFulfill as pgRecordPayment,
+  pgUpsertUser,
+  getCleanDatabaseUrl,
+  pgFindUserByEmail,
+  pgFindUserById,
+  pgGetAllUsers,
+  pgGetCourseById,
+  pgGetCourseBySlug,
+  pgGetAllCourses,
+  pgGetPublishedCourses,
+  pgGetCategories,
+  pgGetAllInstructors,
+  pgGetSectionsByCourseId,
+  pgGetLessonsByCourseId,
+  pgGetLessonById,
+  pgHasCourseAccess,
+  pgGetAuthorizedLessonsForCourse,
+  pgGetEnrollment,
+  pgGetEnrollmentsByStudentId,
+  pgGetAllEnrollments,
+  pgGetCourseProgress,
+  pgGetLessonProgress,
+  pgGetLessonProgressByCourse,
+  pgMarkLessonCompleteTransactional,
+  pgGetOrderById,
+  pgGetOrdersByStudentId,
+  pgGetAllOrders,
+  pgGetAllCoupons,
+  pgGetCouponByCode,
+  pgToggleCouponActive,
+  pgGetLiveBatches,
+  pgGetLiveBatchById,
+  pgGetLiveSessions,
+  pgGetLiveSessionById,
+  pgGetBatchEnrollments,
+  pgGetAttendanceRecords,
+  pgGetStudentLiveTraining,
+  pgGetStudentELearning,
+  pgGetAdminDashboardStats,
+  pgGetCertificatesByStudentId,
+  pgRefundOrder,
+  pgCanDeleteCourse,
+  pgLogAuditAction,
+  pgCreatePasswordResetToken,
+  pgFindValidPasswordResetToken,
+  pgResetUserPasswordWithToken,
+  getPool,
+  pgVerifyAndResetPasswordWithOtp,
+  pgConsumeRateLimitBucket,
+} from './postgres';
+
+export {
+  isStrictPostgresRuntime,
+  isPostgresConfigured,
+  assertDatabaseConfigured,
+  loadDatabaseFromPostgres,
+  getCleanDatabaseUrl,
+};
+
+function shouldUsePostgres(): boolean {
+  if (isStrictPostgresRuntime()) {
+    assertDatabaseConfigured();
+    return true;
+  }
+  return isPostgresConfigured();
+}
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'ysm_lms_database.json');
 const BAK_FILE = path.join(DATA_DIR, 'ysm_lms_database.json.bak');
 
-// In-memory cache for fast read access with timestamp-based invalidation
+// In-memory cache for local development JSON mode only
 let cachedDb: LMSDatabase | null = null;
 let lastLoadedMtime = 0;
 
@@ -43,14 +134,50 @@ function ensureDataDirectory() {
 }
 
 /**
+ * Synchronize in-memory cache and local file with the authoritative PostgreSQL state.
+ * In Vercel Preview and Production, never caches or writes to local filesystem.
+ */
+export async function syncDatabaseWithPostgres(): Promise<LMSDatabase> {
+  if (!shouldUsePostgres()) {
+    return getDatabase();
+  }
+  const pgDb = await loadDatabaseFromPostgres();
+  if (!isStrictPostgresRuntime()) {
+    cachedDb = pgDb;
+    saveDatabase(pgDb);
+  }
+  return pgDb;
+}
+
+export async function getDatabaseAsync(): Promise<LMSDatabase> {
+  if (isStrictPostgresRuntime()) {
+    // Fail closed in Preview/Production: propagate missing DATABASE_URL or PG connection failures
+    return await syncDatabaseWithPostgres();
+  }
+  if (shouldUsePostgres()) {
+    try {
+      return await syncDatabaseWithPostgres();
+    } catch (err) {
+      console.warn('[PostgreSQL Read Notice] Fallback to verified local replica cache (dev only):', err);
+    }
+  }
+  return getDatabase();
+}
+
+/**
  * Load database from disk or initialize with seed data.
- * Checks file modification time to ensure multi-process concurrency consistency.
+ * Strictly disabled in Vercel Preview and Production.
  */
 export function getDatabase(): LMSDatabase {
+  if (isStrictPostgresRuntime()) {
+    throw new Error(
+      'DATABASE CONFIGURATION ERROR: Synchronous local JSON database access (getDatabase) is disabled in Vercel Preview and Production environments.'
+    );
+  }
+  if (!isStrictPostgresRuntime() && cachedDb) return cachedDb;
   ensureDataDirectory();
 
   if (!fs.existsSync(DB_FILE)) {
-    // If backup exists, recover from backup first before resorting to seed
     if (fs.existsSync(BAK_FILE)) {
       try {
         const bakRaw = fs.readFileSync(BAK_FILE, 'utf-8');
@@ -94,20 +221,31 @@ export function getDatabase(): LMSDatabase {
         console.error('Backup read also failed:', bakErr);
       }
     }
-    // Fail gracefully with in-memory cache if available rather than wiping data
-    if (cachedDb) return cachedDb;
+    if (!isStrictPostgresRuntime() && cachedDb) return cachedDb;
     throw new Error(`LMS database file is corrupted and unreadable: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
 /**
  * Persist database to disk using atomic rename and rolling backup to prevent corruption.
+ * Strictly disabled in Vercel Preview and Production.
  */
 export function saveDatabase(db: LMSDatabase): void {
-  ensureDataDirectory();
+  if (isStrictPostgresRuntime()) {
+    throw new Error(
+      'DATABASE CONFIGURATION ERROR: Local JSON file persistence (saveDatabase) is disabled in Vercel Preview and Production environments.'
+    );
+  }
+
   cachedDb = db;
 
-  // Create rolling backup of current database file if present
+  // When PostgreSQL is active in local dev, never write to local JSON disk files
+  if (shouldUsePostgres()) {
+    return;
+  }
+
+  ensureDataDirectory();
+
   if (fs.existsSync(DB_FILE)) {
     try {
       fs.copyFileSync(DB_FILE, BAK_FILE);
@@ -131,18 +269,31 @@ export function saveDatabase(db: LMSDatabase): void {
 // USER OPERATIONS
 // -------------------------------------------------------------
 
-export function findUserByEmail(email: string): User | undefined {
+export async function findUserByEmail(email: string): Promise<User | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgFindUserByEmail(email);
+  }
   const db = getDatabase();
   const normalized = email.toLowerCase().trim();
   return db.users.find((u) => u.email.toLowerCase() === normalized);
 }
 
-export function findUserById(id: string): User | undefined {
+export async function findUserById(id: string): Promise<User | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgFindUserById(id);
+  }
   const db = getDatabase();
   return db.users.find((u) => u.id === id);
 }
 
-export function createUser(user: User): User {
+export async function createUser(user: User): Promise<User> {
+  if (shouldUsePostgres()) {
+    await pgUpsertUser(user);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      cachedDb.users.push(user);
+    }
+    return user;
+  }
   const db = getDatabase();
   db.users.push(user);
   if (user.role === 'student') {
@@ -158,7 +309,14 @@ export function createUser(user: User): User {
   return user;
 }
 
-export function updateUser(id: string, updates: Partial<User>): User | undefined {
+export async function updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+  if (shouldUsePostgres()) {
+    const existing = await pgFindUserById(id);
+    if (!existing) return undefined;
+    const merged: User = { ...existing, ...updates, updatedAt: new Date().toISOString() };
+    await pgUpsertUser(merged);
+    return merged;
+  }
   const db = getDatabase();
   const idx = db.users.findIndex((u) => u.id === id);
   if (idx === -1) return undefined;
@@ -167,7 +325,10 @@ export function updateUser(id: string, updates: Partial<User>): User | undefined
   return db.users[idx];
 }
 
-export function getAllUsers(): User[] {
+export async function getAllUsers(): Promise<User[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAllUsers();
+  }
   const db = getDatabase();
   return db.users;
 }
@@ -212,12 +373,23 @@ export function normalizeCourse(c: Course): Course {
   };
 }
 
-export function getAllCourses(): Course[] {
+export async function getAllCourses(): Promise<Course[]> {
+  if (shouldUsePostgres()) {
+    const list = await pgGetAllCourses();
+    return list.map(normalizeCourse).sort((a, b) => a.displayOrder - b.displayOrder);
+  }
   const db = getDatabase();
   return db.courses.map(normalizeCourse).sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
-export function getPublishedCourses(): Course[] {
+export async function getPublishedCourses(): Promise<Course[]> {
+  if (shouldUsePostgres()) {
+    const list = await pgGetPublishedCourses();
+    return list
+      .map(normalizeCourse)
+      .filter((c) => c.isPublished && c.status !== 'archived')
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }
   const db = getDatabase();
   return db.courses
     .map(normalizeCourse)
@@ -225,40 +397,112 @@ export function getPublishedCourses(): Course[] {
     .sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
-export function getCourseBySlug(slug: string): Course | undefined {
+export async function getCourseBySlug(slug: string): Promise<Course | undefined> {
+  if (shouldUsePostgres()) {
+    const course = await pgGetCourseBySlug(slug);
+    return course ? normalizeCourse(course) : undefined;
+  }
   const db = getDatabase();
   const normalized = slug.toLowerCase().trim();
   const course = db.courses.find((c) => c.slug.toLowerCase() === normalized);
   return course ? normalizeCourse(course) : undefined;
 }
 
-export function getCourseById(id: string): Course | undefined {
+export async function getCourseById(id: string): Promise<Course | undefined> {
+  if (shouldUsePostgres()) {
+    const course = await pgGetCourseById(id);
+    return course ? normalizeCourse(course) : undefined;
+  }
   const db = getDatabase();
   const course = db.courses.find((c) => c.id === id);
   return course ? normalizeCourse(course) : undefined;
 }
 
-export function getCategories(): CourseCategory[] {
+export async function getCategories(): Promise<CourseCategory[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetCategories();
+  }
   const db = getDatabase();
   return db.categories.sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
-export function createCourse(course: Course): Course {
-  const db = getDatabase();
+export async function createCourse(course: Course): Promise<Course> {
   const normalized = normalizeCourse(course);
+  if (shouldUsePostgres()) {
+    await pgUpsertCourse(normalized);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      cachedDb.courses.push(normalized);
+    }
+    return normalized;
+  }
+  const db = getDatabase();
   db.courses.push(normalized);
   saveDatabase(db);
   return normalized;
 }
 
-export function updateCourse(id: string, updates: Partial<Course>): Course | undefined {
+export async function updateCourse(id: string, updates: Partial<Course>): Promise<Course | undefined> {
+  if (shouldUsePostgres()) {
+    const current = await pgGetCourseById(id);
+    if (!current) return undefined;
+
+    const regularPrice =
+      updates.regularPrice !== undefined
+        ? updates.regularPrice
+        : updates.price !== undefined
+        ? updates.price
+        : current.regularPrice ?? current.price;
+
+    const sellingPrice =
+      updates.sellingPrice !== undefined
+        ? updates.sellingPrice
+        : updates.discountPrice !== undefined
+        ? updates.discountPrice
+        : current.sellingPrice ?? current.discountPrice;
+
+    const discountPercentage =
+      updates.discountPercentage !== undefined
+        ? updates.discountPercentage
+        : regularPrice > 0
+        ? Math.round(((regularPrice - sellingPrice) / regularPrice) * 100)
+        : 0;
+
+    const status: CourseStatus =
+      updates.status !== undefined
+        ? updates.status
+        : updates.isPublished !== undefined
+        ? updates.isPublished
+          ? 'published'
+          : 'draft'
+        : current.status ?? (current.isPublished ? 'published' : 'draft');
+    const isPublished = status === 'published';
+
+    const merged: Course = {
+      ...current,
+      ...updates,
+      regularPrice,
+      sellingPrice,
+      price: regularPrice,
+      discountPrice: sellingPrice,
+      discountPercentage,
+      status,
+      isPublished,
+      updatedAt: new Date().toISOString(),
+    };
+
+    await pgUpsertCourse(merged);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      const idx = cachedDb.courses.findIndex((c) => c.id === id);
+      if (idx !== -1) cachedDb.courses[idx] = merged;
+    }
+    return normalizeCourse(merged);
+  }
+
   const db = getDatabase();
   const idx = db.courses.findIndex((c) => c.id === id);
   if (idx === -1) return undefined;
 
   const current = db.courses[idx];
-
-  // Synchronize regularPrice/price and sellingPrice/discountPrice
   const regularPrice =
     updates.regularPrice !== undefined
       ? updates.regularPrice
@@ -308,9 +552,8 @@ export function updateCourse(id: string, updates: Partial<Course>): Course | und
   return normalizeCourse(merged);
 }
 
-export function duplicateCourse(courseId: string): Course | undefined {
-  const db = getDatabase();
-  const source = db.courses.find((c) => c.id === courseId);
+export async function duplicateCourse(courseId: string): Promise<Course | undefined> {
+  const source = await getCourseById(courseId);
   if (!source) return undefined;
 
   const now = new Date().toISOString();
@@ -319,6 +562,7 @@ export function duplicateCourse(courseId: string): Course | undefined {
   const newSlug = `${baseSlug}-copy-${timestamp}`;
   const newId = `crs_${newSlug.replace(/[^a-z0-9]/g, '_')}`;
 
+  const allCourses = await getAllCourses();
   const duplicatedCourse: Course = normalizeCourse({
     ...source,
     id: newId,
@@ -329,14 +573,44 @@ export function duplicateCourse(courseId: string): Course | undefined {
     studentsCount: 0,
     reviewsCount: 0,
     rating: 5.0,
-    displayOrder: db.courses.length + 1,
+    displayOrder: allCourses.length + 1,
     createdAt: now,
     updatedAt: now,
   });
 
+  if (shouldUsePostgres()) {
+    await pgUpsertCourse(duplicatedCourse);
+    const sourceSections = await getSectionsByCourseId(courseId);
+    for (const sec of sourceSections) {
+      const newSectionId = `sec_${newId}_${Math.random().toString(36).substring(2, 7)}`;
+      const clonedSection: CourseSection = {
+        ...sec,
+        id: newSectionId,
+        courseId: newId,
+        createdAt: now,
+      };
+      await pgUpsertSection(clonedSection);
+
+      const sourceLessons = await getLessonsByCourseId(courseId);
+      const sectionLessons = sourceLessons.filter((l) => l.sectionId === sec.id);
+      for (const les of sectionLessons) {
+        const clonedLesson: Lesson = {
+          ...les,
+          id: `les_${newSectionId}_${Math.random().toString(36).substring(2, 7)}`,
+          sectionId: newSectionId,
+          courseId: newId,
+          createdAt: now,
+          updatedAt: now,
+        };
+        await pgUpsertLesson(clonedLesson);
+      }
+    }
+    return duplicatedCourse;
+  }
+
+  const db = getDatabase();
   db.courses.push(duplicatedCourse);
 
-  // Clone all sections and lessons (preserving full curriculum and YouTube video IDs)
   const sourceSections = db.sections.filter((s) => s.courseId === courseId);
   for (const sec of sourceSections) {
     const newSectionId = `sec_${newId}_${Math.random().toString(36).substring(2, 7)}`;
@@ -366,9 +640,12 @@ export function duplicateCourse(courseId: string): Course | undefined {
   return duplicatedCourse;
 }
 
-export function canDeleteCourse(
+export async function canDeleteCourse(
   courseId: string
-): { canDelete: boolean; enrolledCount: number; message?: string } {
+): Promise<{ canDelete: boolean; enrolledCount: number; message?: string }> {
+  if (shouldUsePostgres()) {
+    return await pgCanDeleteCourse(courseId);
+  }
   const db = getDatabase();
   const enrollments = db.enrollments.filter((e) => e.courseId === courseId);
   if (enrollments.length > 0) {
@@ -381,16 +658,26 @@ export function canDeleteCourse(
   return { canDelete: true, enrolledCount: 0 };
 }
 
-export function deleteCourse(
+export async function deleteCourse(
   courseId: string,
   force = false
-): { success: boolean; error?: string } {
-  const db = getDatabase();
-  const check = canDeleteCourse(courseId);
+): Promise<{ success: boolean; error?: string }> {
+  const check = await canDeleteCourse(courseId);
   if (!check.canDelete && !force) {
     return { success: false, error: check.message };
   }
 
+  if (shouldUsePostgres()) {
+    await pgDeleteCourse(courseId);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      cachedDb.courses = cachedDb.courses.filter((c) => c.id !== courseId);
+      cachedDb.sections = cachedDb.sections.filter((s) => s.courseId !== courseId);
+      cachedDb.lessons = cachedDb.lessons.filter((l) => l.courseId !== courseId);
+    }
+    return { success: true };
+  }
+
+  const db = getDatabase();
   const initialCount = db.courses.length;
   db.courses = db.courses.filter((c) => c.id !== courseId);
   db.sections = db.sections.filter((s) => s.courseId !== courseId);
@@ -416,7 +703,10 @@ export interface InstructorViewRecord {
   assignedCourseIds: string[];
 }
 
-export function getAllInstructors(): InstructorViewRecord[] {
+export async function getAllInstructors(): Promise<InstructorViewRecord[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAllInstructors();
+  }
   const db = getDatabase();
   const instructorUsers = db.users.filter((u) => u.role === 'instructor' || u.role === 'admin');
 
@@ -445,34 +735,72 @@ export function getAllInstructors(): InstructorViewRecord[] {
 // SECTIONS & LESSONS OPERATIONS
 // -------------------------------------------------------------
 
-export function getSectionsByCourseId(courseId: string): CourseSection[] {
+export async function getSectionsByCourseId(courseId: string): Promise<CourseSection[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetSectionsByCourseId(courseId);
+  }
   const db = getDatabase();
   return db.sections.filter((s) => s.courseId === courseId).sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
-export function getLessonsByCourseId(courseId: string): Lesson[] {
+export async function getLessonsByCourseId(courseId: string): Promise<Lesson[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetLessonsByCourseId(courseId);
+  }
   const db = getDatabase();
   return db.lessons.filter((l) => l.courseId === courseId).sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
-export function getLessonsBySectionId(sectionId: string): Lesson[] {
+export async function getLessonsBySectionId(sectionId: string): Promise<Lesson[]> {
+  if (shouldUsePostgres()) {
+    const lessons = await pgGetLessonsByCourseId('');
+    return lessons.filter((l) => l.sectionId === sectionId).sort((a, b) => a.displayOrder - b.displayOrder);
+  }
   const db = getDatabase();
   return db.lessons.filter((l) => l.sectionId === sectionId).sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
-export function getLessonById(id: string): Lesson | undefined {
+export async function getLessonById(id: string): Promise<Lesson | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgGetLessonById(id);
+  }
   const db = getDatabase();
   return db.lessons.find((l) => l.id === id);
 }
 
-export function createSection(section: CourseSection): CourseSection {
+export async function createSection(section: CourseSection): Promise<CourseSection> {
+  if (shouldUsePostgres()) {
+    await pgUpsertSection(section);
+    if (!isStrictPostgresRuntime() && cachedDb) cachedDb.sections.push(section);
+    return section;
+  }
   const db = getDatabase();
   db.sections.push(section);
   saveDatabase(db);
   return section;
 }
 
-export function updateSection(id: string, updates: Partial<CourseSection>): CourseSection | undefined {
+export async function updateSection(id: string, updates: Partial<CourseSection>): Promise<CourseSection | undefined> {
+  if (shouldUsePostgres()) {
+    const sections = await pgGetSectionsByCourseId(updates.courseId || '');
+    const current = sections.find((s) => s.id === id);
+    if (!current) {
+      const merged: CourseSection = {
+        id,
+        courseId: updates.courseId || '',
+        title: updates.title || 'Untitled Section',
+        displayOrder: updates.displayOrder || 1,
+        isPublished: updates.isPublished ?? true,
+        createdAt: new Date().toISOString(),
+        ...updates,
+      };
+      await pgUpsertSection(merged);
+      return merged;
+    }
+    const merged: CourseSection = { ...current, ...updates };
+    await pgUpsertSection(merged);
+    return merged;
+  }
   const db = getDatabase();
   const idx = db.sections.findIndex((s) => s.id === id);
   if (idx === -1) return undefined;
@@ -481,7 +809,15 @@ export function updateSection(id: string, updates: Partial<CourseSection>): Cour
   return db.sections[idx];
 }
 
-export function deleteSection(id: string): boolean {
+export async function deleteSection(id: string): Promise<boolean> {
+  if (shouldUsePostgres()) {
+    await pgDeleteSection(id);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      cachedDb.sections = cachedDb.sections.filter((s) => s.id !== id);
+      cachedDb.lessons = cachedDb.lessons.filter((l) => l.sectionId !== id);
+    }
+    return true;
+  }
   const db = getDatabase();
   db.sections = db.sections.filter((s) => s.id !== id);
   db.lessons = db.lessons.filter((l) => l.sectionId !== id);
@@ -489,14 +825,46 @@ export function deleteSection(id: string): boolean {
   return true;
 }
 
-export function createLesson(lesson: Lesson): Lesson {
+export async function reorderSections(courseId: string, sectionIds: string[]): Promise<CourseSection[]> {
+  const courseSections = await getSectionsByCourseId(courseId);
+  const updated: CourseSection[] = [];
+  for (let index = 0; index < sectionIds.length; index++) {
+    const sec = courseSections.find((s) => s.id === sectionIds[index]);
+    if (sec) {
+      sec.displayOrder = index + 1;
+      if (shouldUsePostgres()) {
+        await pgUpsertSection(sec);
+      }
+      updated.push(sec);
+    }
+  }
+  if (!shouldUsePostgres()) {
+    const db = getDatabase();
+    saveDatabase(db);
+  }
+  return updated.sort((a, b) => a.displayOrder - b.displayOrder);
+}
+
+export async function createLesson(lesson: Lesson): Promise<Lesson> {
+  if (shouldUsePostgres()) {
+    await pgUpsertLesson(lesson);
+    if (!isStrictPostgresRuntime() && cachedDb) cachedDb.lessons.push(lesson);
+    return lesson;
+  }
   const db = getDatabase();
   db.lessons.push(lesson);
   saveDatabase(db);
   return lesson;
 }
 
-export function updateLesson(id: string, updates: Partial<Lesson>): Lesson | undefined {
+export async function updateLesson(id: string, updates: Partial<Lesson>): Promise<Lesson | undefined> {
+  if (shouldUsePostgres()) {
+    const current = await pgGetLessonById(id);
+    if (!current) return undefined;
+    const merged: Lesson = { ...current, ...updates, updatedAt: new Date().toISOString() };
+    await pgUpsertLesson(merged);
+    return merged;
+  }
   const db = getDatabase();
   const idx = db.lessons.findIndex((l) => l.id === id);
   if (idx === -1) return undefined;
@@ -505,7 +873,14 @@ export function updateLesson(id: string, updates: Partial<Lesson>): Lesson | und
   return db.lessons[idx];
 }
 
-export function deleteLesson(id: string): boolean {
+export async function deleteLesson(id: string): Promise<boolean> {
+  if (shouldUsePostgres()) {
+    await pgDeleteLesson(id);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      cachedDb.lessons = cachedDb.lessons.filter((l) => l.id !== id);
+    }
+    return true;
+  }
   const db = getDatabase();
   db.lessons = db.lessons.filter((l) => l.id !== id);
   saveDatabase(db);
@@ -516,17 +891,19 @@ export function deleteLesson(id: string): boolean {
 // ENROLLMENT & ACCESS PERMISSIONS
 // -------------------------------------------------------------
 
-export function hasCourseAccess(studentId: string, courseId: string): boolean {
+export async function hasCourseAccess(studentId: string, courseId: string): Promise<boolean> {
+  if (shouldUsePostgres()) {
+    return await pgHasCourseAccess(studentId, courseId);
+  }
   const db = getDatabase();
   const user = db.users.find((u) => u.id === studentId);
   if (user && (user.role === 'admin' || user.role === 'instructor')) {
-    return true; // Admins and Instructors have universal preview/instruction access
+    return true;
   }
   let needsSave = false;
   const hasValid = db.enrollments.some((e) => {
     if (e.studentId !== studentId || e.courseId !== courseId) return false;
     if (e.status !== 'active') return false;
-    // Strict backend enforcement of expiration date
     if (e.expiresAt && new Date(e.expiresAt).getTime() <= Date.now()) {
       e.status = 'expired';
       needsSave = true;
@@ -540,12 +917,15 @@ export function hasCourseAccess(studentId: string, courseId: string): boolean {
   return hasValid;
 }
 
-export function getAuthorizedLessonsForCourse(
+export async function getAuthorizedLessonsForCourse(
   courseId: string,
   studentId?: string | null
-): Lesson[] {
+): Promise<Lesson[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAuthorizedLessonsForCourse(courseId, studentId || undefined);
+  }
   const db = getDatabase();
-  const isEnrolled = studentId ? hasCourseAccess(studentId, courseId) : false;
+  const isEnrolled = studentId ? await hasCourseAccess(studentId, courseId) : false;
 
   return db.lessons
     .filter((l) => l.courseId === courseId && l.isPublished !== false)
@@ -562,8 +942,6 @@ export function getAuthorizedLessonsForCourse(
           videoProvider: lesson.videoProvider || 'youtube',
         };
       }
-
-      // Security: Strip protected video IDs and URLs from unenrolled users
       return {
         ...lesson,
         isFreePreview: false,
@@ -577,39 +955,54 @@ export function getAuthorizedLessonsForCourse(
     });
 }
 
-export function getEnrollmentsByStudentId(studentId: string): Enrollment[] {
+export async function getEnrollment(studentId: string, courseId: string): Promise<Enrollment | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgGetEnrollment(studentId, courseId);
+  }
+  const db = getDatabase();
+  return db.enrollments.find((e) => e.studentId === studentId && e.courseId === courseId);
+}
+
+export async function getEnrollmentsByStudentId(studentId: string): Promise<Enrollment[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetEnrollmentsByStudentId(studentId);
+  }
   const db = getDatabase();
   return db.enrollments.filter((e) => e.studentId === studentId && e.status === 'active');
 }
 
-export function getAllEnrollments(): Enrollment[] {
+export async function getAllEnrollments(): Promise<Enrollment[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAllEnrollments();
+  }
   const db = getDatabase();
   return db.enrollments;
 }
 
-export function createEnrollment(
+export async function createEnrollment(
   studentId: string,
   courseId: string,
   source: Enrollment['source'] = 'purchase'
-): Enrollment {
-  const db = getDatabase();
-
-  // Prevent duplicate enrollment
-  const existing = db.enrollments.find((e) => e.studentId === studentId && e.courseId === courseId);
+): Promise<Enrollment> {
+  const existing = await getEnrollment(studentId, courseId);
   if (existing) {
     if (existing.status !== 'active') {
       existing.status = 'active';
       existing.enrolledAt = new Date().toISOString();
-      saveDatabase(db);
+      if (shouldUsePostgres()) {
+        await pgUpsertEnrollment(existing);
+      } else {
+        const db = getDatabase();
+        saveDatabase(db);
+      }
     }
     return existing;
   }
 
+  const course = await getCourseById(courseId);
+  const deliveryType: CourseDeliveryType = course?.deliveryType || 'LIVE_INSTRUCTOR_LED';
   const enrollmentId = `enr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  const courseLessons = db.lessons.filter((l) => l.courseId === courseId);
-  const course = db.courses.find((c) => c.id === courseId);
 
-  // Compute expiration timestamp for fixed duration policies
   let expiresAt: string | undefined = undefined;
   if (course && course.validityType === 'fixed_duration' && course.validityDuration) {
     const durationDays =
@@ -622,26 +1015,23 @@ export function createEnrollment(
     expiresAt = expDate.toISOString();
   }
 
-  // Find active published batch if LIVE_INSTRUCTOR_LED
-  const deliveryType: CourseDeliveryType = course?.deliveryType || 'LIVE_INSTRUCTOR_LED';
   let batchId: string | undefined = undefined;
   if (deliveryType === 'LIVE_INSTRUCTOR_LED') {
-    const activeBatch = (db.liveBatches || []).find(
-      (b) => b.courseId === courseId && b.isPublished && (b.status === 'upcoming' || b.status === 'ongoing')
-    );
+    const batches = await getLiveBatches(courseId);
+    const activeBatch = batches.find((b) => b.isPublished && (b.status === 'upcoming' || b.status === 'ongoing'));
     if (activeBatch) {
       batchId = activeBatch.id;
-      activeBatch.enrolledCount = (activeBatch.enrolledCount || 0) + 1;
-      if (!db.batchEnrollments) db.batchEnrollments = [];
-      db.batchEnrollments.push({
-        id: `benr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        batchId: activeBatch.id,
-        studentId,
-        courseId,
-        enrolledAt: new Date().toISOString(),
-        status: 'active',
-        attendanceRate: 100,
-      });
+      if (shouldUsePostgres()) {
+        await pgUpsertBatchEnrollment({
+          id: `benr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          batchId: activeBatch.id,
+          studentId,
+          courseId,
+          enrolledAt: new Date().toISOString(),
+          status: 'active',
+          attendanceRate: 100,
+        });
+      }
     }
   }
 
@@ -659,60 +1049,70 @@ export function createEnrollment(
     lastAccessedAt: new Date().toISOString(),
   };
 
-  db.enrollments.push(newEnrollment);
-
-  // Initialize Course Progress
-  const existingProgress = db.courseProgress.find((cp) => cp.studentId === studentId && cp.courseId === courseId);
-  if (!existingProgress) {
-    db.courseProgress.push({
+  if (shouldUsePostgres()) {
+    await pgUpsertEnrollment(newEnrollment);
+    const lessons = await getLessonsByCourseId(courseId);
+    await pgUpsertCourseProgress({
       id: `cp_${enrollmentId}`,
       enrollmentId,
       studentId,
       courseId,
       completedLessonsCount: 0,
-      totalLessonsCount: courseLessons.length,
+      totalLessonsCount: lessons.length,
       progressPercentage: 0,
-      lastLessonId: courseLessons[0]?.id,
+      lastLessonId: lessons[0]?.id,
       isCompleted: false,
       updatedAt: new Date().toISOString(),
     });
+    return newEnrollment;
   }
 
-  // Update course student counter
+  const db = getDatabase();
+  db.enrollments.push(newEnrollment);
+  const courseLessons = db.lessons.filter((l) => l.courseId === courseId);
+  db.courseProgress.push({
+    id: `cp_${enrollmentId}`,
+    enrollmentId,
+    studentId,
+    courseId,
+    completedLessonsCount: 0,
+    totalLessonsCount: courseLessons.length,
+    progressPercentage: 0,
+    lastLessonId: courseLessons[0]?.id,
+    isCompleted: false,
+    updatedAt: new Date().toISOString(),
+  });
   if (course) {
     course.studentsCount += 1;
   }
-
-  // Create welcome notification
-  db.notifications.push({
-    id: `notif_${Date.now()}`,
-    userId: studentId,
-    title: `Enrolled in ${course?.title || 'New Course'}!`,
-    message: 'Welcome aboard! Your course curriculum and labs are now accessible.',
-    type: 'enrollment',
-    isRead: false,
-    link: `/learning/courses/${courseId}`,
-    createdAt: new Date().toISOString(),
-  });
-
   saveDatabase(db);
   return newEnrollment;
 }
 
-export function revokeEnrollment(studentId: string, courseId: string, adminUserId?: string): boolean {
+export async function revokeEnrollment(studentId: string, courseId: string, adminUserId?: string): Promise<boolean> {
+  if (shouldUsePostgres()) {
+    const enrollment = await pgGetEnrollment(studentId, courseId);
+    if (!enrollment) return false;
+    enrollment.status = 'suspended';
+    await pgUpsertEnrollment(enrollment);
+    if (adminUserId) {
+      await logAuditAction(adminUserId, 'REVOKE_ENROLLMENT', 'Enrollment', enrollment.id, {
+        studentId,
+        courseId,
+      });
+    }
+    return true;
+  }
   const db = getDatabase();
   const enrollment = db.enrollments.find((e) => e.studentId === studentId && e.courseId === courseId);
   if (!enrollment) return false;
-
   enrollment.status = 'suspended';
-
   if (adminUserId) {
     logAuditAction(adminUserId, 'REVOKE_ENROLLMENT', 'Enrollment', enrollment.id, {
       studentId,
       courseId,
     });
   }
-
   saveDatabase(db);
   return true;
 }
@@ -721,21 +1121,38 @@ export function revokeEnrollment(studentId: string, courseId: string, adminUserI
 // PROGRESS & COMPLETION TRACKING
 // -------------------------------------------------------------
 
-export function getCourseProgress(studentId: string, courseId: string): CourseProgress | undefined {
+export async function getCourseProgress(studentId: string, courseId: string): Promise<CourseProgress | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgGetCourseProgress(studentId, courseId);
+  }
   const db = getDatabase();
   return db.courseProgress.find((cp) => cp.studentId === studentId && cp.courseId === courseId);
 }
 
-export function getLessonProgress(studentId: string, lessonId: string): LessonProgress | undefined {
+export async function getLessonProgress(studentId: string, lessonId: string): Promise<LessonProgress | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgGetLessonProgress(studentId, lessonId);
+  }
   const db = getDatabase();
   return db.lessonProgress.find((lp) => lp.studentId === studentId && lp.lessonId === lessonId);
 }
 
-export function markLessonComplete(studentId: string, courseId: string, lessonId: string): CourseProgress {
+export async function getLessonProgressByCourse(studentId: string, courseId: string): Promise<LessonProgress[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetLessonProgressByCourse(studentId, courseId);
+  }
   const db = getDatabase();
+  return db.lessonProgress.filter((lp) => lp.studentId === studentId && lp.courseId === courseId);
+}
+
+export async function markLessonComplete(studentId: string, courseId: string, lessonId: string): Promise<CourseProgress> {
   const now = new Date().toISOString();
 
-  // 1. Update or create LessonProgress
+  if (shouldUsePostgres()) {
+    return await pgMarkLessonCompleteTransactional(studentId, courseId, lessonId);
+  }
+
+  const db = getDatabase();
   let lp = db.lessonProgress.find((p) => p.studentId === studentId && p.lessonId === lessonId);
   if (!lp) {
     lp = {
@@ -756,10 +1173,12 @@ export function markLessonComplete(studentId: string, courseId: string, lessonId
     lp.lastWatchedAt = now;
   }
 
-  // 2. Recalculate CourseProgress
-  const courseLessons = db.lessons.filter((l) => l.courseId === courseId);
+  const allCourseLessons = db.lessons.filter((l) => l.courseId === courseId);
+  const requiredCourseLessons = allCourseLessons.filter((l) => l.isRequired !== false);
+  const courseLessons = requiredCourseLessons.length > 0 ? requiredCourseLessons : allCourseLessons;
+  const requiredLessonIds = new Set(courseLessons.map((l) => l.id));
   const completedLessons = db.lessonProgress.filter(
-    (p) => p.studentId === studentId && p.courseId === courseId && p.isCompleted
+    (p) => p.studentId === studentId && p.courseId === courseId && p.isCompleted && requiredLessonIds.has(p.lessonId)
   );
 
   let cp = db.courseProgress.find((p) => p.studentId === studentId && p.courseId === courseId);
@@ -793,37 +1212,54 @@ export function markLessonComplete(studentId: string, courseId: string, lessonId
     cp.updatedAt = now;
   }
 
-  // 3. Update Enrollment completion percentage
-  const enrollment = db.enrollments.find((e) => e.studentId === studentId && e.courseId === courseId);
-  if (enrollment) {
-    enrollment.completionPercentage = progressPct;
-    enrollment.lastAccessedAt = now;
-    if (isAllCompleted && !enrollment.completedAt) {
-      enrollment.completedAt = now;
-      enrollment.status = 'completed';
-
-      // Auto-issue Certificate if eligible
-      const user = db.users.find((u) => u.id === studentId);
-      const course = db.courses.find((c) => c.id === courseId);
-      if (user && course && course.certificateEligible) {
-        issueCertificate(studentId, courseId);
-      }
-    }
-  }
-
   saveDatabase(db);
   return cp;
 }
 
-export function saveVideoProgress(
+export async function saveVideoProgress(
   studentId: string,
   courseId: string,
   lessonId: string,
   seconds: number
-): void {
-  const db = getDatabase();
+): Promise<void> {
   const now = new Date().toISOString();
 
+  if (shouldUsePostgres()) {
+    const existingLp = await pgGetLessonProgress(studentId, lessonId);
+    let enrollmentId = existingLp?.enrollmentId;
+
+    if (!enrollmentId) {
+      const enrollment = await getEnrollment(studentId, courseId);
+      const isExpired = enrollment?.expiresAt ? new Date(enrollment.expiresAt).getTime() <= Date.now() : false;
+      if (enrollment && (enrollment.status === 'active' || enrollment.status === 'completed') && !isExpired) {
+        enrollmentId = enrollment.id;
+      } else {
+        const user = await findUserById(studentId);
+        if (user && (user.role === 'admin' || user.role === 'instructor')) {
+          const newEnr = await createEnrollment(studentId, courseId, 'manual_admin');
+          enrollmentId = newEnr.id;
+        } else {
+          return;
+        }
+      }
+    }
+
+    const lp: LessonProgress = {
+      id: existingLp?.id || `lp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      enrollmentId,
+      studentId,
+      courseId,
+      lessonId,
+      isCompleted: existingLp?.isCompleted || false,
+      videoProgressSeconds: Math.max(existingLp?.videoProgressSeconds || 0, seconds),
+      lastWatchedAt: now,
+      completedAt: existingLp?.completedAt,
+    };
+    await pgUpsertLessonProgress(lp);
+    return;
+  }
+
+  const db = getDatabase();
   let lp = db.lessonProgress.find((p) => p.studentId === studentId && p.lessonId === lessonId);
   if (!lp) {
     lp = {
@@ -838,7 +1274,7 @@ export function saveVideoProgress(
     };
     db.lessonProgress.push(lp);
   } else {
-    lp.videoProgressSeconds = seconds;
+    lp.videoProgressSeconds = Math.max(lp.videoProgressSeconds || 0, seconds);
     lp.lastWatchedAt = now;
   }
 
@@ -855,13 +1291,12 @@ export function saveVideoProgress(
 // ORDERS & PAYMENTS (E-COMMERCE)
 // -------------------------------------------------------------
 
-export function createOrder(
+export async function createOrder(
   studentId: string,
   items: Array<{ courseId: string; price?: number; discountPrice?: number }>,
   couponCode?: string
-): Order {
-  const db = getDatabase();
-  const user = db.users.find((u) => u.id === studentId);
+): Promise<Order> {
+  const user = await findUserById(studentId);
   if (!user) throw new Error('Student user not found.');
 
   if (!items || items.length === 0) {
@@ -874,18 +1309,22 @@ export function createOrder(
   let subtotal = 0;
   let total = 0;
 
-  const orderItems: OrderItem[] = items.map((it) => {
-    const course = db.courses.find((c) => c.id === it.courseId);
+  const orderItems: OrderItem[] = [];
+  let firstCourse: Course | undefined = undefined;
+
+  for (const it of items) {
+    const course = await getCourseById(it.courseId);
     if (!course) {
       throw new Error(`Course with ID "${it.courseId}" not found in catalog.`);
     }
-    // Strictly compute prices server-side from catalog
+    if (!firstCourse) firstCourse = course;
+
     const itemPrice = course.regularPrice ?? course.price;
     const itemDiscount = course.sellingPrice ?? course.discountPrice ?? itemPrice;
     subtotal += itemPrice;
     total += itemDiscount;
 
-    return {
+    orderItems.push({
       id: `oit_${Math.random().toString(36).substring(2, 9)}`,
       orderId,
       courseId: it.courseId,
@@ -893,15 +1332,15 @@ export function createOrder(
       courseSlug: course.slug || '',
       price: itemPrice,
       discountPrice: itemDiscount,
-    };
-  });
+    });
+  }
 
   let discountFromCoupon = 0;
   let validatedCouponCode: string | undefined = undefined;
 
   if (couponCode && couponCode.trim()) {
     const code = couponCode.trim().toUpperCase();
-    const coupon = db.coupons.find((c) => c.code.toUpperCase() === code);
+    const coupon = await getCouponByCode(code);
     if (!coupon) {
       throw new Error(`Invalid coupon code "${code}".`);
     }
@@ -925,7 +1364,6 @@ export function createOrder(
     } else {
       discountFromCoupon = coupon.discountValue;
     }
-    coupon.timesUsed = (coupon.timesUsed || 0) + 1;
     validatedCouponCode = code;
   }
 
@@ -949,16 +1387,32 @@ export function createOrder(
     updatedAt: new Date().toISOString(),
   };
 
+  if (shouldUsePostgres()) {
+    await pgUpsertOrder(order, {
+      courseId: orderItems[0]?.courseId || '',
+      courseTitle: orderItems[0]?.courseTitle || '',
+      courseSlug: orderItems[0]?.courseSlug || '',
+      deliveryType: firstCourse?.deliveryType || 'LIVE_INSTRUCTOR_LED',
+    });
+    if (!isStrictPostgresRuntime() && cachedDb) cachedDb.orders.push(order);
+    return order;
+  }
+
+  const db = getDatabase();
   db.orders.push(order);
   saveDatabase(db);
   return order;
 }
 
-export function refundOrder(
+export async function refundOrder(
   orderId: string,
   adminUserId?: string,
-  reason?: string
-): Order {
+  reason?: string,
+  refundAmountInr?: number
+): Promise<Order> {
+  if (shouldUsePostgres()) {
+    return await pgRefundOrder(orderId, adminUserId, reason, refundAmountInr);
+  }
   const db = getDatabase();
   const order = db.orders.find((o) => o.id === orderId);
   if (!order) throw new Error('Order not found.');
@@ -967,16 +1421,14 @@ export function refundOrder(
   order.status = 'refunded';
   order.updatedAt = new Date().toISOString();
 
-  // Find associated payment
   const payment = db.payments.find((p) => p.orderId === order.id);
   if (payment) {
     payment.status = 'refunded';
     payment.updatedAt = new Date().toISOString();
   }
 
-  // Access Revocation Policy: Suspend all course enrollments granted under this order
   for (const item of order.items) {
-    revokeEnrollment(order.studentId, item.courseId, adminUserId);
+    await revokeEnrollment(order.studentId, item.courseId, adminUserId);
   }
 
   if (adminUserId) {
@@ -991,24 +1443,29 @@ export function refundOrder(
   return order;
 }
 
-export function recordPaymentAndFulfill(
+export async function recordPaymentAndFulfill(
   orderId: string,
   razorpayPaymentId: string,
   razorpayOrderId?: string,
   razorpaySignature?: string
-): Order {
+): Promise<Order> {
+  if (shouldUsePostgres()) {
+    await pgRecordPayment(orderId, razorpayPaymentId, razorpayOrderId, razorpaySignature);
+    const order = await pgGetOrderById(orderId);
+    if (!order) throw new Error('Order not found after payment fulfillment.');
+    return order;
+  }
+
   const db = getDatabase();
   const order = db.orders.find((o) => o.id === orderId);
   if (!order) throw new Error('Order not found.');
 
-  // Idempotency: If already completed, return existing order
   if (order.status === 'completed') {
     return order;
   }
 
   const now = new Date().toISOString();
 
-  // Record Payment
   const payment: Payment = {
     id: `pay_${razorpayPaymentId}`,
     orderId: order.id,
@@ -1025,17 +1482,14 @@ export function recordPaymentAndFulfill(
   };
   db.payments.push(payment);
 
-  // Update Order Status
   order.status = 'completed';
   order.paymentId = payment.id;
   order.updatedAt = now;
 
-  // Fulfill Course Enrollments
   for (const item of order.items) {
-    createEnrollment(order.studentId, item.courseId, 'purchase');
+    await createEnrollment(order.studentId, item.courseId, 'purchase');
   }
 
-  // Audit log
   logAuditAction(order.studentId, 'ORDER_COMPLETED', 'Order', order.id, {
     orderNumber: order.orderNumber,
     amount: order.totalAmount,
@@ -1046,17 +1500,26 @@ export function recordPaymentAndFulfill(
   return order;
 }
 
-export function getOrderById(orderId: string): Order | undefined {
+export async function getOrderById(orderId: string): Promise<Order | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgGetOrderById(orderId);
+  }
   const db = getDatabase();
   return db.orders.find((o) => o.id === orderId);
 }
 
-export function getOrdersByStudentId(studentId: string): Order[] {
+export async function getOrdersByStudentId(studentId: string): Promise<Order[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetOrdersByStudentId(studentId);
+  }
   const db = getDatabase();
   return db.orders.filter((o) => o.studentId === studentId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export function getAllOrders(): Order[] {
+export async function getAllOrders(): Promise<Order[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAllOrders();
+  }
   const db = getDatabase();
   return db.orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
@@ -1065,17 +1528,26 @@ export function getAllOrders(): Order[] {
 // COUPON & DISCOUNT OPERATIONS
 // -------------------------------------------------------------
 
-export function getAllCoupons(): Coupon[] {
+export async function getAllCoupons(): Promise<Coupon[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAllCoupons();
+  }
   const db = getDatabase();
   return db.coupons || [];
 }
 
-export function getCouponByCode(code: string): Coupon | undefined {
+export async function getCouponByCode(code: string): Promise<Coupon | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgGetCouponByCode(code);
+  }
   const db = getDatabase();
   return db.coupons?.find((c) => c.code.toUpperCase() === code.toUpperCase());
 }
 
-export function toggleCouponActive(couponId: string): Coupon | undefined {
+export async function toggleCouponActive(couponId: string): Promise<Coupon | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgToggleCouponActive(couponId);
+  }
   const db = getDatabase();
   const coupon = db.coupons?.find((c) => c.id === couponId);
   if (!coupon) return undefined;
@@ -1088,23 +1560,39 @@ export function toggleCouponActive(couponId: string): Coupon | undefined {
 // CERTIFICATES
 // -------------------------------------------------------------
 
-export function getCertificate(studentId: string, courseId: string): Certificate | undefined {
-  const db = getDatabase();
-  return db.certificates.find((c) => c.studentId === studentId && c.courseId === courseId);
+export async function getCertificate(studentId: string, courseId: string): Promise<Certificate | undefined> {
+  const certs = await getCertificatesByStudentId(studentId);
+  return certs.find((c) => c.courseId === courseId);
 }
 
-export function getCertificatesByStudentId(studentId: string): Certificate[] {
+export async function getCertificatesByStudentId(studentId: string): Promise<Certificate[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetCertificatesByStudentId(studentId);
+  }
   const db = getDatabase();
   return db.certificates.filter((c) => c.studentId === studentId);
 }
 
-export function issueCertificate(studentId: string, courseId: string): Certificate {
-  const db = getDatabase();
-  const existing = db.certificates.find((c) => c.studentId === studentId && c.courseId === courseId);
+export async function issueCertificate(studentId: string, courseId: string): Promise<Certificate> {
+  if (shouldUsePostgres()) {
+    const existing = await getCertificate(studentId, courseId);
+    if (existing) return existing;
+
+    const enrollment = await getEnrollment(studentId, courseId);
+    if (!enrollment || (enrollment.status !== 'active' && enrollment.status !== 'completed')) {
+      throw new Error('FORBIDDEN: Active or completed enrollment is required for certificate issuance.');
+    }
+
+    throw new Error(
+      'FEATURE_UNAVAILABLE: Standalone certificate issuance table (certificates) is not provisioned in PostgreSQL. Certificates are derived read-only from completed enrollments via getCertificatesByStudentId().'
+    );
+  }
+
+  const existing = await getCertificate(studentId, courseId);
   if (existing) return existing;
 
-  const user = db.users.find((u) => u.id === studentId);
-  const course = db.courses.find((c) => c.id === courseId);
+  const user = await findUserById(studentId);
+  const course = await getCourseById(courseId);
   if (!user || !course) throw new Error('Student or Course not found for certificate issuance.');
 
   const certYear = new Date().getFullYear();
@@ -1123,39 +1611,167 @@ export function issueCertificate(studentId: string, courseId: string): Certifica
     accreditationBadge: 'ISO 9001:2015 Accredited',
   };
 
+  const db = getDatabase();
   db.certificates.push(cert);
-
-  // Notify student
-  db.notifications.push({
-    id: `notif_${Date.now()}`,
-    userId: user.id,
-    title: `Certificate Issued: ${course.title}!`,
-    message: `Congratulations! Your official completion certificate (${certNumber}) is ready to download.`,
-    type: 'certificate',
-    isRead: false,
-    link: `/learning/certificates`,
-    createdAt: new Date().toISOString(),
-  });
-
   saveDatabase(db);
   return cert;
 }
 
 // -------------------------------------------------------------
-// QUIZZES & ASSIGNMENTS
+// ANNOUNCEMENTS, QUIZZES & ASSIGNMENTS
 // -------------------------------------------------------------
 
+export async function getAnnouncementsForLearningDashboard(limit = 3): Promise<{
+  items: Announcement[];
+  available: boolean;
+  reason?: string;
+}> {
+  if (shouldUsePostgres()) {
+    try {
+      const pool = getPool();
+      if (!pool) return { items: [], available: false, reason: 'PostgreSQL pool unavailable.' };
+      const res = await pool.query<{
+        id: string;
+        title: string;
+        message: string;
+        course_id: string | null;
+        instructor_id: string | null;
+        author_name: string | null;
+        published_at: Date;
+      }>(
+        `SELECT a.id, a.title, a.message, a.course_id, a.created_by AS instructor_id, u.name AS author_name,
+                COALESCE(a.published_at, a.created_at) AS published_at
+         FROM public.announcements a
+         LEFT JOIN public.users u ON u.id = a.created_by
+         WHERE a.status = 'published' AND a.target_audience = 'all_students'
+         ORDER BY COALESCE(a.published_at, a.created_at) DESC
+         LIMIT $1`,
+        [limit]
+      );
+      return {
+        items: res.rows.map((r: {
+          id: string;
+          title: string;
+          message: string;
+          course_id: string | null;
+          instructor_id: string | null;
+          author_name: string | null;
+          published_at: Date;
+        }) => ({
+          id: r.id,
+          courseId: r.course_id || '',
+          title: r.title,
+          content: r.message,
+          instructorId: r.instructor_id || 'system',
+          instructorName: r.author_name || 'YSM Faculty',
+          createdAt: new Date(r.published_at).toISOString(),
+        })),
+        available: true,
+      };
+    } catch (err: unknown) {
+      const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
+      if (code === '42P01') {
+        return {
+          items: [],
+          available: false,
+          reason: 'Faculty announcements storage (announcements table) is not yet provisioned in PostgreSQL.',
+        };
+      }
+      throw err;
+    }
+  }
+  const db = getDatabase();
+  return {
+    items: db.announcements.slice(0, limit),
+    available: true,
+  };
+}
+
+export async function getCourseQuizzesStatus(courseId: string, studentId?: string): Promise<{
+  items: Quiz[];
+  available: boolean;
+  reason?: string;
+}> {
+  if (studentId) {
+    const authorized = await hasCourseAccess(studentId, courseId);
+    if (!authorized) {
+      const lessons = await getLessonsByCourseId(courseId);
+      const hasPreview = lessons.some((l) => Boolean(l.isFreePreview || l.isPreview));
+      if (!hasPreview) {
+        throw new Error('FORBIDDEN: Active course enrollment required to view course quizzes.');
+      }
+    }
+  }
+  if (shouldUsePostgres()) {
+    return {
+      items: [],
+      available: false,
+      reason: 'Quiz assessment tables (quizzes, quiz_attempts) are not yet provisioned in PostgreSQL.',
+    };
+  }
+  const db = getDatabase();
+  return {
+    items: db.quizzes.filter((q) => q.courseId === courseId),
+    available: true,
+  };
+}
+
+export async function getCourseAssignmentsStatus(courseId: string, studentId?: string): Promise<{
+  items: Assignment[];
+  available: boolean;
+  reason?: string;
+}> {
+  if (studentId) {
+    const authorized = await hasCourseAccess(studentId, courseId);
+    if (!authorized) {
+      const lessons = await getLessonsByCourseId(courseId);
+      const hasPreview = lessons.some((l) => Boolean(l.isFreePreview || l.isPreview));
+      if (!hasPreview) {
+        throw new Error('FORBIDDEN: Active course enrollment required to view course assignments.');
+      }
+    }
+  }
+  if (shouldUsePostgres()) {
+    return {
+      items: [],
+      available: false,
+      reason: 'Assignment tables (assignments, assignment_submissions) are not yet provisioned in PostgreSQL.',
+    };
+  }
+  const db = getDatabase();
+  return {
+    items: db.assignments.filter((a) => a.courseId === courseId),
+    available: true,
+  };
+}
+
 export function getQuizByLessonId(lessonId: string): Quiz | undefined {
+  if (shouldUsePostgres()) {
+    throw new Error(
+      'FEATURE_UNAVAILABLE: Quiz retrieval requires PostgreSQL tables (quizzes) which are not provisioned in the current schema.'
+    );
+  }
   const db = getDatabase();
   return db.quizzes.find((q) => q.lessonId === lessonId);
 }
 
-export function submitQuizAttempt(
+export async function submitQuizAttempt(
   quizId: string,
   studentId: string,
   courseId: string,
   answers: Record<string, number[]>
-): QuizAttempt {
+): Promise<QuizAttempt> {
+  const authorized = await hasCourseAccess(studentId, courseId);
+  if (!authorized) {
+    throw new Error('FORBIDDEN: Active course enrollment required to submit quiz attempts.');
+  }
+
+  if (shouldUsePostgres()) {
+    throw new Error(
+      'FEATURE_UNAVAILABLE: Quiz attempt submission requires PostgreSQL tables (quizzes, quiz_attempts) which are not provisioned in the current schema.'
+    );
+  }
+
   const db = getDatabase();
   const quiz = db.quizzes.find((q) => q.id === quizId);
   if (!quiz) throw new Error('Quiz not found.');
@@ -1197,11 +1813,16 @@ export function submitQuizAttempt(
 }
 
 export function getAssignmentByLessonId(lessonId: string): Assignment | undefined {
+  if (shouldUsePostgres()) {
+    throw new Error(
+      'FEATURE_UNAVAILABLE: Assignment retrieval requires PostgreSQL tables (assignments) which are not provisioned in the current schema.'
+    );
+  }
   const db = getDatabase();
   return db.assignments.find((a) => a.lessonId === lessonId);
 }
 
-export function submitAssignment(
+export async function submitAssignment(
   assignmentId: string,
   lessonId: string,
   studentId: string,
@@ -1209,7 +1830,18 @@ export function submitAssignment(
   submissionText: string,
   fileUrl?: string,
   fileName?: string
-): AssignmentSubmission {
+): Promise<AssignmentSubmission> {
+  const authorized = await hasCourseAccess(studentId, courseId);
+  if (!authorized) {
+    throw new Error('FORBIDDEN: Active course enrollment required to submit assignments.');
+  }
+
+  if (shouldUsePostgres()) {
+    throw new Error(
+      'FEATURE_UNAVAILABLE: Assignment submission requires PostgreSQL tables (assignments, assignment_submissions) which are not provisioned in the current schema.'
+    );
+  }
+
   const db = getDatabase();
   const sub: AssignmentSubmission = {
     id: `asub_${Date.now()}`,
@@ -1234,16 +1866,32 @@ export function submitAssignment(
 // -------------------------------------------------------------
 
 export function getReviewsByCourseId(courseId: string): Review[] {
+  if (shouldUsePostgres()) {
+    throw new Error(
+      'FEATURE_UNAVAILABLE: Course reviews require PostgreSQL table (reviews) which is not provisioned in the current schema.'
+    );
+  }
   const db = getDatabase();
   return db.reviews.filter((r) => r.courseId === courseId && r.isApproved);
 }
 
-export function createReview(
+export async function createReview(
   courseId: string,
   studentId: string,
   rating: number,
   comment: string
-): Review {
+): Promise<Review> {
+  const authorized = await hasCourseAccess(studentId, courseId);
+  if (!authorized) {
+    throw new Error('FORBIDDEN: Active course enrollment required to submit course reviews.');
+  }
+
+  if (shouldUsePostgres()) {
+    throw new Error(
+      'FEATURE_UNAVAILABLE: Course review creation requires PostgreSQL table (reviews) which is not provisioned in the current schema.'
+    );
+  }
+
   const db = getDatabase();
   const user = db.users.find((u) => u.id === studentId);
   if (!user) throw new Error('Student not found.');
@@ -1255,13 +1903,12 @@ export function createReview(
     studentName: user.name,
     rating: Math.max(1, Math.min(5, rating)),
     comment,
-    isApproved: true, // auto-approve verified enrolled student
+    isApproved: true,
     createdAt: new Date().toISOString(),
   };
 
   db.reviews.push(review);
 
-  // Recalculate average course rating
   const courseReviews = db.reviews.filter((r) => r.courseId === courseId && r.isApproved);
   const avg = courseReviews.reduce((acc, r) => acc + r.rating, 0) / courseReviews.length;
   const course = db.courses.find((c) => c.id === courseId);
@@ -1285,6 +1932,12 @@ export function logAuditAction(
   entityId: string,
   details?: Record<string, unknown>
 ): void {
+  if (shouldUsePostgres()) {
+    pgLogAuditAction(userId, action, entityType, entityId, details).catch((err) => {
+      console.warn('[Audit Log Async Notice]:', err);
+    });
+    return;
+  }
   const db = getDatabase();
   const user = db.users.find((u) => u.id === userId);
 
@@ -1299,7 +1952,6 @@ export function logAuditAction(
     createdAt: new Date().toISOString(),
   });
 
-  // Keep last 500 audit entries
   if (db.auditLogs.length > 500) {
     db.auditLogs = db.auditLogs.slice(0, 500);
   }
@@ -1307,7 +1959,10 @@ export function logAuditAction(
   saveDatabase(db);
 }
 
-export function getAdminDashboardStats() {
+export async function getAdminDashboardStats() {
+  if (shouldUsePostgres()) {
+    return await pgGetAdminDashboardStats();
+  }
   const db = getDatabase();
 
   const totalStudents = db.users.filter((u) => u.role === 'student').length;
@@ -1339,25 +1994,28 @@ export function getAdminDashboardStats() {
 // LIVE BATCHES & SCHEDULE MANAGEMENT
 // -------------------------------------------------------------
 
-export function getLiveBatches(courseId?: string): LiveBatch[] {
+export async function getLiveBatches(courseId?: string): Promise<LiveBatch[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetLiveBatches(courseId);
+  }
   const db = getDatabase();
   const batches = db.liveBatches || [];
   if (!courseId) return batches;
   return batches.filter((b) => b.courseId === courseId);
 }
 
-export function getLiveBatchById(batchId: string): LiveBatch | undefined {
+export async function getLiveBatchById(batchId: string): Promise<LiveBatch | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgGetLiveBatchById(batchId);
+  }
   const db = getDatabase();
   return (db.liveBatches || []).find((b) => b.id === batchId);
 }
 
-export function createLiveBatch(
+export async function createLiveBatch(
   input: Omit<LiveBatch, 'id' | 'createdAt' | 'updatedAt' | 'enrolledCount'> & { id?: string }
-): LiveBatch {
-  const db = getDatabase();
-  if (!db.liveBatches) db.liveBatches = [];
-
-  const course = db.courses.find((c) => c.id === input.courseId);
+): Promise<LiveBatch> {
+  const course = await getCourseById(input.courseId);
   const now = new Date().toISOString();
   const batchId = input.id || `bat_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
@@ -1374,15 +2032,41 @@ export function createLiveBatch(
     updatedAt: now,
   };
 
+  if (shouldUsePostgres()) {
+    await pgUpsertLiveBatch(newBatch);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      if (!cachedDb.liveBatches) cachedDb.liveBatches = [];
+      cachedDb.liveBatches.push(newBatch);
+    }
+    return newBatch;
+  }
+
+  const db = getDatabase();
+  if (!db.liveBatches) db.liveBatches = [];
   db.liveBatches.push(newBatch);
   saveDatabase(db);
   return newBatch;
 }
 
-export function updateLiveBatch(batchId: string, updates: Partial<LiveBatch>): LiveBatch | undefined {
+export async function updateLiveBatch(batchId: string, updates: Partial<LiveBatch>): Promise<LiveBatch | undefined> {
+  if (shouldUsePostgres()) {
+    const current = await pgGetLiveBatchById(batchId);
+    if (!current) return undefined;
+    const updated: LiveBatch = {
+      ...current,
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    await pgUpsertLiveBatch(updated);
+    if (!isStrictPostgresRuntime() && cachedDb?.liveBatches) {
+      const idx = cachedDb.liveBatches.findIndex((b) => b.id === batchId);
+      if (idx !== -1) cachedDb.liveBatches[idx] = updated;
+    }
+    return updated;
+  }
+
   const db = getDatabase();
   if (!db.liveBatches) db.liveBatches = [];
-
   const idx = db.liveBatches.findIndex((b) => b.id === batchId);
   if (idx === -1) return undefined;
 
@@ -1398,10 +2082,24 @@ export function updateLiveBatch(batchId: string, updates: Partial<LiveBatch>): L
   return updated;
 }
 
-export function deleteLiveBatch(batchId: string, force = false): { success: boolean; error?: string } {
+export async function deleteLiveBatch(batchId: string, force = false): Promise<{ success: boolean; error?: string }> {
+  if (shouldUsePostgres()) {
+    const enrollments = await getBatchEnrollments(batchId);
+    if (enrollments.length > 0 && !force) {
+      return {
+        success: false,
+        error: `Cannot delete batch with ${enrollments.length} enrolled students. Transfer students or archive instead.`,
+      };
+    }
+    await pgDeleteLiveBatch(batchId);
+    if (!isStrictPostgresRuntime() && cachedDb?.liveBatches) {
+      cachedDb.liveBatches = cachedDb.liveBatches.filter((b) => b.id !== batchId);
+    }
+    return { success: true };
+  }
+
   const db = getDatabase();
   if (!db.liveBatches) db.liveBatches = [];
-
   const idx = db.liveBatches.findIndex((b) => b.id === batchId);
   if (idx === -1) return { success: false, error: 'Batch not found.' };
 
@@ -1420,12 +2118,140 @@ export function deleteLiveBatch(batchId: string, force = false): { success: bool
   if (db.attendanceRecords) {
     db.attendanceRecords = db.attendanceRecords.filter((ar) => ar.batchId !== batchId);
   }
-
   saveDatabase(db);
   return { success: true };
 }
 
-export function getBatchEnrollments(batchId?: string, studentId?: string): BatchEnrollment[] {
+export async function getLiveSessions(
+  batchId: string,
+  options?: { studentId?: string; isAuthorized?: boolean }
+): Promise<LiveSession[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetLiveSessions(batchId, options);
+  }
+  const db = getDatabase();
+  const sessions = (db.liveSessions || []).filter((s) => s.batchId === batchId);
+
+  const isEnrolled =
+    Boolean(options?.isAuthorized) ||
+    Boolean(
+      options?.studentId &&
+        (db.batchEnrollments || []).some(
+          (be) => be.batchId === batchId && be.studentId === options.studentId && be.status === 'active'
+        )
+    );
+
+  if (isEnrolled) {
+    return sessions.sort((a, b) => a.sessionNumber - b.sessionNumber);
+  }
+
+  return sessions
+    .map((s) => ({
+      ...s,
+      meetingLink: undefined,
+      meetingId: undefined,
+      meetingPasscode: undefined,
+    }))
+    .sort((a, b) => a.sessionNumber - b.sessionNumber);
+}
+
+export async function getLiveSessionById(sessionId: string): Promise<LiveSession | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgGetLiveSessionById(sessionId);
+  }
+  const db = getDatabase();
+  return (db.liveSessions || []).find((s) => s.id === sessionId);
+}
+
+export async function createLiveSession(
+  input: Omit<LiveSession, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+): Promise<LiveSession> {
+  const now = new Date().toISOString();
+  const id = input.id || `ses_${input.batchId}_${Date.now()}`;
+  const newSession: LiveSession = {
+    ...input,
+    id,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  if (shouldUsePostgres()) {
+    await pgUpsertLiveSession(newSession);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      if (!cachedDb.liveSessions) cachedDb.liveSessions = [];
+      cachedDb.liveSessions.push(newSession);
+    }
+    return newSession;
+  }
+
+  const db = getDatabase();
+  if (!db.liveSessions) db.liveSessions = [];
+  db.liveSessions.push(newSession);
+  saveDatabase(db);
+  return newSession;
+}
+
+export async function updateLiveSession(
+  sessionId: string,
+  updates: Partial<LiveSession>
+): Promise<LiveSession | undefined> {
+  if (shouldUsePostgres()) {
+    const current = await pgGetLiveSessionById(sessionId);
+    if (!current) return undefined;
+    const updated: LiveSession = {
+      ...current,
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    await pgUpsertLiveSession(updated);
+    if (!isStrictPostgresRuntime() && cachedDb?.liveSessions) {
+      const idx = cachedDb.liveSessions.findIndex((s) => s.id === sessionId);
+      if (idx !== -1) cachedDb.liveSessions[idx] = updated;
+    }
+    return updated;
+  }
+
+  const db = getDatabase();
+  if (!db.liveSessions) db.liveSessions = [];
+  const idx = db.liveSessions.findIndex((s) => s.id === sessionId);
+  if (idx === -1) return undefined;
+
+  const current = db.liveSessions[idx];
+  const updated: LiveSession = {
+    ...current,
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+
+  db.liveSessions[idx] = updated;
+  saveDatabase(db);
+  return updated;
+}
+
+export async function deleteLiveSession(sessionId: string): Promise<boolean> {
+  if (shouldUsePostgres()) {
+    await pgDeleteLiveSession(sessionId);
+    if (!isStrictPostgresRuntime() && cachedDb?.liveSessions) {
+      cachedDb.liveSessions = cachedDb.liveSessions.filter((s) => s.id !== sessionId);
+    }
+    return true;
+  }
+
+  const db = getDatabase();
+  if (!db.liveSessions) return false;
+  const initialLength = db.liveSessions.length;
+  db.liveSessions = db.liveSessions.filter((s) => s.id !== sessionId);
+  if (db.liveSessions.length !== initialLength) {
+    saveDatabase(db);
+    return true;
+  }
+  return false;
+}
+
+export async function getBatchEnrollments(batchId?: string, studentId?: string): Promise<BatchEnrollment[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetBatchEnrollments(batchId, studentId);
+  }
   const db = getDatabase();
   let list = db.batchEnrollments || [];
   if (batchId) list = list.filter((be) => be.batchId === batchId);
@@ -1433,12 +2259,9 @@ export function getBatchEnrollments(batchId?: string, studentId?: string): Batch
   return list;
 }
 
-export function enrollStudentInBatch(batchId: string, studentId: string, courseId: string): BatchEnrollment {
-  const db = getDatabase();
-  if (!db.batchEnrollments) db.batchEnrollments = [];
-
-  const existing = db.batchEnrollments.find((be) => be.batchId === batchId && be.studentId === studentId);
-  if (existing) return existing;
+export async function enrollStudentInBatch(batchId: string, studentId: string, courseId: string): Promise<BatchEnrollment> {
+  const existingList = await getBatchEnrollments(batchId, studentId);
+  if (existingList.length > 0) return existingList[0];
 
   const newEnrollment: BatchEnrollment = {
     id: `benr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -1450,6 +2273,17 @@ export function enrollStudentInBatch(batchId: string, studentId: string, courseI
     attendanceRate: 100,
   };
 
+  if (shouldUsePostgres()) {
+    await pgUpsertBatchEnrollment(newEnrollment);
+    if (!isStrictPostgresRuntime() && cachedDb) {
+      if (!cachedDb.batchEnrollments) cachedDb.batchEnrollments = [];
+      cachedDb.batchEnrollments.push(newEnrollment);
+    }
+    return newEnrollment;
+  }
+
+  const db = getDatabase();
+  if (!db.batchEnrollments) db.batchEnrollments = [];
   db.batchEnrollments.push(newEnrollment);
 
   const batch = (db.liveBatches || []).find((b) => b.id === batchId);
@@ -1461,14 +2295,17 @@ export function enrollStudentInBatch(batchId: string, studentId: string, courseI
   return newEnrollment;
 }
 
-export function getAttendanceRecords(batchId: string, studentId?: string): AttendanceRecord[] {
+export async function getAttendanceRecords(batchId: string, studentId?: string): Promise<AttendanceRecord[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAttendanceRecords(batchId, studentId);
+  }
   const db = getDatabase();
   let list = (db.attendanceRecords || []).filter((ar) => ar.batchId === batchId);
   if (studentId) list = list.filter((ar) => ar.studentId === studentId);
   return list;
 }
 
-export function recordAttendance(
+export async function recordAttendance(
   batchId: string,
   records: Array<{
     studentId: string;
@@ -1477,13 +2314,30 @@ export function recordAttendance(
     status: 'present' | 'absent' | 'excused';
     markedByInstructorId: string;
   }>
-): { success: boolean; count: number } {
+): Promise<{ success: boolean; count: number }> {
+  const now = new Date().toISOString();
+
+  if (shouldUsePostgres()) {
+    for (const rec of records) {
+      const arRecord: AttendanceRecord = {
+        id: `att_${batchId}_${rec.studentId}_${rec.sessionDate.replace(/-/g, '')}`,
+        batchId,
+        studentId: rec.studentId,
+        sessionDate: rec.sessionDate,
+        sessionTopic: rec.sessionTopic,
+        status: rec.status,
+        markedByInstructorId: rec.markedByInstructorId,
+        createdAt: now,
+      };
+      await pgUpsertAttendanceRecord(arRecord);
+    }
+    return { success: true, count: records.length };
+  }
+
   const db = getDatabase();
   if (!db.attendanceRecords) db.attendanceRecords = [];
 
   let count = 0;
-  const now = new Date().toISOString();
-
   for (const rec of records) {
     const existingIdx = db.attendanceRecords.findIndex(
       (ar) => ar.batchId === batchId && ar.studentId === rec.studentId && ar.sessionDate === rec.sessionDate
@@ -1493,7 +2347,7 @@ export function recordAttendance(
       db.attendanceRecords[existingIdx].status = rec.status;
       db.attendanceRecords[existingIdx].sessionTopic = rec.sessionTopic;
     } else {
-      db.attendanceRecords.push({
+      const newRec: AttendanceRecord = {
         id: `att_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
         batchId,
         studentId: rec.studentId,
@@ -1502,7 +2356,8 @@ export function recordAttendance(
         status: rec.status,
         markedByInstructorId: rec.markedByInstructorId,
         createdAt: now,
-      });
+      };
+      db.attendanceRecords.push(newRec);
     }
     count++;
   }
@@ -1511,7 +2366,10 @@ export function recordAttendance(
   return { success: true, count };
 }
 
-export function getStudentLiveTraining(studentId: string) {
+export async function getStudentLiveTraining(studentId: string) {
+  if (shouldUsePostgres()) {
+    return await pgGetStudentLiveTraining(studentId);
+  }
   const db = getDatabase();
   const enrollments = db.enrollments.filter(
     (e) => e.studentId === studentId && e.status === 'active'
@@ -1533,10 +2391,15 @@ export function getStudentLiveTraining(studentId: string) {
       const presentSessions = studentAttendance.filter((ar) => ar.status === 'present').length;
       const attendanceRate = totalSessions > 0 ? Math.round((presentSessions / totalSessions) * 100) : 100;
 
+      const sessions = batch
+        ? (db.liveSessions || []).filter((s) => s.batchId === batch.id)
+        : [];
+
       return {
         enrollment: enr,
         course,
         batch,
+        sessions,
         attendanceRate,
         totalSessions,
         presentSessions,
@@ -1545,7 +2408,10 @@ export function getStudentLiveTraining(studentId: string) {
     .filter(Boolean);
 }
 
-export function getStudentELearning(studentId: string) {
+export async function getStudentELearning(studentId: string) {
+  if (shouldUsePostgres()) {
+    return await pgGetStudentELearning(studentId);
+  }
   const db = getDatabase();
   const enrollments = db.enrollments.filter(
     (e) => e.studentId === studentId && e.status === 'active'
@@ -1574,4 +2440,157 @@ export function getStudentELearning(studentId: string) {
       };
     })
     .filter(Boolean);
+}
+
+/**
+ * Store a hashed single-use password reset token (PostgreSQL in production,
+ * local JSON replica only when PostgreSQL is not configured in local dev).
+ */
+export async function createPasswordResetToken(token: PasswordResetToken): Promise<void> {
+  if (shouldUsePostgres()) {
+    await pgCreatePasswordResetToken(token);
+    return;
+  }
+  const db = getDatabase();
+  const now = new Date().toISOString();
+  const list = db.passwordResetTokens || [];
+  for (const t of list) {
+    if (t.userId === token.userId && !t.usedAt) {
+      t.usedAt = now;
+    }
+  }
+  list.push(token);
+  db.passwordResetTokens = list;
+  saveDatabase(db);
+}
+
+/**
+ * Retrieve an unused, unexpired password reset token by its SHA-256 hash.
+ */
+export async function findValidPasswordResetToken(
+  tokenHash: string
+): Promise<PasswordResetToken | undefined> {
+  if (shouldUsePostgres()) {
+    return await pgFindValidPasswordResetToken(tokenHash);
+  }
+  const db = getDatabase();
+  const nowMs = Date.now();
+  return (db.passwordResetTokens || []).find(
+    (t) =>
+      t.tokenHash === tokenHash &&
+      !t.usedAt &&
+      new Date(t.expiresAt).getTime() > nowMs
+  );
+}
+
+/**
+ * Atomically mark a reset token as used and update the user's scrypt password hash & salt.
+ */
+export async function resetUserPasswordWithToken(
+  tokenHash: string,
+  passwordHash: string,
+  salt: string
+): Promise<{ success: boolean; userId?: string }> {
+  if (shouldUsePostgres()) {
+    return await pgResetUserPasswordWithToken(tokenHash, passwordHash, salt);
+  }
+  const db = getDatabase();
+  const now = new Date().toISOString();
+  const nowMs = Date.now();
+  const tokens = db.passwordResetTokens || [];
+  const token = tokens.find(
+    (t) =>
+      t.tokenHash === tokenHash &&
+      !t.usedAt &&
+      new Date(t.expiresAt).getTime() > nowMs
+  );
+  if (!token) {
+    return { success: false };
+  }
+
+  const user = db.users.find((u) => u.id === token.userId && u.isActive);
+  if (!user) {
+    return { success: false };
+  }
+
+  token.usedAt = now;
+  for (const t of tokens) {
+    if (t.userId === user.id && !t.usedAt) {
+      t.usedAt = now;
+    }
+  }
+  user.passwordHash = passwordHash;
+  user.salt = salt;
+  user.sessionVersion = (user.sessionVersion ?? 1) + 1;
+  user.updatedAt = now;
+  saveDatabase(db);
+  return { success: true, userId: user.id };
+}
+
+export async function consumeDistributedRateLimit(
+  bucketKey: string,
+  windowMs: number,
+  maxRequests: number
+): Promise<{ allowed: boolean; count: number }> {
+  return await pgConsumeRateLimitBucket(bucketKey, windowMs, maxRequests);
+}
+
+/**
+ * Atomically verify a 6-digit OTP, enforce max attempts lockout, consume the
+ * OTP, update password hash/salt, and increment session_version.
+ */
+export async function verifyAndResetPasswordWithOtp(
+  email: string,
+  otpCode: string,
+  passwordHash: string,
+  salt: string
+): Promise<{ success: boolean; userId?: string; locked?: boolean }> {
+  if (shouldUsePostgres()) {
+    return await pgVerifyAndResetPasswordWithOtp(email, otpCode, passwordHash, salt);
+  }
+  const db = getDatabase();
+  const normalized = email.trim().toLowerCase();
+  const user = db.users.find((u) => u.email.toLowerCase() === normalized && u.isActive);
+  if (!user) return { success: false };
+
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const tokens = (db.passwordResetTokens || [])
+    .filter((t) => t.userId === user.id && !t.usedAt && new Date(t.expiresAt).getTime() > nowMs)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+  const token = tokens[0];
+  if (!token) return { success: false };
+
+  const failed = token.failedAttempts ?? 0;
+  const max = token.maxAttempts ?? 5;
+  if (failed >= max) {
+    token.usedAt = nowIso;
+    saveDatabase(db);
+    return { success: false, locked: true };
+  }
+
+  const expectedHash = crypto.createHash('sha256').update(`${token.id}:${otpCode}`).digest('hex');
+  const storedBuf = Buffer.from(token.tokenHash, 'utf8');
+  const expectedBuf = Buffer.from(expectedHash, 'utf8');
+  const isMatch = storedBuf.length === expectedBuf.length && crypto.timingSafeEqual(storedBuf, expectedBuf);
+
+  if (!isMatch) {
+    token.failedAttempts = failed + 1;
+    const locked = token.failedAttempts >= max;
+    if (locked) token.usedAt = nowIso;
+    saveDatabase(db);
+    return { success: false, locked };
+  }
+
+  token.usedAt = nowIso;
+  for (const t of db.passwordResetTokens || []) {
+    if (t.userId === user.id && !t.usedAt) t.usedAt = nowIso;
+  }
+  user.passwordHash = passwordHash;
+  user.salt = salt;
+  user.sessionVersion = (user.sessionVersion ?? 1) + 1;
+  user.updatedAt = nowIso;
+  saveDatabase(db);
+  return { success: true, userId: user.id };
 }

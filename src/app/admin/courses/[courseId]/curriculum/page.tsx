@@ -1,5 +1,6 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { getSession } from '@/lib/auth/session';
 import { getCourseById, getSectionsByCourseId, getLessonsByCourseId } from '@/lib/db';
 import { CurriculumBuilderView } from '@/components/admin/CurriculumBuilderView';
 
@@ -16,14 +17,26 @@ export const metadata = {
 
 export default async function AdminCurriculumPage({ params }: CurriculumPageProps) {
   const resolvedParams = await params;
-  const course = getCourseById(resolvedParams.courseId);
+  const course = await getCourseById(resolvedParams.courseId);
 
   if (!course) {
     notFound();
   }
 
-  const sections = getSectionsByCourseId(course.id);
-  const lessons = getLessonsByCourseId(course.id);
+  const session = await getSession();
+  if (session?.user.role === 'instructor') {
+    const isAssigned =
+      course.instructorId === session.user.id ||
+      course.instructorIds?.includes(session.user.id);
+    if (!isAssigned) {
+      redirect('/admin/courses');
+    }
+  }
+
+  const [sections, lessons] = await Promise.all([
+    getSectionsByCourseId(course.id),
+    getLessonsByCourseId(course.id),
+  ]);
 
   return (
     <CurriculumBuilderView

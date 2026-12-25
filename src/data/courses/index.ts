@@ -10,7 +10,8 @@ import { dataScienceCourse } from './data-science-with-gen-ai';
 import { aiEngineerCourse } from './ai-engineer';
 import { genAiAgenticCourse } from './gen-ai-agentic-ai';
 import { azureDevopsCourse } from './azure-devops';
-import { businessAnalystCourse } from './business-analyst-ai';
+import { microsoftFabricCourse } from './microsoft-fabric-data-engineer';
+import { databricksCourse } from './databricks';
 
 export * from './types';
 export {
@@ -25,7 +26,8 @@ export {
   aiEngineerCourse,
   genAiAgenticCourse,
   azureDevopsCourse,
-  businessAnalystCourse,
+  microsoftFabricCourse,
+  databricksCourse,
 };
 
 export const ALL_DETAILED_COURSES: DetailedCourse[] = [
@@ -40,7 +42,8 @@ export const ALL_DETAILED_COURSES: DetailedCourse[] = [
   aiEngineerCourse,
   genAiAgenticCourse,
   azureDevopsCourse,
-  businessAnalystCourse,
+  microsoftFabricCourse,
+  databricksCourse,
 ];
 
 // Map of canonical slugs and aliases to courses
@@ -57,7 +60,8 @@ const SLUG_MAP: Record<string, DetailedCourse> = {
   'data-engineer-ai': aiEngineerCourse, // Alias for old WordPress URL
   'gen-ai-agentic-ai': genAiAgenticCourse,
   'azure-devops': azureDevopsCourse,
-  'business-analyst-ai': businessAnalystCourse,
+  'microsoft-fabric-data-engineer': microsoftFabricCourse,
+  'databricks': databricksCourse,
 };
 
 export function getCourseBySlug(slug: string): DetailedCourse | undefined {

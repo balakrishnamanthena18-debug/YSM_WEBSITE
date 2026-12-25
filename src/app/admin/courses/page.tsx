@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { getSession } from '@/lib/auth/session';
 import { getAllCourses, getCategories } from '@/lib/db';
 import { CoursesTableView } from '@/components/admin/CoursesTableView';
 
@@ -9,8 +10,18 @@ export const metadata = {
 };
 
 export default async function AdminCoursesPage() {
-  const courses = getAllCourses();
-  const categories = getCategories();
+  const session = await getSession();
+  const [allCourses, categories] = await Promise.all([getAllCourses(), getCategories()]);
+
+  // Instructors can only view courses assigned to them:
+  const courses =
+    session?.user.role === 'instructor'
+      ? allCourses.filter(
+          (c) =>
+            c.instructorId === session.user.id ||
+            c.instructorIds?.includes(session.user.id)
+        )
+      : allCourses;
 
   return (
     <div className="p-6 sm:p-8 space-y-6">

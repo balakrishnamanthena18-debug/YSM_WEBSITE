@@ -1,7 +1,20 @@
 'use server';
 
+import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { requireRole } from '@/lib/auth/session';
+import {
+  requireAdmin,
+  requireInstructorOrAdmin,
+  requireCourseOwnership,
+} from '@/lib/auth/authorization';
+import { getPool } from '@/lib/db/postgres';
+import {
+  sendCourseNotificationEmail,
+  sendEnrollmentConfirmationEmail,
+  sendTransactionalEmail,
+} from '@/lib/email/mailer';
+import { buildCourseNotificationTemplate } from '@/lib/email/templates';
 import {
   findUserByEmail,
   getAllCourses,
@@ -17,9 +30,13 @@ import {
   createEnrollment,
   revokeEnrollment,
   createSection,
+  updateSection,
+  deleteSection,
+  reorderSections,
   createLesson,
   updateLesson,
   deleteLesson,
+  getLessonById,
   logAuditAction,
   toggleCouponActive,
   refundOrder,
@@ -27,12 +44,18 @@ import {
   createLiveBatch,
   updateLiveBatch,
   deleteLiveBatch,
+  getLiveSessionById,
+  createLiveSession,
+  updateLiveSession,
+  deleteLiveSession,
   recordAttendance,
+  getBatchEnrollments,
 } from '@/lib/db';
 import {
   Course,
   CourseStatus,
   LiveBatch,
+  LiveSession,
   BatchStatus,
   CreateCourseInput,
   UpdateCourseInput,
@@ -59,7 +82,7 @@ export async function createCourseAction(input: CreateCourseInput) {
   }
 
   // Ensure slug uniqueness
-  const existingWithSlug = getCourseBySlug(baseSlug);
+  const existingWithSlug = await getCourseBySlug(baseSlug);
   if (existingWithSlug) {
     return {
       success: false,
@@ -82,15 +105,29 @@ export async function createCourseAction(input: CreateCourseInput) {
     regularPrice > 0 ? Math.round(((regularPrice - sellingPrice) / regularPrice) * 100) : 0;
 
   // Resolve category
-  const categories = getCategories();
+  const categories = await getCategories();
   const category = categories.find((c) => c.id === input.categoryId) || categories[0];
 
   // Resolve instructor
-  const instructors = getAllInstructors();
-  const instructor =
+  const instructors = await getAllInstructors();
+  let instructor =
     instructors.find((i) => i.id === input.instructorId) ||
     instructors.find((i) => i.id === admin.id) ||
     instructors[0];
+
+  // If requester is an instructor, strictly force assignment to themselves:
+  if (admin.role === 'instructor') {
+    instructor = instructors.find((i) => i.id === admin.id) || {
+      id: admin.id,
+      name: admin.name,
+      title: 'Course Instructor',
+      bio: 'YSM Infotech Certified Technical Instructor',
+      avatarUrl: '/images/team/placeholder.png',
+      email: admin.email,
+      expertise: ['Full Stack Development', 'AI/ML'],
+      assignedCourseIds: [],
+    };
+  }
 
   const now = new Date().toISOString();
   const courseId = `crs_${baseSlug.replace(/[^a-z0-9]/g, '_')}_${Date.now().toString().slice(-4)}`;
@@ -149,14 +186,14 @@ export async function createCourseAction(input: CreateCourseInput) {
     learningOutcomes: ['Complete mastery of core architecture and industry projects.'],
     featureBadges: ['Expert-led Training', 'Practical Labs', 'ISO 9001:2015 Certified'],
     certificateEligible: true,
-    displayOrder: getAllCourses().length + 1,
+    displayOrder: (await getAllCourses()).length + 1,
     seoTitle: input.seoTitle || `${input.title.trim()} Training | YSM Infotech`,
     seoDescription: input.seoDescription || input.description.trim().slice(0, 160),
     createdAt: now,
     updatedAt: now,
   };
 
-  createCourse(newCourse);
+  await createCourse(newCourse);
 
   logAuditAction(admin.id, 'COURSE_CREATED', 'Course', newCourse.id, {
     title: newCourse.title,
@@ -173,10 +210,35 @@ export async function createCourseAction(input: CreateCourseInput) {
 }
 
 export async function updateCourseAction(courseId: string, input: UpdateCourseInput) {
-  const admin = await requireRole(['admin', 'instructor']);
-  const course = getCourseById(courseId);
-  if (!course) {
-    return { success: false, error: 'Target course not found.' };
+  let admin;
+  let course: Course;
+  try {
+    const auth = await requireCourseOwnership(courseId);
+    admin = auth.user;
+    course = auth.course;
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Unauthorized' };
+  }
+
+  // Enforce Instructor Restrictions:
+  if (admin.role === 'instructor') {
+    // 1. Cannot reassign course ownership
+    if (input.instructorId && input.instructorId !== course.instructorId) {
+      return { success: false, error: 'FORBIDDEN: Instructors cannot reassign course ownership.' };
+    }
+    // 2. Cannot alter protected pricing fields
+    const isAttemptingPricingChange =
+      input.regularPrice !== undefined ||
+      input.sellingPrice !== undefined ||
+      input.discountEnabled !== undefined ||
+      input.discountStartsAt !== undefined ||
+      input.discountEndsAt !== undefined;
+    if (isAttemptingPricingChange) {
+      return {
+        success: false,
+        error: 'FORBIDDEN: Instructors are not authorized to modify course commercial pricing or discounts.',
+      };
+    }
   }
 
   const patch: Partial<Course> = {};
@@ -190,7 +252,7 @@ export async function updateCourseAction(courseId: string, input: UpdateCourseIn
     const cleanSlug = input.slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     if (!cleanSlug) return { success: false, error: 'Invalid slug.' };
     if (cleanSlug !== course.slug) {
-      const existing = getCourseBySlug(cleanSlug);
+      const existing = await getCourseBySlug(cleanSlug);
       if (existing && existing.id !== courseId) {
         return { success: false, error: `Slug "${cleanSlug}" is already in use by another course.` };
       }
@@ -205,7 +267,8 @@ export async function updateCourseAction(courseId: string, input: UpdateCourseIn
   }
 
   if (input.categoryId !== undefined) {
-    const category = getCategories().find((c) => c.id === input.categoryId);
+    const categories = await getCategories();
+    const category = categories.find((c) => c.id === input.categoryId);
     if (category) {
       patch.categoryId = category.id;
       patch.categorySlug = category.slug;
@@ -262,7 +325,8 @@ export async function updateCourseAction(courseId: string, input: UpdateCourseIn
 
   // Instructor handling
   if (input.instructorId !== undefined) {
-    const instructor = getAllInstructors().find((i) => i.id === input.instructorId);
+    const instructors = await getAllInstructors();
+    const instructor = instructors.find((i) => i.id === input.instructorId);
     if (instructor) {
       patch.instructorId = instructor.id;
       patch.instructorName = instructor.name;
@@ -291,7 +355,7 @@ export async function updateCourseAction(courseId: string, input: UpdateCourseIn
   if (input.seoTitle !== undefined) patch.seoTitle = input.seoTitle.trim();
   if (input.seoDescription !== undefined) patch.seoDescription = input.seoDescription.trim();
 
-  const updated = updateCourse(courseId, patch);
+  const updated = await updateCourse(courseId, patch);
 
   logAuditAction(admin.id, 'COURSE_UPDATED', 'Course', courseId, {
     updatedFields: Object.keys(patch),
@@ -310,8 +374,8 @@ export async function updateCourseAction(courseId: string, input: UpdateCourseIn
 }
 
 export async function updateCoursePricingAction(courseId: string, pricing: CoursePricingInput) {
-  const admin = await requireRole(['admin', 'instructor']);
-  const course = getCourseById(courseId);
+  const admin = await requireAdmin();
+  const course = await getCourseById(courseId);
   if (!course) {
     return { success: false, error: 'Course not found.' };
   }
@@ -330,7 +394,7 @@ export async function updateCoursePricingAction(courseId: string, pricing: Cours
   const discountPercentage =
     regularPrice > 0 ? Math.round(((regularPrice - sellingPrice) / regularPrice) * 100) : 0;
 
-  const updated = updateCourse(courseId, {
+  const updated = await updateCourse(courseId, {
     regularPrice,
     price: regularPrice,
     sellingPrice,
@@ -359,15 +423,13 @@ export async function updateCoursePricingAction(courseId: string, pricing: Cours
 }
 
 export async function toggleCoursePublishAction(courseId: string, targetStatus?: CourseStatus) {
-  const admin = await requireRole(['admin', 'instructor']);
-  const course = getCourseById(courseId);
-  if (!course) throw new Error('Course not found');
+  const { user: admin, course } = await requireCourseOwnership(courseId);
 
   const newStatus: CourseStatus =
     targetStatus || (course.isPublished ? 'draft' : 'published');
   const isPublished = newStatus === 'published';
 
-  updateCourse(courseId, { status: newStatus, isPublished });
+  await updateCourse(courseId, { status: newStatus, isPublished });
   logAuditAction(admin.id, 'COURSE_PUBLISH_TOGGLED', 'Course', courseId, {
     status: newStatus,
     isPublished,
@@ -383,11 +445,9 @@ export async function toggleCoursePublishAction(courseId: string, targetStatus?:
 }
 
 export async function archiveCourseAction(courseId: string) {
-  const admin = await requireRole(['admin', 'instructor']);
-  const course = getCourseById(courseId);
-  if (!course) return { success: false, error: 'Course not found.' };
+  const { user: admin, course } = await requireCourseOwnership(courseId);
 
-  const updated = updateCourse(courseId, { status: 'archived', isPublished: false });
+  const updated = await updateCourse(courseId, { status: 'archived', isPublished: false });
   logAuditAction(admin.id, 'COURSE_ARCHIVED', 'Course', courseId, { title: course.title });
 
   revalidatePath('/admin');
@@ -397,12 +457,18 @@ export async function archiveCourseAction(courseId: string) {
 }
 
 export async function duplicateCourseAction(courseId: string) {
-  const admin = await requireRole(['admin', 'instructor']);
-  const course = getCourseById(courseId);
-  if (!course) return { success: false, error: 'Course not found.' };
+  const { user: admin } = await requireCourseOwnership(courseId);
 
-  const duplicated = duplicateCourse(courseId);
+  const duplicated = await duplicateCourse(courseId);
   if (!duplicated) return { success: false, error: 'Failed to duplicate course.' };
+
+  // If instructor, strictly ensure duplicated course remains assigned to them
+  if (admin.role === 'instructor') {
+    await updateCourse(duplicated.id, {
+      instructorId: admin.id,
+      instructorName: admin.name,
+    });
+  }
 
   logAuditAction(admin.id, 'COURSE_DUPLICATED', 'Course', duplicated.id, {
     sourceCourseId: courseId,
@@ -418,10 +484,10 @@ export async function duplicateCourseAction(courseId: string) {
 
 export async function deleteCourseAction(courseId: string, force = false) {
   const admin = await requireRole(['admin']);
-  const course = getCourseById(courseId);
+  const course = await getCourseById(courseId);
   if (!course) return { success: false, error: 'Course not found.' };
 
-  const check = canDeleteCourse(courseId);
+  const check = await canDeleteCourse(courseId);
   if (!check.canDelete && !force) {
     return {
       success: false,
@@ -431,7 +497,7 @@ export async function deleteCourseAction(courseId: string, force = false) {
     };
   }
 
-  const res = deleteCourse(courseId, force);
+  const res = await deleteCourse(courseId, force);
   if (!res.success) return { success: false, error: res.error || 'Failed to delete course.' };
 
   logAuditAction(admin.id, 'COURSE_DELETED', 'Course', courseId, { title: course.title });
@@ -445,21 +511,27 @@ export async function deleteCourseAction(courseId: string, force = false) {
 
 export async function manualEnrollStudentAction(studentEmail: string, courseId: string) {
   const admin = await requireRole(['admin']);
-  const student = findUserByEmail(studentEmail);
+  const student = await findUserByEmail(studentEmail);
   if (!student) {
     return { success: false, error: 'Student with this email address was not found.' };
   }
 
-  const course = getCourseById(courseId);
+  const course = await getCourseById(courseId);
   if (!course) {
     return { success: false, error: 'Target course not found.' };
   }
 
-  const enrollment = createEnrollment(student.id, course.id, 'manual_admin');
+  const enrollment = await createEnrollment(student.id, course.id, 'manual_admin');
   logAuditAction(admin.id, 'MANUAL_ENROLLMENT_GRANTED', 'Enrollment', enrollment.id, {
     studentEmail,
     courseTitle: course.title,
   });
+
+  sendEnrollmentConfirmationEmail({
+    toEmail: student.email,
+    recipientName: student.name,
+    courseTitle: course.title,
+  }).catch(() => {});
 
   revalidatePath('/admin');
   revalidatePath('/admin/students');
@@ -468,14 +540,14 @@ export async function manualEnrollStudentAction(studentEmail: string, courseId: 
 
 export async function revokeStudentEnrollmentAction(studentId: string, courseId: string) {
   const admin = await requireRole(['admin']);
-  const res = revokeEnrollment(studentId, courseId, admin.id);
+  const res = await revokeEnrollment(studentId, courseId, admin.id);
   revalidatePath('/admin/students');
   return { success: res };
 }
 
 export async function addCourseSectionAction(courseId: string, title: string) {
-  const admin = await requireRole(['admin', 'instructor']);
-  const section = createSection({
+  const { user: admin } = await requireCourseOwnership(courseId);
+  const section = await createSection({
     id: `sec_${courseId}_${Date.now()}`,
     courseId,
     title,
@@ -487,6 +559,36 @@ export async function addCourseSectionAction(courseId: string, title: string) {
   logAuditAction(admin.id, 'SECTION_CREATED', 'CourseSection', section.id, { title });
   revalidatePath(`/admin/courses/${courseId}/curriculum`);
   return { success: true, section };
+}
+
+export async function updateCourseSectionAction(sectionId: string, courseId: string, title: string) {
+  const { user: admin } = await requireCourseOwnership(courseId);
+  if (!title || !title.trim()) {
+    return { success: false, error: 'Section title is required.' };
+  }
+  const updated = await updateSection(sectionId, { title: title.trim() });
+  if (!updated) {
+    return { success: false, error: 'Section not found.' };
+  }
+  logAuditAction(admin.id, 'SECTION_UPDATED', 'CourseSection', sectionId, { courseId, title });
+  revalidatePath(`/admin/courses/${courseId}/curriculum`);
+  return { success: true, section: updated };
+}
+
+export async function deleteCourseSectionAction(sectionId: string, courseId: string) {
+  const { user: admin } = await requireCourseOwnership(courseId);
+  await deleteSection(sectionId);
+  logAuditAction(admin.id, 'SECTION_DELETED', 'CourseSection', sectionId, { courseId });
+  revalidatePath(`/admin/courses/${courseId}/curriculum`);
+  return { success: true };
+}
+
+export async function reorderCourseSectionsAction(courseId: string, sectionIds: string[]) {
+  const { user: admin } = await requireCourseOwnership(courseId);
+  const updated = await reorderSections(courseId, sectionIds);
+  logAuditAction(admin.id, 'SECTIONS_REORDERED', 'Course', courseId, { sectionIds });
+  revalidatePath(`/admin/courses/${courseId}/curriculum`);
+  return { success: true, sections: updated };
 }
 
 export interface AddLessonInput {
@@ -510,8 +612,6 @@ export async function addLessonAction(
   isPreview?: boolean,
   videoUrl?: string
 ) {
-  const admin = await requireRole(['admin', 'instructor']);
-
   // Normalize parameters (supports both object signature and positional signature)
   const input: AddLessonInput =
     typeof sectionIdOrInput === 'object'
@@ -526,6 +626,12 @@ export async function addLessonAction(
           isRequired: true,
           isPublished: true,
         };
+
+  if (!input.courseId) {
+    return { success: false, error: 'Target course ID is required.' };
+  }
+
+  const { user: admin } = await requireCourseOwnership(input.courseId);
 
   if (!input.title || !input.title.trim()) {
     return { success: false, error: 'Lesson title is required.' };
@@ -543,7 +649,7 @@ export async function addLessonAction(
   const durationSeconds = Math.max(1, input.durationMinutes || 15) * 60;
   const now = new Date().toISOString();
 
-  const lesson = createLesson({
+  const lesson = await createLesson({
     id: `les_${input.sectionId}_${Date.now()}`,
     sectionId: input.sectionId,
     courseId: input.courseId,
@@ -589,7 +695,12 @@ export async function updateLessonAction(
     position?: number;
   }
 ) {
-  const admin = await requireRole(['admin', 'instructor']);
+  const { user: admin } = await requireCourseOwnership(courseId);
+
+  const lesson = await getLessonById(lessonId);
+  if (!lesson || lesson.courseId !== courseId) {
+    return { success: false, error: 'Target lesson not found in specified course.' };
+  }
 
   const patch: Partial<Parameters<typeof updateLesson>[1]> = {
     updatedAt: new Date().toISOString(),
@@ -621,7 +732,7 @@ export async function updateLessonAction(
     patch.videoUrl = ytResult.normalizedUrl;
   }
 
-  const updated = updateLesson(lessonId, patch);
+  const updated = await updateLesson(lessonId, patch);
   logAuditAction(admin.id, 'LESSON_UPDATED', 'Lesson', lessonId, updates);
 
   revalidatePath(`/admin/courses/${courseId}/curriculum`);
@@ -630,8 +741,14 @@ export async function updateLessonAction(
 }
 
 export async function deleteLessonAction(lessonId: string, courseId: string) {
-  const admin = await requireRole(['admin', 'instructor']);
-  deleteLesson(lessonId);
+  const { user: admin } = await requireCourseOwnership(courseId);
+
+  const lesson = await getLessonById(lessonId);
+  if (!lesson || lesson.courseId !== courseId) {
+    return { success: false, error: 'Target lesson not found in specified course.' };
+  }
+
+  await deleteLesson(lessonId);
   logAuditAction(admin.id, 'LESSON_DELETED', 'Lesson', lessonId);
   revalidatePath(`/admin/courses/${courseId}/curriculum`);
   return { success: true };
@@ -639,7 +756,7 @@ export async function deleteLessonAction(lessonId: string, courseId: string) {
 
 export async function toggleCouponStatusAction(couponId: string) {
   const admin = await requireRole(['admin']);
-  const updated = toggleCouponActive(couponId);
+  const updated = await toggleCouponActive(couponId);
   if (!updated) {
     return { success: false, error: 'Coupon code not found.' };
   }
@@ -654,7 +771,7 @@ export async function toggleCouponStatusAction(couponId: string) {
 export async function refundOrderAction(orderId: string, reason?: string) {
   const admin = await requireRole(['admin']);
   try {
-    const refunded = refundOrder(orderId, admin.id, reason);
+    const refunded = await refundOrder(orderId, admin.id, reason);
     revalidatePath('/admin/orders');
     revalidatePath('/admin/students');
     revalidatePath('/learning');
@@ -692,7 +809,7 @@ export async function createLiveBatchAction(
   }
 ) {
   const admin = await requireRole(['admin']);
-  const course = getCourseById(courseId);
+  const course = await getCourseById(courseId);
   if (!course) {
     return { success: false, error: 'Course not found.' };
   }
@@ -707,7 +824,7 @@ export async function createLiveBatchAction(
     return { success: false, error: 'Schedule and timing description is required.' };
   }
 
-  const instructors = getAllInstructors();
+  const instructors = await getAllInstructors();
   const instructor =
     instructors.find((i) => i.id === input.instructorId) ||
     instructors.find((i) => i.id === course.instructorId) ||
@@ -717,7 +834,7 @@ export async function createLiveBatchAction(
     input.batchCode?.trim() ||
     `BAT-${course.slug.slice(0, 4).toUpperCase()}-${Date.now().toString().slice(-4)}`;
 
-  const created = createLiveBatch({
+  const created = await createLiveBatch({
     courseId,
     courseTitle: course.title,
     batchCode,
@@ -753,12 +870,12 @@ export async function createLiveBatchAction(
 
 export async function updateLiveBatchAction(batchId: string, updates: Partial<LiveBatch>) {
   const admin = await requireRole(['admin']);
-  const existing = getLiveBatchById(batchId);
+  const existing = await getLiveBatchById(batchId);
   if (!existing) {
     return { success: false, error: 'Live batch not found.' };
   }
 
-  const updated = updateLiveBatch(batchId, updates);
+  const updated = await updateLiveBatch(batchId, updates);
   if (!updated) {
     return { success: false, error: 'Failed to update live batch.' };
   }
@@ -776,12 +893,12 @@ export async function updateLiveBatchAction(batchId: string, updates: Partial<Li
 
 export async function deleteLiveBatchAction(batchId: string, force = false) {
   const admin = await requireRole(['admin']);
-  const existing = getLiveBatchById(batchId);
+  const existing = await getLiveBatchById(batchId);
   if (!existing) {
     return { success: false, error: 'Live batch not found.' };
   }
 
-  const res = deleteLiveBatch(batchId, force);
+  const res = await deleteLiveBatch(batchId, force);
   if (!res.success) {
     return res;
   }
@@ -799,12 +916,12 @@ export async function deleteLiveBatchAction(batchId: string, force = false) {
 
 export async function toggleBatchPublishAction(batchId: string) {
   await requireRole(['admin']);
-  const batch = getLiveBatchById(batchId);
+  const batch = await getLiveBatchById(batchId);
   if (!batch) {
     return { success: false, error: 'Batch not found.' };
   }
 
-  const updated = updateLiveBatch(batchId, { isPublished: !batch.isPublished });
+  const updated = await updateLiveBatch(batchId, { isPublished: !batch.isPublished });
   revalidatePath(`/admin/courses/${batch.courseId}/batches`);
   revalidatePath('/admin/courses');
   return { success: true, isPublished: updated?.isPublished };
@@ -819,19 +936,575 @@ export async function recordBatchAttendanceAction(
     status: 'present' | 'absent' | 'excused';
   }>
 ) {
-  const admin = await requireRole(['admin']);
-  const batch = getLiveBatchById(batchId);
+  const user = await requireInstructorOrAdmin();
+  const batch = await getLiveBatchById(batchId);
   if (!batch) {
     return { success: false, error: 'Batch not found.' };
   }
 
+  // Instructors can only record attendance for batches they teach:
+  if (user.role === 'instructor' && batch.instructorId !== user.id) {
+    return {
+      success: false,
+      error: 'FORBIDDEN: You are not the assigned instructor for this live cohort batch.',
+    };
+  }
+
+  // Verify that all students being marked are actively enrolled in this batch:
+  const enrolledStudents = await getBatchEnrollments(batchId);
+  const enrolledStudentIds = new Set(enrolledStudents.map((be) => be.studentId));
+  for (const r of records) {
+    if (!enrolledStudentIds.has(r.studentId)) {
+      return {
+        success: false,
+        error: `FORBIDDEN: Student ${r.studentId} is not enrolled in this batch.`,
+      };
+    }
+  }
+
   const payload = records.map((r) => ({
     ...r,
-    markedByInstructorId: admin.id,
+    markedByInstructorId: user.id,
   }));
 
-  const res = recordAttendance(batchId, payload);
+  const res = await recordAttendance(batchId, payload);
   revalidatePath(`/admin/courses/${batch.courseId}/batches`);
   revalidatePath('/learning');
   return res;
+}
+
+export async function createLiveSessionAction(
+  batchId: string,
+  input: {
+    sessionNumber: number;
+    title: string;
+    sessionDate: string;
+    startTime: string;
+    endTime: string;
+    meetingPlatform: 'zoom' | 'google_meet' | 'microsoft_teams' | 'custom';
+    meetingLink?: string;
+    meetingId?: string;
+    meetingPasscode?: string;
+    status?: 'scheduled' | 'live' | 'completed' | 'cancelled';
+    notes?: string;
+  }
+) {
+  const user = await requireInstructorOrAdmin();
+  const batch = await getLiveBatchById(batchId);
+  if (!batch) return { success: false, error: 'Live cohort batch not found.' };
+
+  if (user.role === 'instructor' && batch.instructorId !== user.id) {
+    return { success: false, error: 'FORBIDDEN: You are not assigned to instruct this batch.' };
+  }
+
+  const session = await createLiveSession({
+    batchId,
+    sessionNumber: input.sessionNumber,
+    title: input.title.trim(),
+    sessionDate: input.sessionDate,
+    startTime: input.startTime,
+    endTime: input.endTime,
+    meetingPlatform: input.meetingPlatform,
+    meetingLink: input.meetingLink?.trim() || batch.meetingLink,
+    meetingId: input.meetingId?.trim() || batch.meetingId,
+    meetingPasscode: input.meetingPasscode?.trim(),
+    status: input.status || 'scheduled',
+    notes: input.notes?.trim(),
+  });
+
+  logAuditAction(user.id, 'LIVE_SESSION_CREATED', 'LiveSession', session.id, { batchId, title: session.title });
+  revalidatePath(`/admin/courses/${batch.courseId}/batches`);
+  revalidatePath('/learning');
+  return { success: true, session };
+}
+
+export async function updateLiveSessionAction(
+  sessionId: string,
+  updates: Partial<LiveSession>
+) {
+  const user = await requireInstructorOrAdmin();
+  const session = await getLiveSessionById(sessionId);
+  if (!session) return { success: false, error: 'Session not found.' };
+
+  const batch = await getLiveBatchById(session.batchId);
+  if (user.role === 'instructor' && batch?.instructorId !== user.id) {
+    return { success: false, error: 'FORBIDDEN: You are not assigned to instruct this batch.' };
+  }
+
+  const updated = await updateLiveSession(sessionId, updates);
+  logAuditAction(user.id, 'LIVE_SESSION_UPDATED', 'LiveSession', sessionId);
+  if (batch) {
+    revalidatePath(`/admin/courses/${batch.courseId}/batches`);
+    revalidatePath('/learning');
+  }
+  return { success: true, session: updated };
+}
+
+export async function deleteLiveSessionAction(sessionId: string) {
+  const user = await requireInstructorOrAdmin();
+  const session = await getLiveSessionById(sessionId);
+  if (!session) return { success: false, error: 'Session not found.' };
+
+  const batch = await getLiveBatchById(session.batchId);
+  if (user.role === 'instructor' && batch?.instructorId !== user.id) {
+    return { success: false, error: 'FORBIDDEN: You are not assigned to instruct this batch.' };
+  }
+
+  await deleteLiveSession(sessionId);
+  logAuditAction(user.id, 'LIVE_SESSION_DELETED', 'LiveSession', sessionId);
+  if (batch) {
+    revalidatePath(`/admin/courses/${batch.courseId}/batches`);
+    revalidatePath('/learning');
+  }
+  return { success: true };
+}
+
+export interface CouponInput {
+  code: string;
+  discountType: 'percentage' | 'fixed';
+  discountValue: number;
+  minOrderValue?: number;
+  maxDiscountAmount?: number;
+  maxUses?: number;
+  startDate?: string;
+  expiresAt?: string;
+  isActive: boolean;
+}
+
+export async function createCouponAction(input: CouponInput) {
+  const admin = await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  const code = (input.code || '').trim().toUpperCase();
+  if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+    return { success: false, error: 'Coupon code must be 3–32 alphanumeric characters (A-Z, 0-9, -, _).' };
+  }
+  if (input.discountType !== 'percentage' && input.discountType !== 'fixed') {
+    return { success: false, error: 'Invalid discount type.' };
+  }
+  const discountValue = Number(input.discountValue);
+  if (!Number.isFinite(discountValue) || discountValue <= 0) {
+    return { success: false, error: 'Discount value must be greater than zero.' };
+  }
+  if (input.discountType === 'percentage' && discountValue > 100) {
+    return { success: false, error: 'Percentage discount cannot exceed 100%.' };
+  }
+  const minOrder = input.minOrderValue !== undefined ? Number(input.minOrderValue) : 0;
+  if (!Number.isFinite(minOrder) || minOrder < 0) {
+    return { success: false, error: 'Minimum order amount must be 0 or greater.' };
+  }
+  const maxDiscount =
+    input.maxDiscountAmount !== undefined && input.maxDiscountAmount > 0
+      ? Number(input.maxDiscountAmount)
+      : null;
+  const maxUses =
+    input.maxUses !== undefined && input.maxUses > 0 ? Math.floor(Number(input.maxUses)) : null;
+
+  if (input.startDate && input.expiresAt && new Date(input.startDate) > new Date(input.expiresAt)) {
+    return { success: false, error: 'Expiry date must be on or after the start date.' };
+  }
+
+  const dup = await pool.query('SELECT id FROM public.coupons WHERE UPPER(code) = $1 LIMIT 1', [code]);
+  if (dup.rows.length > 0) {
+    return { success: false, error: `Coupon code "${code}" already exists.` };
+  }
+
+  const id = `cpn_${crypto.randomBytes(8).toString('hex')}`;
+  const expiresAtIso = input.expiresAt ? new Date(input.expiresAt).toISOString() : null;
+
+  await pool.query(
+    `INSERT INTO public.coupons
+      (id, code, discount_type, discount_value, max_discount_amount, min_order_amount, is_active, expires_at, usage_count, max_uses)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 0, $9)`,
+    [id, code, input.discountType, discountValue, maxDiscount, minOrder, Boolean(input.isActive), expiresAtIso, maxUses]
+  );
+
+  logAuditAction(admin.id, 'COUPON_CREATED', 'Coupon', id, { code, discountType: input.discountType, discountValue });
+  revalidatePath('/admin/coupons');
+  return {
+    success: true,
+    coupon: {
+      id,
+      code,
+      discountType: input.discountType,
+      discountValue,
+      minOrderValue: minOrder,
+      maxDiscountAmount: maxDiscount ?? undefined,
+      maxUses: maxUses ?? undefined,
+      timesUsed: 0,
+      isActive: Boolean(input.isActive),
+      expiresAt: expiresAtIso ?? undefined,
+      createdAt: new Date().toISOString(),
+    },
+  };
+}
+
+export async function updateCouponAction(couponId: string, input: Omit<CouponInput, 'code'>) {
+  const admin = await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  const discountValue = Number(input.discountValue);
+  if (!Number.isFinite(discountValue) || discountValue <= 0) {
+    return { success: false, error: 'Discount value must be greater than zero.' };
+  }
+  if (input.discountType === 'percentage' && discountValue > 100) {
+    return { success: false, error: 'Percentage discount cannot exceed 100%.' };
+  }
+  const minOrder = input.minOrderValue !== undefined ? Number(input.minOrderValue) : 0;
+  const maxDiscount =
+    input.maxDiscountAmount !== undefined && input.maxDiscountAmount > 0
+      ? Number(input.maxDiscountAmount)
+      : null;
+  const maxUses =
+    input.maxUses !== undefined && input.maxUses > 0 ? Math.floor(Number(input.maxUses)) : null;
+  const expiresAtIso = input.expiresAt ? new Date(input.expiresAt).toISOString() : null;
+
+  const res = await pool.query(
+    `UPDATE public.coupons
+     SET discount_type = $2,
+         discount_value = $3,
+         max_discount_amount = $4,
+         min_order_amount = $5,
+         is_active = $6,
+         expires_at = $7,
+         max_uses = $8,
+         updated_at = NOW()
+     WHERE id = $1
+     RETURNING id, code`,
+    [couponId, input.discountType, discountValue, maxDiscount, minOrder, Boolean(input.isActive), expiresAtIso, maxUses]
+  );
+
+  if (res.rows.length === 0) {
+    return { success: false, error: 'Coupon not found.' };
+  }
+
+  logAuditAction(admin.id, 'COUPON_UPDATED', 'Coupon', couponId, { code: res.rows[0].code });
+  revalidatePath('/admin/coupons');
+  return { success: true };
+}
+
+export async function deleteCouponAction(couponId: string) {
+  const admin = await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  const existing = await pool.query<{ id: string; code: string; usage_count: number }>(
+    'SELECT id, code, usage_count FROM public.coupons WHERE id = $1',
+    [couponId]
+  );
+  if (existing.rows.length === 0) {
+    return { success: false, error: 'Coupon not found.' };
+  }
+  if (Number(existing.rows[0].usage_count) > 0) {
+    return { success: false, error: 'Cannot delete a coupon with existing redemptions. Deactivate it instead.' };
+  }
+
+  await pool.query('DELETE FROM public.coupons WHERE id = $1', [couponId]);
+  logAuditAction(admin.id, 'COUPON_DELETED', 'Coupon', couponId, { code: existing.rows[0].code });
+  revalidatePath('/admin/coupons');
+  return { success: true };
+}
+
+export async function generateCertificateAction(studentId: string, courseId: string) {
+  const admin = await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  const eligRes = await pool.query<{
+    student_name: string;
+    course_title: string;
+    progress_percentage: number;
+    is_completed: boolean;
+  }>(
+    `SELECT u.name AS student_name, c.title AS course_title, cp.progress_percentage, cp.is_completed
+     FROM public.course_progress cp
+     JOIN public.users u ON u.id = cp.student_id
+     JOIN public.courses c ON c.id = cp.course_id
+     WHERE cp.student_id = $1 AND cp.course_id = $2
+     LIMIT 1`,
+    [studentId, courseId]
+  );
+
+  if (eligRes.rows.length === 0) {
+    return { success: false, error: 'No course progress record found for this student.' };
+  }
+  const elig = eligRes.rows[0];
+  if (!elig.is_completed && Number(elig.progress_percentage) < 100) {
+    return { success: false, error: 'Student has not completed 100% of the course yet.' };
+  }
+
+  const certId = `cert_${crypto.randomBytes(8).toString('hex')}`;
+  const certNum = `YSM-CERT-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  const verCode = crypto.randomBytes(5).toString('hex').toUpperCase();
+
+  try {
+    await pool.query(
+      `INSERT INTO public.certificates
+        (id, student_id, course_id, certificate_number, verification_code, student_name, course_title, issued_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [certId, studentId, courseId, certNum, verCode, elig.student_name, elig.course_title, admin.id]
+    );
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
+    if (code === '42P01') {
+      return { success: false, error: 'Pending migration: apply 20261224000000_admin_certificates_and_announcements.sql first.' };
+    }
+    if (code === '23505') {
+      return { success: false, error: 'A certificate has already been issued for this student and course.' };
+    }
+    throw err;
+  }
+
+  logAuditAction(admin.id, 'CERTIFICATE_ISSUED', 'Certificate', certId, {
+    studentId,
+    courseId,
+    certificateNumber: certNum,
+  });
+  revalidatePath('/admin/certificates');
+  return { success: true, certificateNumber: certNum };
+}
+
+export async function revokeCertificateAction(certificateId: string, reason: string) {
+  const admin = await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  const cleanReason = reason.trim();
+  if (cleanReason.length < 3) {
+    return { success: false, error: 'Please provide a revocation reason (at least 3 characters).' };
+  }
+
+  try {
+    const res = await pool.query(
+      `UPDATE public.certificates
+       SET status = 'revoked', revoked_at = NOW(), revocation_reason = $2, revoked_by = $3
+       WHERE id = $1
+       RETURNING certificate_number`,
+      [certificateId, cleanReason, admin.id]
+    );
+    if (res.rows.length === 0) {
+      return { success: false, error: 'Certificate not found.' };
+    }
+    logAuditAction(admin.id, 'CERTIFICATE_REVOKED', 'Certificate', certificateId, {
+      certificateNumber: res.rows[0].certificate_number,
+      reason: cleanReason,
+    });
+    revalidatePath('/admin/certificates');
+    return { success: true };
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
+    if (code === '42P01') {
+      return { success: false, error: 'Pending migration: certificates table is not yet applied.' };
+    }
+    throw err;
+  }
+}
+
+export async function verifyCertificateAction(query: string) {
+  await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  const code = query.trim().toUpperCase();
+  if (!code) return { success: false, error: 'Enter a certificate number or verification code.' };
+
+  try {
+    const res = await pool.query(
+      `SELECT certificate_number, verification_code, student_name, course_title, status, issued_at, revocation_reason
+       FROM public.certificates
+       WHERE UPPER(certificate_number) = $1 OR UPPER(verification_code) = $1
+       LIMIT 1`,
+      [code]
+    );
+    if (res.rows.length === 0) {
+      return { success: false, error: 'No matching certificate found in registry.' };
+    }
+    return { success: true, record: res.rows[0] };
+  } catch (err: unknown) {
+    const pgCode = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
+    if (pgCode === '42P01') {
+      return { success: false, error: 'Pending migration: certificates table is not yet applied.' };
+    }
+    throw err;
+  }
+}
+
+export interface AnnouncementInput {
+  title: string;
+  message: string;
+  targetAudience: 'all_students' | 'specific_course' | 'instructors' | 'administrators';
+  courseId?: string;
+  status: 'draft' | 'scheduled' | 'published' | 'archived';
+  scheduledFor?: string;
+}
+
+export async function createAnnouncementAction(input: AnnouncementInput) {
+  const admin = await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  const title = (input.title || '').trim();
+  const message = (input.message || '').trim();
+  if (title.length < 3) return { success: false, error: 'Title must be at least 3 characters.' };
+  if (message.length < 5) return { success: false, error: 'Message must be at least 5 characters.' };
+  if (input.targetAudience === 'specific_course' && !input.courseId) {
+    return { success: false, error: 'Please select a target course.' };
+  }
+
+  const id = `ann_${crypto.randomBytes(8).toString('hex')}`;
+  const scheduledIso = input.scheduledFor ? new Date(input.scheduledFor).toISOString() : null;
+  const publishedIso = input.status === 'published' ? new Date().toISOString() : null;
+
+  try {
+    await pool.query(
+      `INSERT INTO public.announcements
+        (id, title, message, target_audience, course_id, status, scheduled_for, published_at, created_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [
+        id,
+        title,
+        message,
+        input.targetAudience,
+        input.targetAudience === 'specific_course' ? input.courseId : null,
+        input.status,
+        scheduledIso,
+        publishedIso,
+        admin.id,
+      ]
+    );
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
+    if (code === '42P01') {
+      return { success: false, error: 'Pending migration: apply 20261224000000_admin_certificates_and_announcements.sql first.' };
+    }
+    throw err;
+  }
+
+  logAuditAction(admin.id, 'ANNOUNCEMENT_CREATED', 'Announcement', id, { title, status: input.status });
+  revalidatePath('/admin/announcements');
+  return { success: true, id };
+}
+
+export async function updateAnnouncementStatusAction(
+  announcementId: string,
+  status: 'draft' | 'scheduled' | 'published' | 'archived'
+) {
+  const admin = await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  try {
+    await pool.query(
+      `UPDATE public.announcements
+       SET status = $2,
+           published_at = CASE WHEN $2 = 'published' AND published_at IS NULL THEN NOW() ELSE published_at END,
+           updated_at = NOW()
+       WHERE id = $1`,
+      [announcementId, status]
+    );
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
+    if (code === '42P01') {
+      return { success: false, error: 'Pending migration: announcements table is not yet applied.' };
+    }
+    throw err;
+  }
+
+  logAuditAction(admin.id, 'ANNOUNCEMENT_STATUS_UPDATED', 'Announcement', announcementId, { status });
+  revalidatePath('/admin/announcements');
+  return { success: true };
+}
+
+export async function sendAnnouncementEmailAction(announcementId: string) {
+  const admin = await requireAdmin();
+  const pool = getPool();
+  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+
+  try {
+    const annRes = await pool.query<{
+      id: string;
+      title: string;
+      message: string;
+      target_audience: string;
+      course_id: string | null;
+      course_title: string | null;
+      status: string;
+    }>(
+      `SELECT a.id, a.title, a.message, a.target_audience, a.course_id, c.title AS course_title, a.status
+       FROM public.announcements a
+       LEFT JOIN public.courses c ON c.id = a.course_id
+       WHERE a.id = $1`,
+      [announcementId]
+    );
+    if (annRes.rows.length === 0) {
+      return { success: false, error: 'Announcement not found.' };
+    }
+    const ann = annRes.rows[0];
+    if (ann.status !== 'published') {
+      return { success: false, error: 'Only published announcements can be emailed.' };
+    }
+
+    let recipientsRes;
+    if (ann.target_audience === 'specific_course' && ann.course_id) {
+      recipientsRes = await pool.query<{ name: string; email: string }>(
+        `SELECT DISTINCT u.name, u.email
+         FROM public.enrollments e
+         JOIN public.users u ON u.id = e.student_id
+         WHERE e.course_id = $1 AND e.status = 'active' AND u.is_active = true`,
+        [ann.course_id]
+      );
+    } else {
+      const roleMap: Record<string, string> = {
+        all_students: 'student',
+        instructors: 'instructor',
+        administrators: 'admin',
+      };
+      const targetRole = roleMap[ann.target_audience] || 'student';
+      recipientsRes = await pool.query<{ name: string; email: string }>(
+        `SELECT name, email FROM public.users WHERE role = $1 AND is_active = true`,
+        [targetRole]
+      );
+    }
+
+    let sentCount = 0;
+    for (const r of recipientsRes.rows) {
+      if (ann.course_title) {
+        const res = await sendCourseNotificationEmail({
+          toEmail: r.email,
+          recipientName: r.name,
+          courseTitle: ann.course_title,
+          headline: ann.title,
+          message: ann.message,
+          actionPath: '/learning',
+        });
+        if (res.sent) sentCount++;
+      } else {
+        const tpl = buildCourseNotificationTemplate({
+          recipientName: r.name,
+          courseTitle: 'YSM Infotech LMS Announcement',
+          headline: ann.title,
+          message: ann.message,
+        });
+        const res = await sendTransactionalEmail({
+          category: 'course_notification',
+          toEmail: r.email,
+          ...tpl,
+        });
+        if (res.sent) sentCount++;
+      }
+    }
+
+    await pool.query('UPDATE public.announcements SET email_sent_at = NOW() WHERE id = $1', [announcementId]);
+    logAuditAction(admin.id, 'ANNOUNCEMENT_EMAILED', 'Announcement', announcementId, { sentCount });
+    revalidatePath('/admin/announcements');
+    return { success: true, sentCount };
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
+    if (code === '42P01') {
+      return { success: false, error: 'Pending migration: announcements table is not yet applied.' };
+    }
+    throw err;
+  }
 }

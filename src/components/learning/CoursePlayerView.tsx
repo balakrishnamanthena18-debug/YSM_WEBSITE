@@ -1,9 +1,28 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import { Course, CourseSection, Lesson, LessonProgress, CourseProgress, Quiz, Assignment } from '@/lib/db/schema';
-import { markLessonCompleteAction, saveVideoProgressAction, submitQuizAction } from '@/app/actions/learning';
+import {
+  Course,
+  CourseSection,
+  Lesson,
+  LessonProgress,
+  CourseProgress,
+  Quiz,
+  Assignment,
+  LessonResource,
+} from '@/lib/db/schema';
+import {
+  markLessonCompleteAction,
+  saveVideoProgressAction,
+  submitQuizAction,
+  submitAssignmentAction,
+} from '@/app/actions/learning';
+import {
+  getLessonWorkspaceStateAction,
+  saveLessonNoteAction,
+  toggleLessonBookmarkAction,
+} from '@/app/actions/learning-workspace';
 
 declare global {
   interface Window {
@@ -21,8 +40,41 @@ interface CoursePlayerViewProps {
   initialCourseProgress?: CourseProgress;
   quizzes: Quiz[];
   assignments: Assignment[];
+  resources?: LessonResource[];
+  initialLessonId?: string;
+  initialBookmarkedIds?: string[];
   userId: string;
   isEnrolled?: boolean;
+}
+
+type WorkspaceTab = 'overview' | 'notes' | 'resources' | 'assignments' | 'qa';
+
+const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 2] as const;
+
+function formatSeconds(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds || 0));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+function getLessonTypeLabel(type?: string): string {
+  switch (type) {
+    case 'text':
+      return 'Article';
+    case 'pdf':
+      return 'PDF';
+    case 'quiz':
+      return 'Quiz';
+    case 'assignment':
+      return 'Assignment';
+    default:
+      return 'Video';
+  }
 }
 
 export function CoursePlayerView({
@@ -33,83 +85,264 @@ export function CoursePlayerView({
   initialCourseProgress,
   quizzes,
   assignments,
+  resources = [],
+  initialLessonId,
+  initialBookmarkedIds = [],
   isEnrolled = true,
 }: CoursePlayerViewProps) {
-  // Active lesson state
   const [activeLessonId, setActiveLessonId] = useState<string>(
-    initialCourseProgress?.lastLessonId || lessons[0]?.id || ''
+    (initialLessonId && lessons.some((l) => l.id === initialLessonId) ? initialLessonId : undefined) ||
+      initialCourseProgress?.lastLessonId ||
+      lessons[0]?.id ||
+      ''
   );
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(
     initialLessonProgress.filter((p) => p.isCompleted).map((p) => p.lessonId)
   );
-  const [activeTab, setActiveTab] = useState<'notes' | 'quiz' | 'resources' | 'assignment'>('notes');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview');
   const [markingComplete, setMarkingComplete] = useState(false);
   const [completionError, setCompletionError] = useState<string | null>(null);
-
-  // Playback tracking state per lesson
-  const [watchedPercentMap, setWatchedPercentMap] = useState<Record<string, number>>({});
   const [videoPlaybackError, setVideoPlaybackError] = useState<string | null>(null);
 
-  // Quiz state
+  // Separate server-verified watch seconds from current playback position
+  const [verifiedSecondsMap, setVerifiedSecondsMap] = useState<Record<string, number>>(() => {
+    const initial: Record<string, number> = {};
+    for (const lp of initialLessonProgress) {
+      initial[lp.lessonId] = Math.max(0, Math.floor(lp.videoProgressSeconds || 0));
+    }
+    return initial;
+  });
+  const [playbackPositionMap, setPlaybackPositionMap] = useState<Record<string, number>>(() => {
+    const initial: Record<string, number> = {};
+    for (const lp of initialLessonProgress) {
+      initial[lp.lessonId] = Math.max(0, Math.floor(lp.videoProgressSeconds || 0));
+    }
+    return initial;
+  });
+
+  // Playback speed & collapsible modules
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+
+  // Persistent personal notes (optimistic concurrency) & bookmarks
+  const [personalNote, setPersonalNote] = useState<string>('');
+  const [noteVersion, setNoteVersion] = useState<number>(0);
+  const [noteSaving, setNoteSaving] = useState<boolean>(false);
+  const [noteSavedAt, setNoteSavedAt] = useState<string | null>(null);
+  const [noteConflict, setNoteConflict] = useState<{ latestContent: string; latestVersion: number } | null>(null);
+  const [noteRevisions, setNoteRevisions] = useState<Array<{ id: string; version: number; content: string; createdAt: string }>>([]);
+  const [showNoteHistory, setShowNoteHistory] = useState<boolean>(false);
+  const [bookmarkedLessonIds, setBookmarkedLessonIds] = useState<string[]>(initialBookmarkedIds);
+  const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
+  const noteSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Quiz & assignment state
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number[]>>({});
-  const [quizResult, setQuizResult] = useState<{ passed: boolean; score: number; total: number; percentage: number } | null>(null);
+  const [quizResult, setQuizResult] = useState<{
+    passed: boolean;
+    score: number;
+    total: number;
+    percentage: number;
+  } | null>(null);
   const [submittingQuiz, setSubmittingQuiz] = useState(false);
+  const [assignmentText, setAssignmentText] = useState('');
+  const [assignmentStatus, setAssignmentStatus] = useState<string | null>(null);
+  const [submittingAssignment, setSubmittingAssignment] = useState(false);
+
+  // Q&A / issue report state (routes to support without fabricating DB threads)
+  const [issueSummary, setIssueSummary] = useState('');
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const playerRef = useRef<any>(null);
   const trackingIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const lastSavedTimeRef = useRef<number>(0);
+  const lastSavedTimeRef = useRef<number>(-1);
 
-  const activeLesson = lessons.find((l) => l.id === activeLessonId) || lessons[0];
-  const activeSection = sections.find((s) => s.id === activeLesson?.sectionId);
-  const currentQuiz = quizzes.find((q) => q.lessonId === activeLesson?.id);
-  const currentAssignment = assignments.find((a) => a.lessonId === activeLesson?.id);
+  const activeLesson = useMemo(
+    () => lessons.find((l) => l.id === activeLessonId) || lessons[0],
+    [lessons, activeLessonId]
+  );
+  const activeSection = useMemo(
+    () => sections.find((s) => s.id === activeLesson?.sectionId),
+    [sections, activeLesson]
+  );
+  const currentQuiz = useMemo(
+    () => quizzes.find((q) => q.lessonId === activeLesson?.id),
+    [quizzes, activeLesson]
+  );
+  const currentAssignment = useMemo(
+    () => assignments.find((a) => a.lessonId === activeLesson?.id),
+    [assignments, activeLesson]
+  );
+  const lessonResources = useMemo(
+    () => resources.filter((r) => r.lessonId === activeLesson?.id),
+    [resources, activeLesson]
+  );
 
-  const activeLessonIndex = lessons.findIndex((l) => l.id === activeLessonId);
+  const activeLessonIndex = lessons.findIndex((l) => l.id === activeLesson?.id);
   const prevLesson = activeLessonIndex > 0 ? lessons[activeLessonIndex - 1] : null;
   const nextLesson = activeLessonIndex < lessons.length - 1 ? lessons[activeLessonIndex + 1] : null;
 
-  const totalLessonsCount = lessons.length;
-  const completedCount = completedLessonIds.length;
-  const progressPercentage = Math.round((completedCount / Math.max(totalLessonsCount, 1)) * 100);
+  // Course completion calculated strictly from completed required lessons
+  const requiredLessons = useMemo(() => {
+    const req = lessons.filter((l) => l.isRequired !== false);
+    return req.length > 0 ? req : lessons;
+  }, [lessons]);
+  const requiredLessonIdSet = useMemo(
+    () => new Set(requiredLessons.map((l) => l.id)),
+    [requiredLessons]
+  );
+  const completedRequiredCount = useMemo(
+    () => completedLessonIds.filter((id) => requiredLessonIdSet.has(id)).length,
+    [completedLessonIds, requiredLessonIdSet]
+  );
+  const totalRequiredCount = requiredLessons.length;
+  const courseProgressPercentage = Math.round(
+    (completedRequiredCount / Math.max(totalRequiredCount, 1)) * 100
+  );
 
-  // Determine if active lesson is accessible
+  // Active lesson entitlement & verified watch metrics
   const isLessonPreview = Boolean(activeLesson?.isFreePreview || activeLesson?.isPreview);
   const isLessonAccessible = isEnrolled || isLessonPreview;
   const isLessonCompleted = Boolean(activeLesson && completedLessonIds.includes(activeLesson.id));
-
-  // Derive watched percentage cleanly without cascading renders
-  const savedProgress = initialLessonProgress.find((p) => p.lessonId === activeLesson?.id);
-  const baselinePercent = savedProgress?.isCompleted
-    ? 100
-    : savedProgress && savedProgress.videoProgressSeconds > 0 && activeLesson && activeLesson.durationSeconds > 0
-    ? Math.min(100, Math.round((savedProgress.videoProgressSeconds / activeLesson.durationSeconds) * 100))
+  const authoritativeDuration = Math.max(1, activeLesson?.durationSeconds || 60);
+  const verifiedWatchSeconds = activeLesson
+    ? Math.min(authoritativeDuration, verifiedSecondsMap[activeLesson.id] || 0)
     : 0;
-  const currentWatchedPercent = Math.max(baselinePercent, watchedPercentMap[activeLesson?.id || ''] || 0);
+  const currentPlaybackPosition = activeLesson ? playbackPositionMap[activeLesson.id] || 0 : 0;
+  const verifiedWatchPercent = isLessonCompleted
+    ? 100
+    : Math.min(100, Math.round((verifiedWatchSeconds / authoritativeDuration) * 100));
+  const isRequiredLesson = activeLesson ? activeLesson.isRequired !== false : true;
+  const canMarkComplete = isLessonCompleted || !isRequiredLesson || verifiedWatchPercent >= 80;
+
+  // Load persistent note, revisions, and bookmarks from PostgreSQL for active lesson
+  useEffect(() => {
+    if (!activeLesson || !isLessonAccessible) return;
+    let cancelled = false;
+    setNoteConflict(null);
+    setShowNoteHistory(false);
+
+    getLessonWorkspaceStateAction(course.id, activeLesson.id)
+      .then((state) => {
+        if (cancelled) return;
+        setPersonalNote(state.note?.content || '');
+        setNoteVersion(state.note?.version || 0);
+        setNoteRevisions(state.revisions || []);
+        setNoteSavedAt(
+          state.note?.updatedAt
+            ? new Date(state.note.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : null
+        );
+        if (Array.isArray(state.bookmarkedIds)) {
+          setBookmarkedLessonIds(state.bookmarkedIds);
+        }
+      })
+      .catch(() => {
+        // ignore unauthorized preview errors
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [course.id, activeLesson, isLessonAccessible]);
+
+  // Ensure active lesson's section is expanded when switching lessons
+  useEffect(() => {
+    if (activeLesson?.sectionId) {
+      setCollapsedSections((prev) =>
+        prev[activeLesson.sectionId] ? { ...prev, [activeLesson.sectionId]: false } : prev
+      );
+    }
+  }, [activeLesson?.sectionId]);
+
+  const handleSavePersonalNote = (text: string) => {
+    setPersonalNote(text);
+    if (!activeLesson || !isLessonAccessible) return;
+
+    if (noteSaveTimerRef.current) {
+      clearTimeout(noteSaveTimerRef.current);
+    }
+
+    const expectedVersion = noteVersion;
+    noteSaveTimerRef.current = setTimeout(async () => {
+      setNoteSaving(true);
+      try {
+        const res = await saveLessonNoteAction(course.id, activeLesson.id, text, expectedVersion);
+        if (res.conflict && res.note) {
+          setNoteConflict({
+            latestContent: res.note.content,
+            latestVersion: res.note.version,
+          });
+        } else if (res.success && res.note) {
+          setNoteConflict(null);
+          setNoteVersion(res.note.version);
+          if (res.revisions) setNoteRevisions(res.revisions);
+          setNoteSavedAt(
+            new Date(res.note.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          );
+        }
+      } catch {
+        // ignore transient errors
+      } finally {
+        setNoteSaving(false);
+      }
+    }, 800);
+  };
+
+  const toggleBookmark = async (lessonId: string) => {
+    if (!isLessonAccessible) return;
+    try {
+      const res = await toggleLessonBookmarkAction(course.id, lessonId);
+      if (res.success) {
+        setBookmarkedLessonIds((prev) =>
+          res.isBookmarked
+            ? Array.from(new Set([...prev, lessonId]))
+            : prev.filter((id) => id !== lessonId)
+        );
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   const changeActiveLesson = (lessonId: string) => {
+    lastSavedTimeRef.current = -1;
     setActiveLessonId(lessonId);
-    setActiveTab('notes');
     setQuizResult(null);
     setCompletionError(null);
     setVideoPlaybackError(null);
+    setAssignmentStatus(null);
   };
 
-  // Periodic progress saving helper
+  // Sync playback position locally and persist server-verified watch time
   const handleSaveProgress = useCallback(
-    async (currentTime: number, duration: number) => {
+    async (currentTime: number, ytDuration?: number) => {
       if (!activeLesson || !isLessonAccessible) return;
-      if (Math.abs(currentTime - lastSavedTimeRef.current) < 3) return; // Debounce saves
-      lastSavedTimeRef.current = currentTime;
 
-      const pct = Math.min(100, Math.round((currentTime / Math.max(duration, 1)) * 100));
-      setWatchedPercentMap((prev) => ({
+      const safePosition = Math.max(0, Math.floor(currentTime));
+      setPlaybackPositionMap((prev) => ({
         ...prev,
-        [activeLesson.id]: Math.max(prev[activeLesson.id] || 0, pct),
+        [activeLesson.id]: safePosition,
       }));
 
+      if (lastSavedTimeRef.current >= 0 && Math.abs(currentTime - lastSavedTimeRef.current) < 3) {
+        return;
+      }
+      lastSavedTimeRef.current = currentTime;
+
       try {
-        await saveVideoProgressAction(course.id, activeLesson.id, currentTime, duration);
+        const res = await saveVideoProgressAction(
+          course.id,
+          activeLesson.id,
+          currentTime,
+          ytDuration || activeLesson.durationSeconds
+        );
+        if (res?.success && typeof res.verifiedSeconds === 'number') {
+          setVerifiedSecondsMap((prev) => ({
+            ...prev,
+            [activeLesson.id]: Math.max(prev[activeLesson.id] || 0, res.verifiedSeconds || 0),
+          }));
+        }
       } catch (err) {
         console.error('Failed to sync video progress:', err);
       }
@@ -117,13 +350,19 @@ export function CoursePlayerView({
     [activeLesson, course.id, isLessonAccessible]
   );
 
-  // Initialize YouTube IFrame API player
+  // Initialize YouTube IFrame API player and resume from last verified position
   useEffect(() => {
     if (!activeLesson || !isLessonAccessible || !activeLesson.videoId) {
       return;
     }
 
     let isMounted = true;
+    const resumeSeconds =
+      verifiedSecondsMap[activeLesson.id] &&
+      verifiedSecondsMap[activeLesson.id] > 3 &&
+      verifiedSecondsMap[activeLesson.id] < Math.max(1, activeLesson.durationSeconds - 5)
+        ? verifiedSecondsMap[activeLesson.id]
+        : 0;
 
     const cleanupTracking = () => {
       if (trackingIntervalRef.current) {
@@ -134,7 +373,6 @@ export function CoursePlayerView({
 
     const initPlayer = () => {
       if (!window.YT || !window.YT.Player) return;
-
       const container = document.getElementById('ysm-yt-player-container');
       if (!container || !isMounted) return;
 
@@ -151,15 +389,25 @@ export function CoursePlayerView({
             rel: 0,
             modestbranding: 1,
             playsinline: 1,
+            start: resumeSeconds > 0 ? Math.floor(resumeSeconds) : undefined,
             origin: typeof window !== 'undefined' ? window.location.origin : undefined,
           },
           events: {
+            onReady: () => {
+              if (!isMounted || !playerRef.current) return;
+              if (typeof playerRef.current.setPlaybackRate === 'function') {
+                try {
+                  playerRef.current.setPlaybackRate(playbackRate);
+                } catch {
+                  // ignore unsupported playback rate
+                }
+              }
+            },
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             onStateChange: (event: any) => {
               if (!isMounted) return;
               const YTState = window.YT.PlayerState;
 
-              // Playing: track progress every second
               if (event.data === YTState.PLAYING) {
                 cleanupTracking();
                 trackingIntervalRef.current = setInterval(() => {
@@ -169,22 +417,19 @@ export function CoursePlayerView({
                     handleSaveProgress(current, duration);
                   }
                 }, 2000);
-              } else if (event.data === YTState.PAUSED || event.data === YTState.BUFFERING) {
+              } else if (
+                event.data === YTState.PAUSED ||
+                event.data === YTState.BUFFERING ||
+                event.data === YTState.ENDED
+              ) {
                 cleanupTracking();
                 if (playerRef.current && typeof playerRef.current.getCurrentTime === 'function') {
-                  const current = playerRef.current.getCurrentTime();
+                  const current =
+                    event.data === YTState.ENDED
+                      ? playerRef.current.getDuration() || activeLesson.durationSeconds
+                      : playerRef.current.getCurrentTime();
                   const duration = playerRef.current.getDuration() || activeLesson.durationSeconds;
                   handleSaveProgress(current, duration);
-                }
-              } else if (event.data === YTState.ENDED) {
-                cleanupTracking();
-                setWatchedPercentMap((prev) => ({
-                  ...prev,
-                  [activeLesson.id]: 100,
-                }));
-                if (playerRef.current && typeof playerRef.current.getDuration === 'function') {
-                  const duration = playerRef.current.getDuration() || activeLesson.durationSeconds;
-                  handleSaveProgress(duration, duration);
                 }
               }
             },
@@ -202,7 +447,6 @@ export function CoursePlayerView({
       }
     };
 
-    // Load YouTube IFrame API if not already present
     if (typeof window !== 'undefined' && !window.YT) {
       const existingScript = document.getElementById('youtube-iframe-api-script');
       if (!existingScript) {
@@ -232,7 +476,20 @@ export function CoursePlayerView({
         playerRef.current = null;
       }
     };
-  }, [activeLessonId, activeLesson, isLessonAccessible, handleSaveProgress]);
+    // Intentionally exclude verifiedSecondsMap and playbackRate from re-creating the player
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLessonId, isLessonAccessible, handleSaveProgress]);
+
+  const handlePlaybackRateChange = (rate: number) => {
+    setPlaybackRate(rate);
+    if (playerRef.current && typeof playerRef.current.setPlaybackRate === 'function') {
+      try {
+        playerRef.current.setPlaybackRate(rate);
+      } catch {
+        // ignore if player not ready
+      }
+    }
+  };
 
   const handleToggleComplete = async () => {
     if (!activeLesson) return;
@@ -240,11 +497,7 @@ export function CoursePlayerView({
     setCompletionError(null);
 
     try {
-      const res = await markLessonCompleteAction(
-        course.id,
-        activeLesson.id,
-        currentWatchedPercent
-      );
+      const res = await markLessonCompleteAction(course.id, activeLesson.id);
 
       if (res.success) {
         if (!completedLessonIds.includes(activeLesson.id)) {
@@ -252,6 +505,12 @@ export function CoursePlayerView({
         }
       } else if (res.error) {
         setCompletionError(res.error);
+        if (typeof res.verifiedSeconds === 'number') {
+          setVerifiedSecondsMap((prev) => ({
+            ...prev,
+            [activeLesson.id]: res.verifiedSeconds!,
+          }));
+        }
       }
     } catch (e: unknown) {
       console.error('Failed to mark lesson complete:', e);
@@ -281,7 +540,7 @@ export function CoursePlayerView({
 
   const handleQuizSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentQuiz) return;
+    if (!currentQuiz || !activeLesson) return;
     setSubmittingQuiz(true);
     try {
       const res = await submitQuizAction(currentQuiz.id, course.id, quizAnswers);
@@ -303,16 +562,41 @@ export function CoursePlayerView({
     }
   };
 
-  const canMarkComplete = isLessonCompleted || currentWatchedPercent >= 80;
+  const handleAssignmentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentAssignment || !activeLesson || !assignmentText.trim()) return;
+    setSubmittingAssignment(true);
+    setAssignmentStatus(null);
+    try {
+      const res = await submitAssignmentAction(
+        currentAssignment.id,
+        activeLesson.id,
+        course.id,
+        assignmentText.trim()
+      );
+      if (res.success) {
+        setAssignmentStatus('Assignment submitted for faculty review.');
+        setAssignmentText('');
+      }
+    } catch (err) {
+      setAssignmentStatus(
+        err instanceof Error ? err.message : 'Unable to submit assignment right now.'
+      );
+    } finally {
+      setSubmittingAssignment(false);
+    }
+  };
+
+  const isBookmarked = activeLesson ? bookmarkedLessonIds.includes(activeLesson.id) : false;
 
   return (
-    <div className="bg-[#0B1A19] text-white min-h-screen flex flex-col">
-      {/* Top Learning Interface Bar */}
-      <div className="bg-[#081514] border-b border-white/10 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="bg-[#F7F8FA] text-[#172B3A] min-h-screen flex flex-col overflow-x-hidden">
+      {/* Course Information Bar */}
+      <div className="bg-white border-b border-[#E2E8F0] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <Link
             href="/learning/my-courses"
-            className="text-white/60 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0"
+            className="text-[#64748B] hover:text-[#102B46] p-1.5 rounded-lg hover:bg-[#F1F5F9] transition-colors shrink-0"
             title="Return to My Courses"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -321,84 +605,68 @@ export function CoursePlayerView({
             </svg>
           </Link>
           <div className="min-w-0">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#5BC4CC] font-bold block truncate">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#168C83] font-bold block truncate">
               {course.categoryName} &bull; {course.title}
             </span>
-            <span className="text-xs sm:text-sm font-bold text-white truncate block">
+            <h1 className="text-sm sm:text-base font-bold text-[#102B46] truncate">
               {activeLesson?.title || 'Course Lecture'}
-            </span>
+            </h1>
           </div>
         </div>
 
-        {/* Course Progress Counter */}
+        {/* Course Completion Counter (required lessons) */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:block text-right">
-            <span className="text-[10px] font-mono uppercase text-white/50 block">Your Progress</span>
-            <span className="text-xs font-bold text-[#5BC4CC]">
-              {completedCount} of {totalLessonsCount} Completed ({progressPercentage}%)
+          <div className="text-right">
+            <span className="text-[10px] font-mono uppercase text-[#64748B] block">
+              Course Completion
+            </span>
+            <span className="text-xs font-bold text-[#168C83]">
+              {completedRequiredCount} / {totalRequiredCount} Required ({courseProgressPercentage}%)
             </span>
           </div>
-          <div className="w-16 sm:w-24 h-2 rounded-full bg-white/15 overflow-hidden">
+          <div className="w-20 sm:w-28 h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
             <div
-              className="h-full bg-[#16B6B8] rounded-full transition-all duration-300"
-              style={{ width: `${progressPercentage}%` }}
+              className="h-full bg-[#168C83] rounded-full transition-all duration-300"
+              style={{ width: `${courseProgressPercentage}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Main Grid: Player + Navigation (8 cols) & Curriculum Sidebar (4 cols) */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-        {/* Left Column (8 cols): Video Player & Interactive Tabs */}
-        <div className="lg:col-span-8 flex flex-col bg-[#0B1F1E] border-r border-white/10 overflow-y-auto">
-          {/* Responsive High-Definition Video Player Container */}
+      {/* Main Grid: Player + Workspace (8 cols) & Syllabus Sidebar (4 cols) */}
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-w-0">
+        {/* Left Column */}
+        <div className="lg:col-span-8 flex flex-col bg-[#F7F8FA] lg:border-r border-[#E2E8F0] min-w-0">
+          {/* Video Player Container (strictly black inside player) */}
           <div className="relative aspect-video w-full bg-black flex items-center justify-center overflow-hidden">
             {isLessonAccessible && activeLesson?.videoId ? (
               <>
-                {/* Free Preview Banner */}
                 {isLessonPreview && !isEnrolled && (
-                  <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/90 text-[#071E1C] text-[11px] font-extrabold uppercase tracking-wide backdrop-blur-xs shadow-md">
-                    <span className="w-2 h-2 rounded-full bg-[#071E1C] animate-pulse" />
+                  <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[#168C83] border border-[#168C83]/30 text-[11px] font-extrabold uppercase tracking-wide shadow-sm">
+                    <span className="w-2 h-2 rounded-full bg-[#168C83]" />
                     <span>Free Public Preview</span>
                   </div>
                 )}
 
-                {/* YouTube IFrame Player Element */}
-                <div
-                  id="ysm-yt-player-container"
-                  className="w-full h-full"
-                />
+                <div id="ysm-yt-player-container" className="w-full h-full" />
 
-                {/* Fallback iFrame if JS API has error or is blocked */}
                 {videoPlaybackError && (
-                  <div className="absolute inset-0 bg-[#0B1A19]/95 z-30 p-6 flex flex-col items-center justify-center text-center">
-                    <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
-                      <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="8" x2="12" y2="12" />
-                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                      </svg>
-                    </div>
+                  <div className="absolute inset-0 bg-[#102B46]/95 z-30 p-6 flex flex-col items-center justify-center text-center">
                     <p className="text-sm font-bold text-white mb-1">Video Playback Notice</p>
-                    <p className="text-xs text-[#8A9795] max-w-md mb-4">{videoPlaybackError}</p>
+                    <p className="text-xs text-slate-300 max-w-md mb-4">{videoPlaybackError}</p>
                     <div className="flex items-center gap-3">
                       <a
                         href={activeLesson.videoUrl || `https://www.youtube.com/watch?v=${activeLesson.videoId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#168C83] text-white hover:bg-[#13746D] transition-colors"
                       >
                         <span>Open Video in YouTube</span>
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                          <polyline points="15 3 21 3 21 9" />
-                          <line x1="10" y1="14" x2="21" y2="3" />
-                        </svg>
                       </a>
                       <button
                         type="button"
                         onClick={() => setVideoPlaybackError(null)}
-                        className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white/70 hover:text-white bg-white/10"
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white/80 hover:text-white bg-white/10 cursor-pointer"
                       >
                         Dismiss
                       </button>
@@ -407,464 +675,703 @@ export function CoursePlayerView({
                 )}
               </>
             ) : (
-              /* Protected Locked Lesson Overlay */
-              <div className="w-full h-full p-8 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#0F2625] to-[#081514]">
-                <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mb-4 shadow-lg shadow-amber-500/5">
-                  <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                </div>
-
-                <span className="font-mono text-xs uppercase font-bold tracking-wider text-amber-400 mb-1">
+              <div className="w-full h-full p-6 sm:p-8 flex flex-col items-center justify-center text-center bg-[#102B46]">
+                <span className="font-mono text-xs uppercase font-bold tracking-wider text-amber-300 mb-1">
                   ENROLLMENT REQUIRED
                 </span>
                 <h3 className="text-lg font-bold text-white mb-2">
                   {activeLesson?.title || 'Protected Course Lesson'}
                 </h3>
-                <p className="text-xs text-[#8A9795] max-w-md mb-6 leading-relaxed">
-                  This video lecture is part of the certified syllabus for <strong>{course.title}</strong>. Enroll now to access all curriculum modules, lab code, and ISO 9001:2015 certification.
+                <p className="text-xs text-slate-300 max-w-md mb-6 leading-relaxed">
+                  Enroll in <strong>{course.title}</strong> to unlock this lecture, track verified completion, and qualify for certification.
                 </p>
+                <Link
+                  href={`/courses/${course.slug}`}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#168C83] text-white hover:bg-[#13746D] transition-colors"
+                >
+                  <span>Enroll Now &bull; ₹{course.discountPrice.toLocaleString('en-IN')}</span>
+                </Link>
+              </div>
+            )}
+          </div>
 
-                <div className="flex flex-col sm:flex-row items-center gap-3">
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors shadow-md"
+          {/* Lesson Controls & Telemetry Strip */}
+          <div className="px-4 sm:px-6 py-3.5 bg-white border-b border-[#E2E8F0] space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleToggleComplete}
+                  disabled={markingComplete || !isLessonAccessible}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    isLessonCompleted
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                      : canMarkComplete
+                      ? 'bg-[#168C83] text-white hover:bg-[#13746D] shadow-xs'
+                      : 'bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0] hover:bg-[#E2E8F0]/70'
+                  }`}
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>
+                    {markingComplete
+                      ? 'Updating...'
+                      : isLessonCompleted
+                      ? 'Completed'
+                      : canMarkComplete
+                      ? 'Mark as Complete'
+                      : `80% Watch Required (${verifiedWatchPercent}%)`}
+                  </span>
+                </button>
+
+                {activeLesson && (
+                  <button
+                    type="button"
+                    onClick={() => toggleBookmark(activeLesson.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                      isBookmarked
+                        ? 'bg-[#EFF6FF] text-[#1769AA] border-[#1769AA]/30'
+                        : 'bg-white text-[#64748B] border-[#E2E8F0] hover:bg-[#F1F5F9] hover:text-[#102B46]'
+                    }`}
+                    title={isBookmarked ? 'Remove bookmark' : 'Bookmark this lesson'}
                   >
-                    <span>Enroll Now &bull; ₹{course.discountPrice.toLocaleString('en-IN')}</span>
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M5 12h14" />
-                      <path d="m12 5 7 7-7 7" />
+                    <svg
+                      className="w-3.5 h-3.5"
+                      viewBox="0 0 24 24"
+                      fill={isBookmarked ? 'currentColor' : 'none'}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
                     </svg>
-                  </Link>
+                    <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
+                  </button>
+                )}
 
-                  <Link
-                    href={`/courses/${course.slug}#curriculum`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white/80 bg-white/10 hover:bg-white/15 transition-colors"
-                  >
-                    View Syllabus Overview
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Lesson Action Controls Strip */}
-          <div className="p-4 sm:p-5 bg-[#081817] border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleToggleComplete}
-                disabled={markingComplete || !isLessonAccessible}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  isLessonCompleted
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
-                    : canMarkComplete
-                    ? 'bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] shadow-md shadow-[#16B6B8]/20'
-                    : 'bg-white/10 text-white/40 cursor-not-allowed border border-white/10'
-                }`}
-                title={
-                  isLessonCompleted
-                    ? 'Lesson completed'
-                    : canMarkComplete
-                    ? 'Click to mark as complete'
-                    : `Please watch at least 80% to mark complete (currently ${currentWatchedPercent}%)`
-                }
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span>
-                  {isLessonCompleted
-                    ? 'Completed ✓'
-                    : canMarkComplete
-                    ? 'Mark as Complete'
-                    : `Watch 80% to Complete (${currentWatchedPercent}%)`}
-                </span>
-              </button>
-
-              {/* Real-time Watch Progress indicator */}
-              {isLessonAccessible && (
-                <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-white/60">
-                  <span>Watched: {currentWatchedPercent}%</span>
-                  <div className="w-16 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full transition-all duration-300 ${
-                        currentWatchedPercent >= 80 ? 'bg-emerald-400' : 'bg-[#16B6B8]'
-                      }`}
-                      style={{ width: `${currentWatchedPercent}%` }}
-                    />
+                {isLessonAccessible && activeLesson?.videoId && (
+                  <div className="flex items-center gap-1 bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-0.5">
+                    <span className="text-[10.5px] font-mono text-[#64748B] px-2 hidden sm:inline">
+                      Speed
+                    </span>
+                    {PLAYBACK_RATES.map((rate) => (
+                      <button
+                        key={rate}
+                        type="button"
+                        onClick={() => handlePlaybackRateChange(rate)}
+                        className={`px-2 py-1 rounded-lg text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
+                          playbackRate === rate
+                            ? 'bg-[#102B46] text-white'
+                            : 'text-[#64748B] hover:text-[#102B46] hover:bg-[#F1F5F9]'
+                        }`}
+                      >
+                        {rate}x
+                      </button>
+                    ))}
                   </div>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={!prevLesson}
-                onClick={() => prevLesson && changeActiveLesson(prevLesson.id)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white/80 hover:text-white bg-white/10 hover:bg-white/15 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-              >
-                &larr; Previous Lesson
-              </button>
-
-              <button
-                type="button"
-                disabled={!nextLesson}
-                onClick={() => nextLesson && changeActiveLesson(nextLesson.id)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#176B68] hover:bg-[#104E4D] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-              >
-                Next Lesson &rarr;
-              </button>
-            </div>
-          </div>
-
-          {/* Completion Threshold Warning Alert */}
-          {completionError && (
-            <div className="mx-4 sm:mx-6 mt-3 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                <span>{completionError}</span>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => setCompletionError(null)}
-                className="text-amber-300 hover:text-white text-xs font-bold p-1"
-              >
-                ✕
-              </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!prevLesson}
+                  onClick={() => prevLesson && changeActiveLesson(prevLesson.id)}
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#102B46] bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                >
+                  &larr; Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={!nextLesson}
+                  onClick={() => nextLesson && changeActiveLesson(nextLesson.id)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#102B46] hover:bg-[#1769AA] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                >
+                  Next &rarr;
+                </button>
+              </div>
             </div>
-          )}
 
-          {/* Tab Navigation */}
-          <div className="flex border-b border-white/10 px-4 sm:px-6 bg-[#0B201F] mt-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab('notes')}
-              className={`py-3 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-                activeTab === 'notes'
-                  ? 'border-[#16B6B8] text-[#5BC4CC]'
-                  : 'border-transparent text-white/60 hover:text-white'
-              }`}
-            >
-              Lecture Notes &amp; Overview
-            </button>
+            {/* Distinct Playback Position vs Verified Watch Time Telemetry + Compact Contextual Warning */}
+            {isLessonAccessible && (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[11px] text-[#64748B]">
+                <div className="flex flex-wrap items-center gap-4 font-mono">
+                  <span>
+                    Position:{' '}
+                    <strong className="text-[#172B3A]">
+                      {formatSeconds(currentPlaybackPosition)} / {formatSeconds(authoritativeDuration)}
+                    </strong>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span>
+                      Verified Watch:{' '}
+                      <strong className={verifiedWatchPercent >= 80 ? 'text-emerald-700' : 'text-[#102B46]'}>
+                        {verifiedWatchSeconds}s / {authoritativeDuration}s ({verifiedWatchPercent}%)
+                      </strong>
+                    </span>
+                    <span className="w-20 h-1.5 rounded-full bg-[#E2E8F0] overflow-hidden inline-block">
+                      <span
+                        className={`block h-full transition-all duration-300 ${
+                          verifiedWatchPercent >= 80 ? 'bg-emerald-600' : 'bg-[#168C83]'
+                        }`}
+                        style={{ width: `${verifiedWatchPercent}%` }}
+                      />
+                    </span>
+                  </span>
+                </div>
 
-            {currentQuiz && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('quiz')}
-                className={`py-3 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'quiz'
-                    ? 'border-[#16B6B8] text-[#5BC4CC]'
-                    : 'border-transparent text-white/60 hover:text-white'
-                }`}
-              >
-                <span>Assessment Quiz</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
-              </button>
+                {completionError && (
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
+                    <span>{completionError}</span>
+                    <button
+                      type="button"
+                      onClick={() => setCompletionError(null)}
+                      className="text-amber-700 hover:text-amber-900 font-bold cursor-pointer"
+                      aria-label="Dismiss warning"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
-
-            {currentAssignment && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('assignment')}
-                className={`py-3 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'assignment'
-                    ? 'border-[#16B6B8] text-[#5BC4CC]'
-                    : 'border-transparent text-white/60 hover:text-white'
-                }`}
-              >
-                <span>Capstone Assignment</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('resources')}
-              className={`py-3 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-                activeTab === 'resources'
-                  ? 'border-[#16B6B8] text-[#5BC4CC]'
-                  : 'border-transparent text-white/60 hover:text-white'
-              }`}
-            >
-              Resources &amp; Lab Files
-            </button>
           </div>
 
-          {/* Tab Content Panes */}
-          <div className="p-6 text-left flex-1">
-            {activeTab === 'notes' && (
-              <div className="max-w-3xl space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[11px] text-[#5BC4CC] font-bold uppercase">
+          {/* 5-Tab Lesson Workspace */}
+          <div className="flex border-b border-[#E2E8F0] px-4 sm:px-6 bg-white overflow-x-auto">
+            {(
+              [
+                { id: 'overview', label: 'Overview' },
+                { id: 'notes', label: 'Personal Notes' },
+                { id: 'resources', label: 'Resources' },
+                {
+                  id: 'assignments',
+                  label: currentQuiz ? 'Assessments & Quiz' : 'Assignments',
+                },
+                { id: 'qa', label: 'Q&A' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-3.5 px-4 text-xs font-bold border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'border-[#168C83] text-[#102B46]'
+                    : 'border-transparent text-[#64748B] hover:text-[#102B46]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Workspace Content */}
+          <div className="p-5 sm:p-6 text-left flex-1 bg-white">
+            {activeTab === 'overview' && (
+              <div className="max-w-3xl space-y-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[11px] text-[#168C83] font-bold uppercase">
                     {activeSection?.title}
                   </span>
+                  <span className="text-[10.5px] font-mono px-2 py-0.5 rounded bg-[#F1F5F9] text-[#102B46] font-semibold">
+                    {getLessonTypeLabel(activeLesson?.lessonType)} &bull;{' '}
+                    {formatSeconds(authoritativeDuration)}
+                  </span>
                   {isLessonPreview && (
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">
-                      Free Preview Lecture
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#E6F4F3] text-[#168C83] border border-[#168C83]/25 uppercase">
+                      Free Preview
                     </span>
                   )}
                 </div>
-                <h2 className="text-xl font-bold text-white leading-snug">
+
+                <h2 className="text-xl font-bold text-[#102B46] leading-snug">
                   {activeLesson?.title}
                 </h2>
-                <div className="prose prose-invert prose-sm text-[#D8E6E4] max-w-none whitespace-pre-wrap leading-relaxed">
-                  {activeLesson?.contentText || activeLesson?.description || (
-                    <p className="text-xs text-white/60">
-                      In this specialized module lecture, master practical implementations with industry-standard patterns. Complete the hands-on lab code and assessments to progress through your track.
-                    </p>
-                  )}
-                </div>
 
-                {/* Server-Side Entitlement & Video Policy Notice */}
-                <div className="mt-6 p-3.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-white/70 space-y-1">
-                  <div className="flex items-center gap-1.5 font-bold text-[#5BC4CC]">
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    </svg>
-                    <span>LMS Entitlement &amp; Content Delivery Policy</span>
+                {activeLesson?.contentText || activeLesson?.description ? (
+                  <div className="prose prose-sm text-[#172B3A] max-w-none whitespace-pre-wrap leading-relaxed">
+                    {activeLesson.contentText || activeLesson.description}
                   </div>
-                  <p className="leading-relaxed text-white/60">
-                    Video playback is strictly authenticated and validated through YSM Infotech&apos;s server-side enrollment system. YouTube unlisted streaming is integrated with continuous watch-time tracking and automated lesson completion gating. Note: This workflow enforces LMS course progression and access entitlements; it is not hardware-level DRM encryption.
+                ) : (
+                  <p className="text-xs text-[#64748B] leading-relaxed">
+                    Follow along with the video lecture above. Complete at least 80% of the verified lesson duration to mark this lesson complete.
                   </p>
+                )}
+
+                <div className="pt-4 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0]">
+                    <span className="text-[10.5px] font-mono uppercase text-[#64748B] block mb-1">
+                      Instructor
+                    </span>
+                    <span className="text-xs font-bold text-[#102B46] block">
+                      {course.instructorName}
+                    </span>
+                    <span className="text-[11px] text-[#64748B]">{course.instructorTitle}</span>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0]">
+                    <span className="text-[10.5px] font-mono uppercase text-[#64748B] block mb-1">
+                      Completion Rule
+                    </span>
+                    <span className="text-xs font-bold text-[#102B46] block">
+                      {isRequiredLesson ? 'Required for Course Completion' : 'Optional Supplemental Lesson'}
+                    </span>
+                    <span className="text-[11px] text-[#64748B]">
+                      Minimum 80% server-verified watch time ({Math.ceil(authoritativeDuration * 0.8)}s)
+                    </span>
+                  </div>
                 </div>
               </div>
             )}
 
-            {activeTab === 'quiz' && currentQuiz && (
-              <div className="max-w-2xl space-y-6">
-                <div>
-                  <h3 className="text-lg font-bold text-white mb-1">{currentQuiz.title}</h3>
-                  <p className="text-xs text-[#8A9795]">
-                    Passing threshold: {currentQuiz.passPercentage}% &bull; {currentQuiz.questions.length} Questions
-                  </p>
+            {activeTab === 'notes' && (
+              <div className="max-w-3xl space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-bold text-[#102B46]">Personal Lesson Notes</h3>
+                    <p className="text-[11px] text-[#64748B]">
+                      Synced to your student account across devices for {activeLesson?.title}.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {noteSaving ? (
+                      <span className="text-[11px] font-mono text-[#64748B]">Saving...</span>
+                    ) : noteSavedAt ? (
+                      <span className="text-[11px] font-mono text-[#168C83] bg-[#E6F4F3] px-2.5 py-1 rounded-lg">
+                        Saved v{noteVersion} &bull; {noteSavedAt}
+                      </span>
+                    ) : null}
+                    {noteRevisions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowNoteHistory((prev) => !prev)}
+                        className="text-[11px] font-semibold text-[#102B46] px-2.5 py-1 rounded-lg border border-[#E2E8F0] hover:bg-[#F1F5F9] cursor-pointer"
+                      >
+                        {showNoteHistory ? 'Hide History' : `History (${noteRevisions.length})`}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {quizResult && (
-                  <div
-                    className={`p-4 rounded-xl border text-xs ${
-                      quizResult.passed
-                        ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200'
-                        : 'bg-red-950/60 border-red-500/50 text-red-200'
-                    }`}
-                  >
-                    <span className="font-bold block text-sm mb-1">
-                      {quizResult.passed ? '🎉 Congratulations! You Passed!' : 'Quiz Not Passed'}
-                    </span>
+                {noteConflict && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex flex-wrap items-center justify-between gap-2">
                     <span>
-                      You scored {quizResult.score} / {quizResult.total} ({quizResult.percentage}%).{' '}
-                      {quizResult.passed
-                        ? 'This module assessment has been verified in your student progress.'
-                        : 'Review the lecture notes and try again.'}
+                      Note was updated in another session (v{noteConflict.latestVersion}). Reload latest before saving.
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPersonalNote(noteConflict.latestContent);
+                        setNoteVersion(noteConflict.latestVersion);
+                        setNoteConflict(null);
+                      }}
+                      className="px-3 py-1 rounded-lg bg-amber-700 text-white font-bold text-[11px] cursor-pointer"
+                    >
+                      Load Latest (v{noteConflict.latestVersion})
+                    </button>
                   </div>
                 )}
 
-                <form onSubmit={handleQuizSubmit} className="space-y-6">
-                  {currentQuiz.questions.map((q, qIdx) => (
-                    <div key={q.id} className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
-                      <span className="text-xs font-mono text-[#5BC4CC] font-bold block">
-                        Question {qIdx + 1} of {currentQuiz.questions.length} ({q.points} pts)
-                      </span>
-                      <p className="text-sm font-semibold text-white">{q.prompt}</p>
+                <textarea
+                  rows={8}
+                  value={personalNote}
+                  onChange={(e) => handleSavePersonalNote(e.target.value)}
+                  placeholder="Write your key takeaways, commands, or questions for this lesson..."
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] p-3.5 text-xs text-[#172B3A] leading-relaxed focus:bg-white focus:border-[#168C83] focus:outline-hidden"
+                />
 
-                      <div className="space-y-2">
-                        {q.options.map((opt, optIdx) => {
-                          const isSelected = (quizAnswers[q.id] || []).includes(optIdx);
-                          const isMulti = q.type === 'multiple';
-
-                          return (
-                            <button
-                              key={optIdx}
-                              type="button"
-                              onClick={() => handleSelectQuizOption(q.id, optIdx, isMulti)}
-                              className={`w-full text-left p-3 rounded-lg text-xs font-medium border transition-colors flex items-center justify-between ${
-                                isSelected
-                                  ? 'bg-[#16B6B8]/20 border-[#16B6B8] text-white'
-                                  : 'bg-white/5 border-white/10 text-white/80 hover:bg-white/10'
-                              }`}
-                            >
-                              <span>{opt}</span>
-                              <span
-                                className={`w-4 h-4 rounded-${isMulti ? 'md' : 'full'} border flex items-center justify-center ${
-                                  isSelected ? 'bg-[#16B6B8] border-[#16B6B8]' : 'border-white/30'
-                                }`}
-                              >
-                                {isSelected && <span className="w-1.5 h-1.5 bg-[#0B1A19] rounded-full" />}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                {showNoteHistory && noteRevisions.length > 0 && (
+                  <div className="p-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] space-y-2">
+                    <span className="text-[11px] font-mono font-bold uppercase text-[#102B46] block">
+                      Recent Revisions (up to 20)
+                    </span>
+                    <div className="max-h-48 overflow-y-auto divide-y divide-[#E2E8F0]">
+                      {noteRevisions.map((rev) => (
+                        <div key={rev.id} className="py-2 flex items-start justify-between gap-3 text-xs">
+                          <div className="min-w-0">
+                            <span className="font-mono text-[10.5px] text-[#168C83] font-bold">
+                              v{rev.version} &bull; {new Date(rev.createdAt).toLocaleString()}
+                            </span>
+                            <p className="text-[#64748B] truncate max-w-md">{rev.content || '(empty)'}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSavePersonalNote(rev.content)}
+                            className="text-[11px] font-semibold text-[#1769AA] hover:underline shrink-0 cursor-pointer"
+                          >
+                            Restore
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-
-                  <button
-                    type="submit"
-                    disabled={submittingQuiz}
-                    className="py-3 px-6 rounded-xl font-bold text-xs bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    {submittingQuiz ? 'Evaluating...' : 'Submit Assessment Answers'}
-                  </button>
-                </form>
-              </div>
-            )}
-
-            {activeTab === 'assignment' && currentAssignment && (
-              <div className="max-w-2xl space-y-4">
-                <h3 className="text-lg font-bold text-white">{currentAssignment.title}</h3>
-                <p className="text-xs text-[#D8E6E4] leading-relaxed whitespace-pre-wrap">
-                  {currentAssignment.instructions}
-                </p>
-                <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
-                  <label className="text-xs font-mono uppercase text-[#5BC4CC] font-bold block">
-                    Your Practical Solution / GitHub Link
-                  </label>
-                  <textarea
-                    rows={4}
-                    placeholder="Paste your GitHub repository link or code solution narrative here..."
-                    className="w-full bg-[#081817] text-white text-xs p-3 rounded-lg border border-white/20 focus:outline-hidden focus:border-[#16B6B8]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleToggleComplete}
-                    className="py-2.5 px-4 rounded-xl text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D]"
-                  >
-                    Submit Capstone for Faculty Evaluation
-                  </button>
-                </div>
+                  </div>
+                )}
               </div>
             )}
 
             {activeTab === 'resources' && (
-              <div className="max-w-2xl space-y-3">
-                <h3 className="text-base font-bold text-white mb-2">Lecture Reference Downloads</h3>
-                <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="p-2 rounded-lg bg-[#EBF7F5] text-[#176B68] font-bold text-xs font-mono">
-                      LAB
-                    </span>
-                    <div>
-                      <span className="text-xs font-bold text-white block">
-                        Module Laboratory Code Repository &amp; Datasets
-                      </span>
-                      <span className="text-[10px] text-white/50">Production Assets &bull; Verified Material</span>
-                    </div>
+              <div className="max-w-3xl space-y-3">
+                <h3 className="text-base font-bold text-[#102B46]">Lesson Resources</h3>
+                {lessonResources.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {lessonResources.map((res) => (
+                      <div
+                        key={res.id}
+                        className="p-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <span className="text-xs font-bold text-[#102B46] block truncate">
+                            {res.title}
+                          </span>
+                          <span className="text-[11px] font-mono text-[#64748B] uppercase">
+                            {res.fileType}
+                            {res.fileSizeMb ? ` • ${res.fileSizeMb} MB` : ''}
+                          </span>
+                        </div>
+                        <a
+                          href={res.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-[#102B46] bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] shrink-0"
+                        >
+                          Download
+                        </a>
+                      </div>
+                    ))}
                   </div>
-                  <a
-                    href="#download"
-                    className="px-3 py-1.5 rounded-lg text-xs font-bold text-[#5BC4CC] hover:bg-white/10 border border-white/20 transition-colors"
-                  >
-                    Download Assets
-                  </a>
+                ) : (
+                  <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] text-xs text-[#64748B]">
+                    No downloadable files are attached to this lesson yet.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'assignments' && (
+              <div className="max-w-2xl space-y-6">
+                {currentQuiz ? (
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="text-lg font-bold text-[#102B46] mb-1">{currentQuiz.title}</h3>
+                      <p className="text-xs text-[#64748B]">
+                        Passing threshold: {currentQuiz.passPercentage}% &bull;{' '}
+                        {currentQuiz.questions.length} Questions
+                      </p>
+                    </div>
+
+                    {quizResult && (
+                      <div
+                        className={`p-4 rounded-xl border text-xs ${
+                          quizResult.passed
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                            : 'bg-red-50 border-red-200 text-red-800'
+                        }`}
+                      >
+                        <span className="font-bold block text-sm mb-1">
+                          {quizResult.passed ? 'Quiz Passed' : 'Quiz Not Passed'}
+                        </span>
+                        <span>
+                          Score: {quizResult.score} / {quizResult.total} ({quizResult.percentage}%).
+                        </span>
+                      </div>
+                    )}
+
+                    <form onSubmit={handleQuizSubmit} className="space-y-4">
+                      {currentQuiz.questions.map((q, qIdx) => (
+                        <div
+                          key={q.id}
+                          className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] space-y-3"
+                        >
+                          <span className="text-xs font-mono text-[#168C83] font-bold block">
+                            Question {qIdx + 1} of {currentQuiz.questions.length} ({q.points} pts)
+                          </span>
+                          <p className="text-sm font-semibold text-[#172B3A]">{q.prompt}</p>
+                          <div className="space-y-2">
+                            {q.options.map((opt, optIdx) => {
+                              const isSelected = (quizAnswers[q.id] || []).includes(optIdx);
+                              const isMulti = q.type === 'multiple';
+                              return (
+                                <button
+                                  key={optIdx}
+                                  type="button"
+                                  onClick={() => handleSelectQuizOption(q.id, optIdx, isMulti)}
+                                  className={`w-full text-left p-3 rounded-lg text-xs font-medium border transition-colors flex items-center justify-between cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-[#E6F4F3] border-[#168C83] text-[#102B46]'
+                                      : 'bg-white border-[#E2E8F0] text-[#172B3A] hover:bg-[#F1F5F9]'
+                                  }`}
+                                >
+                                  <span>{opt}</span>
+                                  <span
+                                    className={`w-4 h-4 rounded-${isMulti ? 'md' : 'full'} border flex items-center justify-center ${
+                                      isSelected
+                                        ? 'bg-[#168C83] border-[#168C83]'
+                                        : 'border-[#CBD5E1]'
+                                    }`}
+                                  >
+                                    {isSelected && <span className="w-1.5 h-1.5 bg-white rounded-full" />}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+
+                      <button
+                        type="submit"
+                        disabled={submittingQuiz}
+                        className="py-2.5 px-5 rounded-xl font-bold text-xs bg-[#102B46] text-white hover:bg-[#1769AA] transition-colors cursor-pointer disabled:opacity-60"
+                      >
+                        {submittingQuiz ? 'Evaluating...' : 'Submit Assessment'}
+                      </button>
+                    </form>
+                  </div>
+                ) : currentAssignment ? (
+                  <form onSubmit={handleAssignmentSubmit} className="space-y-4">
+                    <h3 className="text-lg font-bold text-[#102B46]">{currentAssignment.title}</h3>
+                    <p className="text-xs text-[#172B3A] leading-relaxed whitespace-pre-wrap">
+                      {currentAssignment.instructions}
+                    </p>
+                    <div className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] space-y-3">
+                      <label className="text-xs font-mono uppercase text-[#168C83] font-bold block">
+                        Your Practical Solution / Repository URL
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={assignmentText}
+                        onChange={(e) => setAssignmentText(e.target.value)}
+                        placeholder="Paste your repository URL or solution notes..."
+                        className="w-full bg-white text-[#172B3A] text-xs p-3 rounded-lg border border-[#E2E8F0] focus:outline-hidden focus:border-[#168C83]"
+                      />
+                      {assignmentStatus && (
+                        <p className="text-xs text-[#168C83] font-semibold">{assignmentStatus}</p>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={submittingAssignment || !assignmentText.trim()}
+                        className="py-2.5 px-4 rounded-xl text-xs font-bold bg-[#102B46] text-white hover:bg-[#1769AA] cursor-pointer disabled:opacity-50"
+                      >
+                        {submittingAssignment ? 'Submitting...' : 'Submit Assignment'}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] text-xs text-[#64748B]">
+                    No graded quiz or assignment is attached to this lesson.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'qa' && (
+              <div className="max-w-2xl space-y-4">
+                <div>
+                  <h3 className="text-base font-bold text-[#102B46]">Lesson Q&amp;A &amp; Issue Report</h3>
+                  <p className="text-xs text-[#64748B] mt-1">
+                    Need help with this lecture or spotted a playback/content issue? Send a note to the YSM Infotech academic support team.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] space-y-3">
+                  <textarea
+                    rows={3}
+                    value={issueSummary}
+                    onChange={(e) => setIssueSummary(e.target.value)}
+                    placeholder={`Describe your question or issue for "${activeLesson?.title || 'this lesson'}"...`}
+                    className="w-full bg-white text-[#172B3A] text-xs p-3 rounded-lg border border-[#E2E8F0] focus:outline-hidden focus:border-[#168C83]"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-[11px] text-[#64748B]">
+                      Course: {course.title} &bull; Lesson: {activeLesson?.title}
+                    </span>
+                    <Link
+                      href={`/contact?subject=${encodeURIComponent(
+                        `Lesson Support: ${course.title} - ${activeLesson?.title || ''}`
+                      )}&message=${encodeURIComponent(issueSummary)}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#102B46] text-white hover:bg-[#1769AA] transition-colors"
+                    >
+                      Continue to Support Form &rarr;
+                    </Link>
+                  </div>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        {/* Right Column (4 cols): Course Curriculum Navigation Drawer */}
-        <div className="lg:col-span-4 bg-[#081716] flex flex-col border-t lg:border-t-0 overflow-y-auto">
-          <div className="p-4 border-b border-white/10 bg-[#081514] flex items-center justify-between">
-            <div>
-              <span className="font-mono text-xs uppercase font-bold text-white tracking-wider block">
-                Course Syllabus
-              </span>
-              <span className="text-xs text-white/50">
-                {sections.length} Sections &bull; {lessons.length} Lectures
-              </span>
+        {/* Right Column (4 cols): Collapsible Course Syllabus */}
+        <aside className="lg:col-span-4 bg-white flex flex-col border-t lg:border-t-0 border-[#E2E8F0] min-w-0 lg:max-h-[calc(100vh-130px)] lg:sticky lg:top-0">
+          <div className="p-4 border-b border-[#E2E8F0] bg-white space-y-2.5 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="font-mono text-xs uppercase font-bold text-[#102B46] tracking-wider block">
+                  Course Syllabus
+                </span>
+                <span className="text-xs text-[#64748B]">
+                  {sections.length} Modules &bull; {lessons.length} Lessons
+                </span>
+              </div>
+              {!isEnrolled && (
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#E6F4F3] text-[#168C83] border border-[#168C83]/25 uppercase font-bold shrink-0">
+                  Preview Mode
+                </span>
+              )}
             </div>
-            {!isEnrolled && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">
-                Preview Mode
-              </span>
+
+            {bookmarkedLessonIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowBookmarksOnly((prev) => !prev)}
+                className={`w-full py-1.5 px-3 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer text-left flex items-center justify-between ${
+                  showBookmarksOnly
+                    ? 'bg-[#EFF6FF] border-[#1769AA]/30 text-[#1769AA]'
+                    : 'bg-[#F7F8FA] border-[#E2E8F0] text-[#64748B] hover:text-[#102B46]'
+                }`}
+              >
+                <span>Bookmarked Lessons ({bookmarkedLessonIds.length})</span>
+                <span>{showBookmarksOnly ? 'Show All' : 'Filter'}</span>
+              </button>
             )}
           </div>
 
-          <div className="divide-y divide-white/5 overflow-y-auto flex-1">
+          <div className="divide-y divide-[#E2E8F0] overflow-y-auto flex-1">
             {sections.map((section) => {
               const sectionLessons = lessons.filter((l) => l.sectionId === section.id);
+              const visibleLessons = showBookmarksOnly
+                ? sectionLessons.filter((l) => bookmarkedLessonIds.includes(l.id))
+                : sectionLessons;
+              if (showBookmarksOnly && visibleLessons.length === 0) return null;
+
+              const sectionDoneCount = sectionLessons.filter((l) =>
+                completedLessonIds.includes(l.id)
+              ).length;
+              const isCollapsed = Boolean(collapsedSections[section.id]);
 
               return (
                 <div key={section.id} className="text-left">
-                  <div className="p-3.5 bg-white/[0.02] text-xs font-bold text-[#D8E6E4] flex items-center justify-between">
-                    <span className="line-clamp-1">{section.title}</span>
-                    <span className="text-[10.5px] text-white/40 font-mono shrink-0">
-                      {sectionLessons.length} {sectionLessons.length === 1 ? 'topic' : 'topics'}
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedSections((prev) => ({
+                        ...prev,
+                        [section.id]: !prev[section.id],
+                      }))
+                    }
+                    className="w-full p-3.5 bg-[#F7F8FA] hover:bg-[#F1F5F9] text-xs font-bold text-[#102B46] flex items-center justify-between gap-2 border-b border-[#E2E8F0] transition-colors cursor-pointer text-left"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <span className="block break-words leading-snug">{section.title}</span>
+                      <span className="text-[10.5px] font-mono font-normal text-[#64748B] block mt-0.5">
+                        {sectionDoneCount}/{sectionLessons.length} completed
+                      </span>
+                    </div>
+                    <svg
+                      className={`w-4 h-4 text-[#64748B] shrink-0 transition-transform ${
+                        isCollapsed ? '-rotate-90' : ''
+                      }`}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
 
-                  <div className="divide-y divide-white/[0.03]">
-                    {sectionLessons.map((les) => {
-                      const isCurrent = les.id === activeLessonId;
-                      const isDone = completedLessonIds.includes(les.id);
-                      const isPreview = Boolean(les.isFreePreview || les.isPreview);
-                      const isLocked = !isEnrolled && !isPreview;
+                  {!isCollapsed && (
+                    <div className="divide-y divide-[#F1F5F9]">
+                      {visibleLessons.map((les) => {
+                        const isCurrent = les.id === activeLesson?.id;
+                        const isDone = completedLessonIds.includes(les.id);
+                        const isPreview = Boolean(les.isFreePreview || les.isPreview);
+                        const isLocked = !isEnrolled && !isPreview;
+                        const lesBookmarked = bookmarkedLessonIds.includes(les.id);
 
-                      return (
-                        <button
-                          key={les.id}
-                          type="button"
-                          onClick={() => changeActiveLesson(les.id)}
-                          className={`w-full p-3 text-left transition-colors flex items-start gap-3 cursor-pointer ${
-                            isCurrent
-                              ? 'bg-[#16B6B8]/15 border-l-4 border-[#16B6B8]'
-                              : 'hover:bg-white/5'
-                          }`}
-                        >
-                          {/* Status Icon */}
-                          <div className="mt-0.5 shrink-0">
-                            {isDone ? (
-                              <span className="w-4 h-4 rounded-full bg-emerald-500 text-[#0B1A19] flex items-center justify-center text-[10px] font-bold">
-                                ✓
-                              </span>
-                            ) : isLocked ? (
-                              <span className="w-4 h-4 text-amber-400 flex items-center justify-center text-[11px]" title="Locked - Enrollment Required">
-                                🔒
-                              </span>
-                            ) : isPreview ? (
-                              <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center text-[9px] font-bold">
-                                ▶
-                              </span>
-                            ) : (
-                              <span className="w-4 h-4 rounded-full border border-white/20 block" />
-                            )}
-                          </div>
-
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span
-                                className={`text-xs block line-clamp-2 leading-snug ${
-                                  isCurrent ? 'font-bold text-white' : 'font-medium text-white/80'
-                                }`}
-                              >
-                                {les.title}
-                              </span>
-                              {isPreview && (
-                                <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0">
-                                  FREE PREVIEW
+                        return (
+                          <button
+                            key={les.id}
+                            type="button"
+                            onClick={() => changeActiveLesson(les.id)}
+                            className={`w-full p-3.5 text-left transition-colors flex items-start gap-3 cursor-pointer ${
+                              isCurrent
+                                ? 'bg-[#E6F4F3]/75 border-l-4 border-[#168C83]'
+                                : 'hover:bg-[#F1F5F9]'
+                            }`}
+                          >
+                            {/* Status Indicator: Completed / Current / Locked / Available */}
+                            <div className="mt-0.5 shrink-0">
+                              {isDone ? (
+                                <span
+                                  className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold"
+                                  title="Completed"
+                                >
+                                  ✓
                                 </span>
+                              ) : isLocked ? (
+                                <span
+                                  className="w-4 h-4 text-[#64748B] flex items-center justify-center text-[11px]"
+                                  title="Locked - Enrollment Required"
+                                >
+                                  🔒
+                                </span>
+                              ) : isCurrent ? (
+                                <span
+                                  className="w-4 h-4 rounded-full bg-[#168C83] text-white flex items-center justify-center text-[9px] font-bold"
+                                  title="Current Lesson"
+                                >
+                                  ▶
+                                </span>
+                              ) : (
+                                <span
+                                  className="w-4 h-4 rounded-full border border-[#CBD5E1] block"
+                                  title="Available"
+                                />
                               )}
                             </div>
-                            <span className="text-[10.5px] text-white/40 font-mono block mt-0.5">
-                              {Math.round(les.durationSeconds / 60)} mins &bull; YouTube Video
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <span
+                                  className={`text-xs break-words leading-snug ${
+                                    isCurrent ? 'font-bold text-[#102B46]' : 'font-medium text-[#172B3A]'
+                                  }`}
+                                >
+                                  {les.title}
+                                </span>
+                                {lesBookmarked && (
+                                  <span
+                                    className="text-[#1769AA] text-[11px] shrink-0"
+                                    title="Bookmarked"
+                                  >
+                                    ★
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span className="text-[10.5px] text-[#64748B] font-mono">
+                                  {formatSeconds(les.durationSeconds)} &bull;{' '}
+                                  {getLessonTypeLabel(les.lessonType)}
+                                </span>
+                                {isPreview && (
+                                  <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-[#E6F4F3] text-[#168C83] border border-[#168C83]/20 font-bold">
+                                    FREE PREVIEW
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

@@ -1,4 +1,6 @@
 import React from 'react';
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/auth/session';
 import { getAllCoupons, getAllOrders } from '@/lib/db';
 import { CouponsManagementView } from '@/components/admin/CouponsManagementView';
 
@@ -8,8 +10,12 @@ export const metadata = {
 };
 
 export default async function AdminCouponsPage() {
-  const coupons = getAllCoupons();
-  const orders = getAllOrders();
+  const session = await getSession();
+  if (!session || session.user.role !== 'admin') {
+    redirect('/admin/courses');
+  }
+
+  const [coupons, orders] = await Promise.all([getAllCoupons(), getAllOrders()]);
 
   return (
     <div className="p-6 sm:p-8 space-y-6">

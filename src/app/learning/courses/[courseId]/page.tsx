@@ -9,35 +9,42 @@ import {
   getAuthorizedLessonsForCourse,
   hasCourseAccess,
   getCourseProgress,
-  getDatabase,
+  getLessonProgressByCourse,
+  getCourseQuizzesStatus,
+  getCourseAssignmentsStatus,
 } from '@/lib/db';
 import { CoursePlayerView } from '@/components/learning/CoursePlayerView';
 import { Container } from '@/components/ui/Container';
+import { getCourseBookmarks, listCourseResources } from '@/lib/db/learning-workspace';
+
+export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: Promise<{ courseId: string }>;
+  searchParams: Promise<{ lessonId?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { courseId } = await params;
-  const course = getCourseById(courseId);
+  const course = await getCourseById(courseId);
   return {
     title: course ? `${course.title} | Learning Portal | YSM Infotech` : 'Course Player',
   };
 }
 
-export default async function CourseLearningPage({ params }: PageProps) {
+export default async function CourseLearningPage({ params, searchParams }: PageProps) {
   const user = await requireAuth();
   const { courseId } = await params;
+  const { lessonId } = await searchParams;
 
-  const course = getCourseById(courseId);
+  const course = await getCourseById(courseId);
   if (!course) {
     notFound();
   }
 
   // 1. Mandatory Security Access Check
-  const hasAccess = hasCourseAccess(user.id, course.id);
-  const authorizedLessons = getAuthorizedLessonsForCourse(course.id, user.id);
+  const hasAccess = await hasCourseAccess(user.id, course.id);
+  const authorizedLessons = await getAuthorizedLessonsForCourse(course.id, user.id);
   const hasFreePreviews = authorizedLessons.some((l) => Boolean(l.isFreePreview || l.isPreview));
 
   // If user has neither full enrollment access NOR any free preview lessons, block access
@@ -82,15 +89,15 @@ export default async function CourseLearningPage({ params }: PageProps) {
     );
   }
 
-  const sections = getSectionsByCourseId(course.id);
-  const db = getDatabase();
-
-  const userProgress = db.lessonProgress.filter(
-    (lp) => lp.studentId === user.id && lp.courseId === course.id
-  );
-  const courseProgress = getCourseProgress(user.id, course.id);
-  const quizzes = db.quizzes.filter((q) => q.courseId === course.id);
-  const assignments = db.assignments.filter((a) => a.courseId === course.id);
+  const [sections, userProgress, courseProgress, quizzesStatus, assignmentsStatus, courseResources, bookmarkedIds] = await Promise.all([
+    getSectionsByCourseId(course.id),
+    getLessonProgressByCourse(user.id, course.id),
+    getCourseProgress(user.id, course.id),
+    getCourseQuizzesStatus(course.id, user.id),
+    getCourseAssignmentsStatus(course.id, user.id),
+    listCourseResources(course.id, user.role === 'admin' || user.role === 'instructor'),
+    getCourseBookmarks(user.id, course.id),
+  ]);
 
   return (
     <CoursePlayerView
@@ -99,8 +106,19 @@ export default async function CourseLearningPage({ params }: PageProps) {
       lessons={authorizedLessons}
       initialLessonProgress={userProgress}
       initialCourseProgress={courseProgress}
-      quizzes={quizzes}
-      assignments={assignments}
+      quizzes={quizzesStatus.items}
+      assignments={assignmentsStatus.items}
+      resources={courseResources.map((r) => ({
+        id: r.id,
+        lessonId: r.lessonId,
+        courseId: r.courseId,
+        title: r.title,
+        fileUrl: `/api/learning/resources/${r.id}/download`,
+        fileType: r.fileExtension,
+        fileSizeMb: Number((r.fileSizeBytes / (1024 * 1024)).toFixed(2)),
+      }))}
+      initialLessonId={lessonId}
+      initialBookmarkedIds={bookmarkedIds}
       userId={user.id}
       isEnrolled={hasAccess}
     />

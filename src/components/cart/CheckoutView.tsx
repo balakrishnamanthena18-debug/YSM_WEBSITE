@@ -1,44 +1,86 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
-import { processCheckoutAction } from '@/app/actions/checkout';
+import {
+  processCheckoutAction,
+  quoteCouponAction,
+  reportCheckoutOutcomeAction,
+  verifyPaymentAction,
+} from '@/app/actions/checkout';
 import { Container } from '@/components/ui/Container';
 
-export function CheckoutView() {
-  const router = useRouter();
-  const { cart, cartSubtotal, cartTotal, clearCart } = useCart();
+interface AuthenticatedUserProps {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+}
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+      on: (event: string, cb: (resp: { error?: { code?: string; description?: string; metadata?: { payment_id?: string; order_id?: string } } }) => void) => void;
+    };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+export function CheckoutView({ authenticatedUser }: { authenticatedUser: AuthenticatedUserProps }) {
+  const router = useRouter();
+  const { cart, cartTotal, clearCart } = useCart();
+
   const [couponCode, setCouponCode] = useState('');
-  const [couponApplied, setCouponApplied] = useState(false);
-  const [discountPct, setDiscountPct] = useState(0);
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<{
+    orderId: string;
+    orderNumber: string;
+    message: string;
+    uncertain?: boolean;
+  } | null>(null);
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const normalizedCoupon = (appliedCoupon?.code || '').trim().toUpperCase() || 'NONE';
+  const idempotencyKey = useMemo(
+    () =>
+      `chk_${authenticatedUser.id}_${cart.map((c) => c.courseId).sort().join('_')}_${normalizedCoupon}`,
+    [authenticatedUser.id, cart, normalizedCoupon]
+  );
+
+  const couponDiscountAmount = appliedCoupon?.discount ?? 0;
+  const finalPayable = Math.max(0, cartTotal - couponDiscountAmount);
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!couponCode.trim()) return;
-
-    if (couponCode.toUpperCase() === 'YSM20') {
-      setCouponApplied(true);
-      setDiscountPct(20);
-      setError(null);
-    } else if (couponCode.toUpperCase() === 'CAREER50') {
-      setCouponApplied(true);
-      setDiscountPct(15);
-      setError(null);
+    if (!couponCode.trim() || cart.length === 0) return;
+    setError(null);
+    const res = await quoteCouponAction(
+      cart.map((c) => c.courseId),
+      couponCode.trim()
+    );
+    if (res.success && res.couponCode) {
+      setAppliedCoupon({ code: res.couponCode, discount: res.couponDiscount || 0 });
     } else {
-      setError('Invalid coupon code. Try code "YSM20" for 20% off.');
+      setAppliedCoupon(null);
+      setError(res.error || 'Invalid coupon code.');
     }
   };
-
-  const couponDiscountAmount = couponApplied ? Math.round((cartTotal * discountPct) / 100) : 0;
-  const finalPayable = Math.max(0, cartTotal - couponDiscountAmount);
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,33 +88,124 @@ export function CheckoutView() {
       setError('Your cart is empty.');
       return;
     }
-    if (!name.trim() || !email.trim()) {
-      setError('Please provide your full name and email for your course registration.');
-      return;
-    }
 
     setLoading(true);
     setError(null);
+    setStatusNotice(null);
 
     try {
       const res = await processCheckoutAction({
-        items: cart.map((it) => ({
-          courseId: it.courseId,
-          price: it.price,
-          discountPrice: it.discountPrice,
-        })),
-        couponCode: couponApplied ? couponCode : undefined,
-        studentName: name,
-        studentEmail: email,
-        studentPhone: phone,
+        items: cart.map((it) => ({ courseId: it.courseId })),
+        couponCode: appliedCoupon?.code,
+        idempotencyKey,
       });
 
-      if (res.success && res.orderId) {
-        clearCart();
-        router.push(`/checkout/success?orderId=${res.orderId}`);
-      } else {
-        setError(res.error || 'Payment transaction failed. Please retry.');
+      if (!res.success || !res.orderId) {
+        if (res.requiresAuth) {
+          router.push('/register?redirectTo=/checkout');
+          return;
+        }
+        setError(res.error || 'Could not initialize order.');
+        return;
       }
+
+      if (res.paymentBlocked || res.uncertainState || !res.razorpayOrderId || !res.razorpayKeyId) {
+        setStatusNotice({
+          orderId: res.orderId,
+          orderNumber: res.orderNumber || res.orderId,
+          uncertain: res.uncertainState,
+          message:
+            res.message ||
+            'Order preserved as pending. Complete or retry payment from My Orders & Payments.',
+        });
+        return;
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        setStatusNotice({
+          orderId: res.orderId,
+          orderNumber: res.orderNumber || res.orderId,
+          message:
+            'Order created. Unable to load Razorpay checkout script; you can retry payment from My Orders & Payments.',
+        });
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: res.razorpayKeyId,
+        amount: res.amountPaise,
+        currency: 'INR',
+        name: 'YSM Infotech LMS',
+        description: `Order ${res.orderNumber}`,
+        order_id: res.razorpayOrderId,
+        prefill: {
+          name: authenticatedUser.name,
+          email: authenticatedUser.email,
+          contact: authenticatedUser.phone,
+        },
+        theme: { color: '#176B68' },
+        handler: async (resp: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          const ver = await verifyPaymentAction({
+            orderId: res.orderId!,
+            razorpayPaymentId: resp.razorpay_payment_id,
+            razorpayOrderId: resp.razorpay_order_id,
+            razorpaySignature: resp.razorpay_signature,
+          });
+          if (ver.success) {
+            clearCart();
+            router.push(`/checkout/success?orderId=${res.orderId}`);
+          } else if (ver.pendingVerification) {
+            setStatusNotice({
+              orderId: res.orderId!,
+              orderNumber: res.orderNumber || res.orderId!,
+              uncertain: true,
+              message:
+                ver.error ||
+                'Payment verification is in progress. Please do not make another payment until the transaction is checked.',
+            });
+          } else {
+            setError(ver.error || 'Payment signature verification failed.');
+          }
+        },
+        modal: {
+          ondismiss: async () => {
+            await reportCheckoutOutcomeAction({
+              orderId: res.orderId!,
+              razorpayOrderId: res.razorpayOrderId,
+              outcome: 'cancelled',
+              errorDescription: 'Checkout modal closed by student before payment completion.',
+            });
+            setStatusNotice({
+              orderId: res.orderId!,
+              orderNumber: res.orderNumber || res.orderId!,
+              message:
+                'Payment was cancelled. Your order has been saved so you can retry payment anytime from My Orders.',
+            });
+          },
+        },
+      });
+
+      rzp.on('payment.failed', async (failResp) => {
+        await reportCheckoutOutcomeAction({
+          orderId: res.orderId!,
+          razorpayOrderId: res.razorpayOrderId,
+          razorpayPaymentId: failResp.error?.metadata?.payment_id,
+          outcome: 'failed',
+          errorCode: failResp.error?.code,
+          errorDescription: failResp.error?.description,
+        });
+        setError(
+          failResp.error?.description ||
+            'Payment failed. Your order is preserved — you can retry payment or use another method.'
+        );
+      });
+
+      rzp.open();
     } catch {
       setError('An error occurred during checkout processing.');
     } finally {
@@ -80,238 +213,162 @@ export function CheckoutView() {
     }
   };
 
-  if (cart.length === 0) {
+  if (cart.length === 0 && !statusNotice) {
     return (
       <div className="py-20 bg-[#F8FAFA] min-h-[70vh] flex items-center justify-center">
         <Container className="text-center max-w-md">
-          <div className="w-16 h-16 rounded-2xl bg-[#E8F5F3] text-[#176B68] flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
-          </div>
-          <h2 className="text-xl font-bold text-[#111817] mb-2">No courses in your cart</h2>
-          <p className="text-xs text-[#586765] mb-6">
-            Explore our accredited technology programs and choose your specialization.
+          <h2 className="text-2xl font-bold text-[#111817] mb-2">Your cart is empty</h2>
+          <p className="text-sm text-[#586765] mb-6">
+            Explore our courses or check your existing orders and payment history.
           </p>
-          <Link
-            href="/courses"
-            className="inline-flex items-center justify-center py-2.5 px-6 rounded-xl font-bold text-xs bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors"
-          >
-            Explore Course Catalog
-          </Link>
+          <div className="flex items-center justify-center gap-3">
+            <Link
+              href="/courses"
+              className="inline-flex items-center justify-center py-3 px-6 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D]"
+            >
+              Browse Courses
+            </Link>
+            <Link
+              href="/learning/orders"
+              className="inline-flex items-center justify-center py-3 px-5 rounded-xl font-semibold text-sm border border-[#E3ECEA] bg-white text-[#111817]"
+            >
+              My Orders
+            </Link>
+          </div>
         </Container>
       </div>
     );
   }
 
   return (
-    <div className="py-12 sm:py-16 bg-[#F8FAFA] min-h-screen">
+    <div className="py-12 sm:py-16 bg-[#F8FAFA] min-h-[80vh]">
       <Container>
-        {/* Page Title */}
-        <div className="max-w-4xl mx-auto mb-8 text-left">
-          <Link
-            href="/courses"
-            className="inline-flex items-center gap-1.5 text-xs text-[#586765] hover:text-[#176B68] mb-3 transition-colors"
-          >
-            &larr; Continue Exploring Courses
-          </Link>
-          <h1 className="text-3xl font-bold tracking-tight text-[#111817]">
-            Secure Student Checkout &amp; Enrollment
-          </h1>
-          <p className="text-xs text-[#586765] mt-1">
-            Complete your purchase to receive instant access to your course curriculum and practical labs.
-          </p>
-        </div>
-
-        {error && (
-          <div className="max-w-4xl mx-auto mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
-            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span>{error}</span>
+        <div className="max-w-5xl mx-auto">
+          <div className="mb-8">
+            <span className="font-mono text-xs uppercase tracking-wider text-[#176B68] font-bold block mb-1">
+              SECURE RAZORPAY TEST MODE CHECKOUT
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#111817]">
+              Complete Your Enrollment
+            </h1>
           </div>
-        )}
 
-        <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Form: Student & Payment Info (7 cols) */}
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E3ECEA] p-6 sm:p-8 shadow-xs text-left">
-            <form onSubmit={handleCheckout} className="space-y-6">
-              <div>
-                <h3 className="text-base font-bold text-[#111817] mb-4 pb-2 border-b border-[#E3ECEA]">
-                  1. Learner Profile Details
-                </h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#586765] mb-1 font-mono">
-                      Full Name (for Completion Certificate)
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Priyanka Sharma"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-sm text-[#111817] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
-                    />
+          {statusNotice && (
+            <div
+              className={`mb-6 rounded-2xl border p-5 text-sm space-y-2 ${
+                statusNotice.uncertain
+                  ? 'bg-amber-50 border-amber-200 text-amber-950'
+                  : 'bg-white border-[#E3ECEA] text-[#111817]'
+              }`}
+            >
+              <div className="font-bold">
+                Order Reference: <span className="font-mono">{statusNotice.orderNumber}</span>
+              </div>
+              <p className="text-xs leading-relaxed">{statusNotice.message}</p>
+              <div className="pt-1 flex flex-wrap gap-3">
+                <Link
+                  href="/learning/orders"
+                  className="px-4 py-2 rounded-lg bg-[#176B68] text-white text-xs font-bold"
+                >
+                  Open My Orders &amp; Payments
+                </Link>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Authenticated Student Details */}
+            <div className="lg:col-span-7 space-y-6">
+              <form
+                onSubmit={handleCheckout}
+                className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E3ECEA] shadow-xs space-y-5 text-left"
+              >
+                <div className="flex items-center justify-between border-b border-[#E3ECEA] pb-3">
+                  <h2 className="text-base font-bold text-[#111817]">
+                    Authenticated Student Account
+                  </h2>
+                  <span className="text-[11px] font-mono text-emerald-700 font-semibold">
+                    Verified Session
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="p-3 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA]">
+                    <span className="text-[#586765] block">Student Name</span>
+                    <span className="font-bold text-[#111817]">{authenticatedUser.name}</span>
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#586765] mb-1 font-mono">
-                      Email Address (Course Access Login)
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@example.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-sm text-[#111817] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#586765] mb-1 font-mono">
-                      Mobile / WhatsApp Number
-                    </label>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-sm text-[#111817] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
-                    />
+                  <div className="p-3 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA]">
+                    <span className="text-[#586765] block">Registered Email</span>
+                    <span className="font-bold text-[#111817]">{authenticatedUser.email}</span>
                   </div>
                 </div>
-              </div>
 
-              {/* Payment Method Selector */}
-              <div>
-                <h3 className="text-base font-bold text-[#111817] mb-4 pb-2 border-b border-[#E3ECEA]">
-                  2. Payment Method
-                </h3>
-                <div className="p-4 rounded-xl border border-[#16B6B8] bg-[#F0FAF7] flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-4 h-4 rounded-full border-4 border-[#176B68] bg-white" />
-                    <div>
-                      <span className="font-bold text-sm text-[#111817] block">
-                        Razorpay Secure Gateway
-                      </span>
-                      <span className="text-xs text-[#586765]">
-                        UPI (GPay / PhonePe / Paytm), Credit/Debit Cards, NetBanking
+                {error && (
+                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {loading
+                    ? 'Preparing Order & Gateway...'
+                    : `Pay ₹${finalPayable.toLocaleString('en-IN')} with Razorpay`}
+                </button>
+              </form>
+            </div>
+
+            {/* Order Summary & Server-Validated Coupon */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="p-6 rounded-2xl bg-white border border-[#E3ECEA] shadow-xs space-y-4">
+                <h2 className="text-base font-bold text-[#111817] border-b border-[#E3ECEA] pb-3">
+                  Order Summary ({cart.length})
+                </h2>
+
+                <div className="space-y-3 text-xs">
+                  {cart.map((item) => (
+                    <div key={item.courseId} className="flex justify-between gap-3">
+                      <span className="font-semibold text-[#111817]">{item.title}</span>
+                      <span className="font-mono font-bold text-[#111817] shrink-0">
+                        ₹{(item.discountPrice ?? item.price).toLocaleString('en-IN')}
                       </span>
                     </div>
+                  ))}
+                </div>
+
+                <form onSubmit={handleApplyCoupon} className="pt-3 border-t border-[#E3ECEA] flex gap-2">
+                  <input
+                    type="text"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value)}
+                    placeholder="Coupon code"
+                    className="flex-1 px-3 py-2 rounded-lg border border-[#E3ECEA] text-xs uppercase"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-lg bg-[#0B201F] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Apply
+                  </button>
+                </form>
+
+                {appliedCoupon && (
+                  <div className="text-xs text-emerald-700 font-semibold flex justify-between">
+                    <span>Coupon ({appliedCoupon.code})</span>
+                    <span>-₹{appliedCoupon.discount.toLocaleString('en-IN')}</span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-white text-[#176B68] border border-[#16B6B8]/30">
-                    Encrypted
+                )}
+
+                <div className="pt-3 border-t border-[#E3ECEA] flex justify-between items-center">
+                  <span className="text-sm font-bold text-[#111817]">Total Payable</span>
+                  <span className="text-xl font-bold text-[#176B68]">
+                    ₹{finalPayable.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
-
-              {/* Final Submit Button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-sm disabled:opacity-60 cursor-pointer"
-              >
-                {loading ? (
-                  <span>Processing Verified Payment...</span>
-                ) : (
-                  <span>Pay ₹{finalPayable.toLocaleString('en-IN')} &amp; Activate Course Access</span>
-                )}
-              </button>
-
-              <div className="text-[11px] text-center text-[#8A9795]">
-                🔒 256-bit TLS Encryption &bull; ISO 9001:2015 Accredited Course Access
-              </div>
-            </form>
-          </div>
-
-          {/* Right Summary: Selected Courses & Order Totals (5 cols) */}
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E3ECEA] p-6 shadow-xs text-left space-y-5">
-            <h3 className="text-base font-bold text-[#111817] pb-3 border-b border-[#E3ECEA]">
-              Order Summary ({cart.length} {cart.length === 1 ? 'Program' : 'Programs'})
-            </h3>
-
-            {/* Itemized Courses */}
-            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-              {cart.map((item) => (
-                <div key={item.courseId} className="flex justify-between items-start gap-3 text-xs pb-3 border-b border-[#E3ECEA]/60">
-                  <div>
-                    <span className="font-mono text-[9.5px] uppercase font-bold text-[#176B68] block">
-                      {item.category}
-                    </span>
-                    <span className="font-bold text-[#111817] leading-snug line-clamp-2">
-                      {item.title}
-                    </span>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="font-bold text-[#111817] block">
-                      ₹{item.discountPrice.toLocaleString('en-IN')}
-                    </span>
-                    {item.price > item.discountPrice && (
-                      <span className="text-[10px] text-[#8A9795] line-through">
-                        ₹{item.price.toLocaleString('en-IN')}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Coupon Code Section */}
-            <div className="pt-2">
-              <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                <input
-                  type="text"
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value)}
-                  placeholder="Coupon code (e.g. YSM20)"
-                  className="flex-1 px-3 py-2 text-xs rounded-xl border border-[#E3ECEA] uppercase font-mono tracking-wider text-[#111817] focus:outline-hidden focus:border-[#176B68]"
-                />
-                <button
-                  type="submit"
-                  className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#EBF7F5] text-[#176B68] hover:bg-[#16B6B8]/20 transition-colors"
-                >
-                  Apply
-                </button>
-              </form>
-              {couponApplied && (
-                <span className="text-[11px] text-[#176B68] font-bold block mt-1">
-                  ✓ Coupon {couponCode.toUpperCase()} applied ({discountPct}% OFF)!
-                </span>
-              )}
-            </div>
-
-            {/* Calculations Breakdown */}
-            <div className="pt-3 border-t border-[#E3ECEA] space-y-2 text-xs text-[#586765]">
-              <div className="flex justify-between">
-                <span>Subtotal:</span>
-                <span className="line-through">₹{cartSubtotal.toLocaleString('en-IN')}</span>
-              </div>
-              <div className="flex justify-between text-[#176B68] font-medium">
-                <span>Standard Institutional Savings:</span>
-                <span>-₹{(cartSubtotal - cartTotal).toLocaleString('en-IN')}</span>
-              </div>
-              {couponApplied && (
-                <div className="flex justify-between text-[#176B68] font-bold">
-                  <span>Coupon Discount:</span>
-                  <span>-₹{couponDiscountAmount.toLocaleString('en-IN')}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-base font-bold text-[#111817] pt-2 border-t border-[#E3ECEA]">
-                <span>Total Amount Due:</span>
-                <span className="text-[#176B68]">₹{finalPayable.toLocaleString('en-IN')}</span>
-              </div>
-            </div>
-
-            <div className="pt-2 bg-[#F8FAFA] -mx-6 -mb-6 p-4 rounded-b-2xl text-[11px] text-[#586765] space-y-1">
-              <div>✓ Instant LMS portal enrollment upon payment confirmation</div>
-              <div>✓ 24/7 access to recorded lectures &amp; lab workbooks</div>
-              <div>✓ ISO 9001:2015 Accredited Course Certificate</div>
             </div>
           </div>
         </div>

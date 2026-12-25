@@ -56,11 +56,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Microsoft Azure',
     hoverColor: 'hover:text-[#0078D4]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M13.05 3.5L5.5 16.5H10.8L13.05 3.5Z" fill="#0078D4" />
-        <path d="M13.05 3.5L10.2 14.2L16.2 20.5H22L13.05 3.5Z" fill="#50E6FF" fillOpacity="0.8" />
-        <path d="M2 20.5H17.5L14.7 15.8H6.5L2 20.5Z" fill="#0078D4" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/azure.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -70,10 +67,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Python',
     hoverColor: 'hover:text-[#3776AB]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2C6.5 2 7 4.5 7 4.5V7H12V8.5H5C2 8.5 2 12 2 12C2 15 4 15 4 15H6V13C6 11 8 11 8 11H13C15 11 15 9 15 9V4.5C15 4.5 15.5 2 12 2ZM9.5 4C10 4 10.5 4.5 10.5 5C10.5 5.5 10 6 9.5 6C9 6 8.5 5.5 8.5 5C8.5 4.5 9 4 9.5 4Z" fill="#3776AB"/>
-        <path d="M12 22C17.5 22 17 19.5 17 19.5V17H12V15.5H19C22 15.5 22 12 22 12C22 9 20 9 20 9H18V11C18 13 16 13 16 13H11C9 13 9 15 9 15V19.5C9 19.5 8.5 22 12 22ZM14.5 20C14 20 13.5 19.5 13.5 19C13.5 18.5 14 18 14.5 18C15 18 15.5 18.5 15.5 19C15.5 19.5 15 20 14.5 20Z" fill="#FFD43B"/>
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/python.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -95,7 +90,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Databricks',
     hoverColor: 'hover:text-[#FF3621]',
     renderIcon: () => (
-      <span className="w-3.5 h-3.5 rotate-45 bg-[#FF3621] shrink-0 rounded-[1px] shadow-xs" aria-hidden="true" />
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/images/program-logos/databricks.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -105,10 +101,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Microsoft Excel',
     hoverColor: 'hover:text-[#107C41]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="3" fill="#107C41" />
-        <path d="M7.5 7.5L16.5 16.5M16.5 7.5L7.5 16.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/excel.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -118,11 +112,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Power BI',
     hoverColor: 'hover:text-[#D97706]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="4" y="12" width="3.5" height="9" rx="1" fill="#F59E0B" />
-        <rect x="10" y="8" width="3.5" height="13" rx="1" fill="#D97706" />
-        <rect x="16" y="4" width="3.5" height="17" rx="1" fill="#B45309" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/powerbi.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -132,11 +123,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Tableau',
     hoverColor: 'hover:text-[#E97627]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="#E97627" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M6 6l2.5 2.5M15.5 15.5l2.5 2.5M6 18l2.5-2.5M15.5 8.5l2.5-2.5" stroke="#4E79A7" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="12" cy="12" r="2" fill="#59A14F" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/tableau.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -146,11 +134,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'PostgreSQL',
     hoverColor: 'hover:text-[#336791]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#336791" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 2C6.48 2 2 6.48 2 12c0 4.25 2.66 7.88 6.4 9.32.14.05.28-.05.28-.2v-2.12c0-.5-.22-.97-.6-1.28-1.55-1.25-2.58-3.17-2.58-5.32 0-3.86 3.14-7 7-7s7 3.14 7 7c0 2.15-1.03 4.07-2.58 5.32-.38.31-.6.78-.6 1.28v2.12c0 .15.14.25.28.2 3.74-1.44 6.4-5.07 6.4-9.32 0-5.52-4.48-10-10-10z" />
-        <circle cx="9" cy="11" r="1" fill="#336791" />
-        <circle cx="15" cy="11" r="1" fill="#336791" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/postgresql.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -160,10 +145,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'MySQL',
     hoverColor: 'hover:text-[#00758F]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M4 18C4 18 6 12 12 12C18 12 20 18 20 18" stroke="#00758F" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M12 12V4C12 4 16 6 16 10" stroke="#F29111" strokeWidth="2" strokeLinecap="round" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/mysql.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -173,9 +156,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'OpenAI',
     hoverColor: 'hover:text-[#10A37F]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M22.28 9.37a5.98 5.98 0 0 0-.52-4.94 6.07 6.07 0 0 0-6.49-2.91 6.04 6.04 0 0 0-4.63-2.1c-2.4 0-4.54 1.4-5.5 3.53a6.05 6.05 0 0 0-4.22 3.06 6.02 6.02 0 0 0 .8 7.07 6.04 6.04 0 0 0 .52 4.94 6.07 6.07 0 0 0 6.49 2.91 6.05 6.05 0 0 0 4.63 2.1c2.4 0 4.54-1.4 5.5-3.53a6.05 6.05 0 0 0 4.22-3.06 6.02 6.02 0 0 0-.8-7.07zm-9.76 11.83c-.88 0-1.73-.24-2.47-.7l.15-.08 4.1-2.37a.89.89 0 0 0 .45-.77v-5.78l1.73 1a.1.1 0 0 1 .05.08v4.75c0 2.14-1.74 3.87-4.01 3.87zm-7.66-3.8c-.54-.94-.8-2-.76-3.08l.15.09 4.1 2.37c.28.16.62.16.9 0l5.01-2.89v2a.1.1 0 0 1-.04.09l-4.11 2.38c-1.85 1.07-4.24.44-5.25-1.4z" fill="#10A37F" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/openai.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -185,11 +167,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'PyTorch',
     hoverColor: 'hover:text-[#EE4C2C]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M13.5 3.5L16 6L13.5 8.5" stroke="#EE4C2C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="16.5" cy="5.5" r="1.5" fill="#EE4C2C" />
-        <path d="M12 7C8.13 7 5 10.13 5 14C5 17.87 8.13 21 12 21C15.87 21 19 17.87 19 14" stroke="#EE4C2C" strokeWidth="2" strokeLinecap="round" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/pytorch.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -199,10 +178,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'TensorFlow',
     hoverColor: 'hover:text-[#FF6F00]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2L3 7.5V17L12 22L21 17V7.5L12 2Z" stroke="#FF6F00" strokeWidth="1.8" strokeLinejoin="round" />
-        <path d="M12 2V22M3 7.5L21 17M21 7.5L3 17" stroke="#FFA800" strokeWidth="1.2" strokeOpacity="0.7" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/tensorflow.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -227,14 +204,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Docker',
     hoverColor: 'hover:text-[#2496ED]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="2" y="9" width="3" height="3" rx="0.5" fill="#2496ED" />
-        <rect x="6" y="9" width="3" height="3" rx="0.5" fill="#2496ED" />
-        <rect x="10" y="9" width="3" height="3" rx="0.5" fill="#2496ED" />
-        <rect x="6" y="5" width="3" height="3" rx="0.5" fill="#2496ED" />
-        <rect x="10" y="5" width="3" height="3" rx="0.5" fill="#2496ED" />
-        <path d="M1 13C1 13 3 19 12 19C21 19 23 13 23 13H1Z" fill="#2496ED" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/docker.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -244,11 +215,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Kubernetes',
     hoverColor: 'hover:text-[#326CE5]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0 text-[#326CE5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="3" />
-        <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/kubernetes.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -258,12 +226,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'Terraform',
     hoverColor: 'hover:text-[#844FBA]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <polygon points="8,2 14,5.5 14,12.5 8,9" fill="#844FBA" />
-        <polygon points="15,6 21,9.5 21,16.5 15,13" fill="#844FBA" fillOpacity="0.75" />
-        <polygon points="8,10 14,13.5 14,20.5 8,17" fill="#844FBA" fillOpacity="0.85" />
-        <polygon points="1,6 7,9.5 7,16.5 1,13" fill="#844FBA" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/terraform.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -287,9 +251,8 @@ export const TECH_LOGOS: TechLogoItem[] = [
     name: 'GitHub',
     hoverColor: 'hover:text-[#071B1C]',
     renderIcon: () => (
-      <svg className="w-4 h-4 shrink-0 text-[#24292F]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/logos/tools/github.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 ];
@@ -297,33 +260,41 @@ export const TECH_LOGOS: TechLogoItem[] = [
 export function TechMarquee() {
   return (
     <div
-      className="relative w-full overflow-hidden select-none group py-4 sm:py-5 border-y border-[#E3ECEA] bg-[#F5F9F8]"
+      className="relative w-full overflow-hidden select-none group py-4 sm:py-4.5 border-y border-white/15 bg-[#102B46]"
       aria-label="Industry-Relevant Technologies Marquee"
     >
+      {/* Subtle Top Teal Accent Hairline */}
+      <div
+        className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#168C83]/70 to-transparent"
+        aria-hidden="true"
+      />
+
       {/* Left Gradient Edge Mask */}
       <div
-        className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-28 md:w-36 bg-gradient-to-r from-[#F5F9F8] via-[#F5F9F8]/80 to-transparent z-10"
+        className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-r from-[#102B46] to-transparent z-10"
         aria-hidden="true"
       />
 
       {/* Right Gradient Edge Mask */}
       <div
-        className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-28 md:w-36 bg-gradient-to-l from-[#F5F9F8] via-[#F5F9F8]/80 to-transparent z-10"
+        className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-l from-[#102B46] to-transparent z-10"
         aria-hidden="true"
       />
 
-      {/* Scrolling Track Container with Hover Pause */}
-      <div className="flex w-max animate-marquee-scroll group-hover:[animation-play-state:paused]">
+      {/* Scrolling Track Container with Hover/Focus Pause & Reduced-Motion Support */}
+      <div className="flex w-max animate-marquee-scroll motion-reduce:animate-none group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
         {/* Sequence 1: Accessible to Screen Readers */}
-        <div className="flex items-center gap-7 sm:gap-9 md:gap-11 pr-7 sm:pr-9 md:pr-11 shrink-0">
+        <div className="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8 shrink-0">
           {TECH_LOGOS.map((tech) => (
             <div
               key={`tech-1-${tech.id}`}
-              className={`flex items-center gap-2 group/item cursor-pointer transition-transform duration-200 hover:scale-[1.06] active:scale-[0.98] opacity-85 hover:opacity-100 ${tech.hoverColor}`}
+              className="flex items-center gap-2.5 pr-6 sm:pr-8 border-r border-white/12 group/item transition-colors duration-200"
               title={tech.name}
             >
-              {tech.renderIcon()}
-              <span className="text-sm font-semibold tracking-tight text-[#586765] group-hover/item:text-[#176B68] transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-white/95 p-1 shadow-2xs shrink-0">
+                {tech.renderIcon()}
+              </span>
+              <span className="text-[13.5px] font-semibold tracking-tight text-white group-hover/item:text-[#5BC4CC] transition-colors whitespace-nowrap">
                 {tech.name}
               </span>
             </div>
@@ -332,17 +303,19 @@ export function TechMarquee() {
 
         {/* Sequence 2: Identical Duplication for Seamless Infinite Looping (Hidden from Screen Readers) */}
         <div
-          className="flex items-center gap-7 sm:gap-9 md:gap-11 pr-7 sm:pr-9 md:pr-11 shrink-0"
+          className="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8 shrink-0"
           aria-hidden="true"
         >
           {TECH_LOGOS.map((tech) => (
             <div
               key={`tech-2-${tech.id}`}
-              className={`flex items-center gap-2 group/item cursor-pointer transition-transform duration-200 hover:scale-[1.06] active:scale-[0.98] opacity-85 hover:opacity-100 ${tech.hoverColor}`}
+              className="flex items-center gap-2.5 pr-6 sm:pr-8 border-r border-white/12 group/item transition-colors duration-200"
               title={tech.name}
             >
-              {tech.renderIcon()}
-              <span className="text-sm font-semibold tracking-tight text-[#586765] group-hover/item:text-[#176B68] transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-white/95 p-1 shadow-2xs shrink-0">
+                {tech.renderIcon()}
+              </span>
+              <span className="text-[13.5px] font-semibold tracking-tight text-white group-hover/item:text-[#5BC4CC] transition-colors whitespace-nowrap">
                 {tech.name}
               </span>
             </div>

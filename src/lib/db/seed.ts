@@ -27,7 +27,7 @@ export function createInitialSeed(): LMSDatabase {
   const adminPwd = hashPassword('Admin@YSM2025');
   const adminUser: User = {
     id: 'usr_admin_001',
-    email: 'admin@ysminfotech.com',
+    email: 'demo73313@gmail.com',
     passwordHash: adminPwd.hash,
     salt: adminPwd.salt,
     name: 'YSM Master Administrator',

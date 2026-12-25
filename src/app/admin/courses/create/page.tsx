@@ -8,8 +8,7 @@ export const metadata = {
 };
 
 export default async function CreateCoursePage() {
-  const categories = getCategories();
-  const instructors = getAllInstructors();
+  const [categories, instructors] = await Promise.all([getCategories(), getAllInstructors()]);
 
   return (
     <CourseCreatorView

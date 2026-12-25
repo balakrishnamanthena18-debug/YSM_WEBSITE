@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   description: 'Access your enrolled technology training programs, labs, and certification records.',
 };
 
-export default function LoginPage() {
-  return <LoginView />;
+interface LoginPageProps {
+  searchParams: Promise<{ reset?: string; redirectTo?: string }>;
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const params = await searchParams;
+  return <LoginView resetSuccess={params.reset === 'success'} redirectTo={params.redirectTo} />;
 }

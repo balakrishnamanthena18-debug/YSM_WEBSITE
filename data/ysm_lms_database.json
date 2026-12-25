@@ -10821,6 +10821,19 @@
   ],
   "auditLogs": [
     {
+      "id": "aud_1797613239572_kwcc",
+      "userId": "usr_admin_001",
+      "userEmail": "admin@ysminfotech.com",
+      "action": "USER_LOGIN",
+      "entityType": "User",
+      "entityId": "usr_admin_001",
+      "details": {
+        "email": "admin@ysminfotech.com",
+        "role": "admin"
+      },
+      "createdAt": "2026-12-18T17:00:39.573Z"
+    },
+    {
       "id": "aud_1795320889495_bcwy",
       "userId": "usr_inst_001",
       "userEmail": "instructor@ysminfotech.com",

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Baseline -->
+  <path d="M84 424H428" stroke="#142A32" stroke-width="24" stroke-linecap="round" />
+  <!-- Three clean vertical dashboard bars -->
+  <rect x="112" y="292" width="68" height="106" rx="14" fill="#142A32" />
+  <rect x="222" y="224" width="68" height="174" rx="14" fill="#176F6B" />
+  <rect x="332" y="156" width="68" height="242" rx="14" fill="#176F6B" />
+  <!-- Precise upward analytical trend line -->
+  <path d="M146 232L256 164L366 104" stroke="#142A32" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Data points -->
+  <circle cx="146" cy="232" r="20" fill="#21A6A0" stroke="#142A32" stroke-width="12" />
+  <circle cx="256" cy="164" r="20" fill="#21A6A0" stroke="#142A32" stroke-width="12" />
+  <circle cx="366" cy="104" r="22" fill="#21A6A0" stroke="#142A32" stroke-width="12" />
+  <!-- Subtle intelligence indicator (geometric 4-point spark) -->
+  <path d="M416 64L424 84L444 92L424 100L416 120L408 100L388 92L408 84L416 64Z" fill="#21A6A0" />
+</svg>

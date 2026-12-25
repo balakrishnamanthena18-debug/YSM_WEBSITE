@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { User, Enrollment, Course } from '@/lib/db/schema';
 import { manualEnrollStudentAction, revokeStudentEnrollmentAction } from '@/app/actions/admin';
+import { useDialog } from '@/components/ui/AppDialogProvider';
 
 interface StudentsRegistryViewProps {
   users: User[];
@@ -15,6 +16,7 @@ export function StudentsRegistryView({
   enrollments: initialEnrollments,
   courses,
 }: StudentsRegistryViewProps) {
+  const dialog = useDialog();
   const [enrollments, setEnrollments] = useState(initialEnrollments);
   const [modalOpen, setModalOpen] = useState(false);
   const [studentEmail, setStudentEmail] = useState('');
@@ -68,7 +70,14 @@ export function StudentsRegistryView({
   };
 
   const handleRevoke = async (studentId: string, courseId: string, enrollmentId: string) => {
-    if (!confirm('Are you sure you want to revoke this student\'s access?')) return;
+    const confirmed = await dialog.confirm({
+      title: 'Revoke Student Access',
+      message: "Are you sure you want to revoke this student's course access?",
+      confirmLabel: 'Revoke Access',
+      cancelLabel: 'Cancel',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     setRevokingId(enrollmentId);
     try {
       const res = await revokeStudentEnrollmentAction(studentId, courseId);

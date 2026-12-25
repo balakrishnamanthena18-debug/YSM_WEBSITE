@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Balanced bilateral brain contour -->
+  <path d="M244 108C204 108 174 128 162 160C132 168 110 196 110 232C110 250 116 266 126 278C114 294 108 314 112 336C118 372 150 398 188 398H224C236 398 244 388 244 376V108Z" stroke="#142A32" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M268 108C308 108 338 128 350 160C380 168 402 196 402 232C402 250 396 266 386 278C398 294 404 314 400 336C394 372 362 398 324 398H288C276 398 268 388 268 376V108Z" stroke="#142A32" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Thin precise neural connections (symmetric left-right composition) -->
+  <path d="M188 192L168 256L196 322M188 192L244 226M168 256H244M196 322L244 288" stroke="#176F6B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M324 192L344 256L316 322M324 192L268 226M344 256H268M316 322L268 288" stroke="#176F6B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Connected circular nodes -->
+  <circle cx="188" cy="192" r="18" fill="#21A6A0" stroke="#142A32" stroke-width="10" />
+  <circle cx="168" cy="256" r="18" fill="#176F6B" stroke="#142A32" stroke-width="10" />
+  <circle cx="196" cy="322" r="18" fill="#21A6A0" stroke="#142A32" stroke-width="10" />
+  <circle cx="324" cy="192" r="18" fill="#21A6A0" stroke="#142A32" stroke-width="10" />
+  <circle cx="344" cy="256" r="18" fill="#176F6B" stroke="#142A32" stroke-width="10" />
+  <circle cx="316" cy="322" r="18" fill="#21A6A0" stroke="#142A32" stroke-width="10" />
+</svg>

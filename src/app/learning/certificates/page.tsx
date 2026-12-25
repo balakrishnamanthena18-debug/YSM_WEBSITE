@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function CertificatesPage() {
   const user = await requireAuth();
-  const certificates = getCertificatesByStudentId(user.id);
+  const certificates = await getCertificatesByStudentId(user.id);
 
   return (
     <div className="py-10 sm:py-14 bg-[#F8FAFA] min-h-[85vh]">

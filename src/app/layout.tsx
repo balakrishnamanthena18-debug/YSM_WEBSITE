@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { siteConfig } from '@/data/site';
 import { CartProvider } from '@/context/CartContext';
+import { AppDialogProvider } from '@/components/ui/AppDialogProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -15,7 +17,8 @@ export const metadata: Metadata = {
     'Python for AI',
     'AI Engineer',
     'Azure DevOps',
-    'Business Analyst AI',
+    'Microsoft Fabric Data Engineer',
+    'Databricks',
   ],
 };
 
@@ -25,19 +28,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
-      <head>
+    <html lang="en" className="h-full" suppressHydrationWarning data-scroll-behavior="smooth">
+      <body
+        className="min-h-full flex flex-col bg-[#FFFFFF] text-[#111817] antialiased selection:bg-[#16B6B8]/20 selection:text-[#176B68]"
+        suppressHydrationWarning
+      >
         {/* Instant client-side redirect for legacy #about links */}
-        <script
+        <Script
+          id="legacy-about-redirect"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function(){try{if(window.location.hash==='#about'){window.location.replace('/about');}window.addEventListener('hashchange',function(){if(window.location.hash==='#about'){window.location.replace('/about');}});}catch(e){}})();`,
           }}
         />
-      </head>
-      <body className="min-h-full flex flex-col bg-[#FFFFFF] text-[#111817] antialiased selection:bg-[#16B6B8]/20 selection:text-[#176B68]">
-        <CartProvider>
-          {children}
-        </CartProvider>
+        <AppDialogProvider>
+          <CartProvider>
+            {children}
+          </CartProvider>
+        </AppDialogProvider>
       </body>
     </html>
   );

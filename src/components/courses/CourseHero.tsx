@@ -22,7 +22,8 @@ const PRICING_MAP: Record<string, { price: number; discountPrice: number }> = {
   'ai-engineer': { price: 29999, discountPrice: 9999 },
   'gen-ai-agentic-ai': { price: 27999, discountPrice: 9499 },
   'azure-devops': { price: 16999, discountPrice: 5999 },
-  'business-analyst-ai': { price: 15999, discountPrice: 5499 },
+  'microsoft-fabric-data-engineer': { price: 18999, discountPrice: 6499 },
+  'databricks': { price: 19999, discountPrice: 6999 },
 };
 
 interface CourseHeroProps {

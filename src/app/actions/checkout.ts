@@ -1,154 +1,340 @@
 'use server';
 
-import crypto from 'node:crypto';
-import { createOrder, recordPaymentAndFulfill, findUserByEmail, createUser } from '@/lib/db';
-import { hashPassword } from '@/lib/auth/crypto';
-import { getSession, createSession } from '@/lib/auth/session';
+import { getSession } from '@/lib/auth/session';
+import { getOrderById, logAuditAction } from '@/lib/db';
+import {
+  sendAdminLifecycleAlertEmail,
+  sendOrderConfirmationEmail,
+  sendPaymentConfirmationEmail,
+  sendPaymentFailureEmail,
+  sendPaymentVerificationPendingEmail,
+} from '@/lib/email/mailer';
+import { recordAdminNotification } from '@/lib/notifications/admin-notifications';
+import {
+  createIdempotentPendingOrder,
+  createPaymentAttemptForOrder,
+  quoteCheckoutOrder,
+  reconcileOrderPaymentStatus,
+  recordAttemptOutcome,
+  verifyAndFulfillPayment,
+} from '@/lib/payments/lifecycle';
 
 export interface CheckoutResult {
   success: boolean;
+  requiresAuth?: boolean;
   orderId?: string;
   orderNumber?: string;
+  totalAmount?: number;
   status?: string;
+  attemptId?: string;
+  razorpayOrderId?: string;
+  razorpayKeyId?: string;
+  amountPaise?: number;
   paymentBlocked?: boolean;
+  uncertainState?: boolean;
   message?: string;
   error?: string;
 }
 
+export async function quoteCouponAction(courseIds: string[], couponCode: string) {
+  const session = await getSession();
+  if (!session) {
+    return { success: false, error: 'Please sign in to apply a coupon.' };
+  }
+  try {
+    const quote = await quoteCheckoutOrder(courseIds, couponCode);
+    return {
+      success: true,
+      subtotal: quote.subtotal,
+      couponCode: quote.couponCode,
+      couponDiscount: quote.couponDiscount,
+      totalAmount: quote.totalAmount,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Invalid coupon code.',
+    };
+  }
+}
+
 export async function processCheckoutAction(data: {
-  items: Array<{ courseId: string; price?: number; discountPrice?: number }>;
+  items: Array<{ courseId: string }>;
   couponCode?: string;
-  studentName: string;
-  studentEmail: string;
-  studentPhone?: string;
+  idempotencyKey?: string;
 }): Promise<CheckoutResult> {
   try {
+    const session = await getSession();
+    if (!session) {
+      return {
+        success: false,
+        requiresAuth: true,
+        error: 'Please register or sign in to complete your purchase.',
+      };
+    }
+
     if (!data.items || data.items.length === 0) {
       return { success: false, error: 'Your cart is empty.' };
     }
 
-    if (!data.studentEmail || !data.studentName) {
-      return { success: false, error: 'Full name and email are required for course enrollment.' };
+    const courseIds = data.items.map((it) => it.courseId).filter(Boolean);
+    const created = await createIdempotentPendingOrder({
+      userId: session.user.id,
+      courseIds,
+      couponCode: data.couponCode,
+      idempotencyKey: data.idempotencyKey,
+    });
+
+    if (!created.reused) {
+      logAuditAction(session.user.id, 'ORDER_CREATED', 'Order', created.orderId, {
+        orderNumber: created.orderNumber,
+        totalAmount: created.totalAmount,
+        itemCount: created.items.length,
+      });
+
+      sendOrderConfirmationEmail({
+        toEmail: session.user.email,
+        recipientName: session.user.name,
+        orderNumber: created.orderNumber,
+        amountInr: created.totalAmount,
+        courseTitles: created.items.map((i) => i.courseTitle),
+      }).catch(() => {});
     }
 
-    const email = data.studentEmail.trim().toLowerCase();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return { success: false, error: 'Please enter a valid email address.' };
-    }
+    const attempt = await createPaymentAttemptForOrder({
+      orderId: created.orderId,
+      userId: session.user.id,
+      idempotencyKey: data.idempotencyKey ? `${data.idempotencyKey}_att1` : undefined,
+    });
 
-    // 1. Check if user is currently logged in, or find/create account
-    const session = await getSession();
-    let studentId = session?.user.id;
-
-    if (!studentId) {
-      const existing = findUserByEmail(email);
-      if (existing) {
-        studentId = existing.id;
-      } else {
-        // Auto-provision student account with generated secure password
-        const generatedPassword = `Ysm${Math.floor(100000 + Math.random() * 900000)}!`;
-        const { hash, salt } = hashPassword(generatedPassword);
-        const now = new Date().toISOString();
-
-        const newUser = createUser({
-          id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-          email,
-          passwordHash: hash,
-          salt,
-          name: data.studentName.trim(),
-          phone: data.studentPhone?.trim(),
-          role: 'student',
-          isActive: true,
-          createdAt: now,
-          updatedAt: now,
-        });
-
-        studentId = newUser.id;
-        await createSession(newUser);
-      }
-    }
-
-    // 2. Create Order in Database (prices derived strictly server-side)
-    const order = createOrder(studentId, data.items, data.couponCode);
-
-    // 3. Payment Processing Gateway Check
-    const razorpayKeyId = process.env.RAZORPAY_KEY_ID;
-    const razorpaySecret = process.env.RAZORPAY_KEY_SECRET;
-
-    // Strict Rule: Never simulate a successful real payment.
-    // When live/sandbox credentials are not configured, preserve order as pending.
-    // Do NOT grant paid course access without verified payment confirmation.
-    if (!razorpayKeyId || !razorpaySecret) {
+    if (!attempt.success) {
       return {
         success: true,
-        orderId: order.id,
-        orderNumber: order.orderNumber,
+        orderId: created.orderId,
+        orderNumber: created.orderNumber,
+        totalAmount: created.totalAmount,
         status: 'pending',
-        paymentBlocked: true,
-        message:
-          'Order created successfully with pending payment status. Payment gateway credentials (RAZORPAY_KEY_ID) are not configured in environment; payment verification is BLOCKED and course access is withheld until payment is confirmed.',
+        paymentBlocked: Boolean(attempt.gatewayBlocked),
+        uncertainState: Boolean(attempt.uncertainState),
+        message: attempt.error,
       };
     }
 
     return {
       success: true,
-      orderId: order.id,
-      orderNumber: order.orderNumber,
+      orderId: created.orderId,
+      orderNumber: created.orderNumber,
+      totalAmount: created.totalAmount,
       status: 'pending',
+      attemptId: attempt.attemptId,
+      razorpayOrderId: attempt.razorpayOrderId,
+      razorpayKeyId: attempt.razorpayKeyId,
+      amountPaise: attempt.amountPaise,
       paymentBlocked: false,
     };
   } catch (err) {
     console.error('Checkout processing failed:', err);
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to complete transaction.',
+      error: err instanceof Error ? err.message : 'Failed to create order.',
     };
   }
 }
 
-/**
- * Verify cryptographic payment signature from Razorpay before fulfilling enrollment.
- */
+export async function retryOrderPaymentAction(orderId: string, idempotencyKey?: string): Promise<CheckoutResult> {
+  const session = await getSession();
+  if (!session) {
+    return { success: false, requiresAuth: true, error: 'Authentication required.' };
+  }
+
+  const attempt = await createPaymentAttemptForOrder({
+    orderId,
+    userId: session.user.id,
+    idempotencyKey,
+  });
+
+  if (!attempt.success) {
+    return {
+      success: false,
+      orderId,
+      uncertainState: Boolean(attempt.uncertainState),
+      paymentBlocked: Boolean(attempt.gatewayBlocked),
+      error: attempt.error,
+    };
+  }
+
+  logAuditAction(session.user.id, 'PAYMENT_RETRY_INITIATED', 'Order', orderId, {
+    attemptId: attempt.attemptId,
+    attemptNumber: attempt.attemptNumber,
+    razorpayOrderId: attempt.razorpayOrderId,
+  });
+
+  return {
+    success: true,
+    orderId,
+    attemptId: attempt.attemptId,
+    razorpayOrderId: attempt.razorpayOrderId,
+    razorpayKeyId: attempt.razorpayKeyId,
+    amountPaise: attempt.amountPaise,
+  };
+}
+
 export async function verifyPaymentAction(data: {
   orderId: string;
   razorpayPaymentId: string;
   razorpayOrderId: string;
   razorpaySignature: string;
-}): Promise<{ success: boolean; error?: string }> {
-  try {
-    const razorpaySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!razorpaySecret) {
-      return { success: false, error: 'Payment gateway configuration is missing.' };
-    }
-
-    const body = `${data.razorpayOrderId}|${data.razorpayPaymentId}`;
-    const expectedSig = crypto
-      .createHmac('sha256', razorpaySecret)
-      .update(body)
-      .digest('hex');
-
-    const isValid = crypto.timingSafeEqual(
-      Buffer.from(data.razorpaySignature),
-      Buffer.from(expectedSig)
-    );
-
-    if (!isValid) {
-      return { success: false, error: 'Invalid payment signature verification failed.' };
-    }
-
-    recordPaymentAndFulfill(
-      data.orderId,
-      data.razorpayPaymentId,
-      data.razorpayOrderId,
-      data.razorpaySignature
-    );
-
-    return { success: true };
-  } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Payment verification failed.',
-    };
+}): Promise<{ success: boolean; pendingVerification?: boolean; error?: string }> {
+  const session = await getSession();
+  if (!session) {
+    return { success: false, error: 'Authentication required.' };
   }
+
+  const result = await verifyAndFulfillPayment({
+    orderId: data.orderId,
+    userId: session.user.id,
+    razorpayPaymentId: data.razorpayPaymentId,
+    razorpayOrderId: data.razorpayOrderId,
+    razorpaySignature: data.razorpaySignature,
+    verifiedVia: 'checkout_signature',
+  });
+
+  const order = await getOrderById(data.orderId);
+
+  if (result.pendingVerification && order?.studentEmail) {
+    sendPaymentVerificationPendingEmail({
+      toEmail: order.studentEmail,
+      recipientName: order.studentName || session.user.name,
+      orderNumber: order.orderNumber,
+    }).catch(() => {});
+    recordAdminNotification({
+      dedupeKey: `pvp_${order.id}_${data.razorpayPaymentId}`,
+      eventType: 'PAYMENT_VERIFICATION_PENDING',
+      title: `Payment verification pending: ${order.orderNumber}`,
+      message: `${order.studentName || session.user.name} • INR ${order.totalAmount.toLocaleString('en-IN')}`,
+      studentId: order.studentId,
+      orderId: order.id,
+      linkUrl: '/admin/payments',
+    }).then((n) => {
+      if (n.inserted) {
+        sendAdminLifecycleAlertEmail({
+          title: `Payment Verification Pending: ${order.orderNumber}`,
+          summary: 'A checkout payment requires gateway confirmation.',
+          details: [
+            `Student: ${order.studentName || session.user.name}`,
+            `Order: ${order.orderNumber}`,
+            `Amount: INR ${order.totalAmount.toLocaleString('en-IN')}`,
+          ],
+          actionLabel: 'Review in Admin Payments',
+          actionPath: '/admin/payments',
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+    return result;
+  }
+
+  if (result.success && !result.alreadyFulfilled && order?.studentEmail) {
+    sendPaymentConfirmationEmail({
+      toEmail: order.studentEmail,
+      recipientName: order.studentName || session.user.name,
+      orderNumber: order.orderNumber,
+      amountInr: order.totalAmount,
+      courseTitles: (order.items || []).map((i) => i.courseTitle),
+    }).catch(() => {});
+    recordAdminNotification({
+      dedupeKey: `cap_${order.id}_${data.razorpayPaymentId}`,
+      eventType: 'PAYMENT_CAPTURED',
+      title: `Payment captured: ${order.orderNumber}`,
+      message: `${order.studentName || session.user.name} • INR ${order.totalAmount.toLocaleString('en-IN')} • Enrollment active`,
+      studentId: order.studentId,
+      orderId: order.id,
+      linkUrl: '/admin/payments',
+    }).catch(() => {});
+  }
+
+  return result;
+}
+
+export async function reportCheckoutOutcomeAction(data: {
+  orderId: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  outcome: 'failed' | 'cancelled' | 'pending';
+  errorCode?: string;
+  errorDescription?: string;
+}) {
+  const session = await getSession();
+  if (!session) return { success: false };
+
+  const order = await getOrderById(data.orderId);
+  if (!order || order.studentId !== session.user.id || order.status !== 'pending') {
+    return { success: false };
+  }
+
+  await recordAttemptOutcome({
+    orderId: data.orderId,
+    razorpayOrderId: data.razorpayOrderId,
+    razorpayPaymentId: data.razorpayPaymentId,
+    status: data.outcome,
+    errorCode: data.errorCode,
+    errorDescription: data.errorDescription,
+  });
+
+  if (data.outcome === 'failed' && order.studentEmail) {
+    sendPaymentFailureEmail({
+      toEmail: order.studentEmail,
+      recipientName: order.studentName || session.user.name,
+      orderNumber: order.orderNumber,
+      reason: data.errorDescription,
+    }).catch(() => {});
+    recordAdminNotification({
+      dedupeKey: `fail_${order.id}_${data.razorpayPaymentId || data.razorpayOrderId || 'modal'}`,
+      eventType: 'PAYMENT_FAILED',
+      title: `Payment failed: ${order.orderNumber}`,
+      message: `${order.studentName || session.user.name} • INR ${order.totalAmount.toLocaleString('en-IN')}${data.errorDescription ? ` • ${data.errorDescription}` : ''}`,
+      studentId: order.studentId,
+      orderId: order.id,
+      linkUrl: '/admin/payments',
+    }).then((n) => {
+      if (n.inserted) {
+        sendAdminLifecycleAlertEmail({
+          title: `Payment Failed: ${order.orderNumber}`,
+          summary: 'A student payment attempt failed during checkout.',
+          details: [
+            `Student: ${order.studentName || session.user.name}`,
+            `Order: ${order.orderNumber}`,
+            `Amount: INR ${order.totalAmount.toLocaleString('en-IN')}`,
+            `Reason: ${data.errorDescription || 'Gateway declined or interrupted'}`,
+          ],
+          actionLabel: 'Inspect Payment Attempt',
+          actionPath: '/admin/payments',
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+  } else if (data.outcome === 'pending' && order.studentEmail) {
+    sendPaymentVerificationPendingEmail({
+      toEmail: order.studentEmail,
+      recipientName: order.studentName || session.user.name,
+      orderNumber: order.orderNumber,
+    }).catch(() => {});
+    recordAdminNotification({
+      dedupeKey: `pvp_${order.id}_${data.razorpayPaymentId || data.razorpayOrderId || 'modal'}`,
+      eventType: 'PAYMENT_VERIFICATION_PENDING',
+      title: `Payment verification pending: ${order.orderNumber}`,
+      message: `${order.studentName || session.user.name} • INR ${order.totalAmount.toLocaleString('en-IN')}`,
+      studentId: order.studentId,
+      orderId: order.id,
+      linkUrl: '/admin/payments',
+    }).catch(() => {});
+  }
+
+  return { success: true };
+}
+
+export async function reconcileMyOrderAction(orderId: string) {
+  const session = await getSession();
+  if (!session) {
+    return { reconciled: false, status: 'unauthenticated', message: 'Authentication required.' };
+  }
+  return await reconcileOrderPaymentStatus({ orderId, userId: session.user.id });
 }

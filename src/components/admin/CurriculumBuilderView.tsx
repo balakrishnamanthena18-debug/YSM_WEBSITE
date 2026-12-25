@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { Course, CourseSection, Lesson } from '@/lib/db/schema';
 import {
   addCourseSectionAction,
+  updateCourseSectionAction,
+  deleteCourseSectionAction,
   addLessonAction,
   updateLessonAction,
   deleteLessonAction,
@@ -14,6 +16,7 @@ import {
   parseAndValidateYouTubeUrl,
   getYouTubeThumbnailUrl,
 } from '@/lib/video/youtube';
+import { useDialog } from '@/components/ui/AppDialogProvider';
 
 interface CurriculumBuilderViewProps {
   course: Course;
@@ -26,12 +29,19 @@ export function CurriculumBuilderView({
   initialSections,
   initialLessons,
 }: CurriculumBuilderViewProps) {
+  const dialog = useDialog();
   const [sections, setSections] = useState(initialSections);
   const [lessons, setLessons] = useState(initialLessons);
 
   // New section state
   const [newSectionTitle, setNewSectionTitle] = useState('');
   const [addingSection, setAddingSection] = useState(false);
+
+  // Section edit/delete state
+  const [renamingSectionId, setRenamingSectionId] = useState<string | null>(null);
+  const [renamingTitle, setRenamingTitle] = useState('');
+  const [savingSection, setSavingSection] = useState(false);
+  const [deletingSectionId, setDeletingSectionId] = useState<string | null>(null);
 
   // Add lesson modal state
   const [targetSectionId, setTargetSectionId] = useState<string | null>(null);
@@ -84,6 +94,43 @@ export function CurriculumBuilderView({
       console.error(err);
     } finally {
       setAddingSection(false);
+    }
+  };
+
+  const handleStartRenameSection = (sec: CourseSection) => {
+    setRenamingSectionId(sec.id);
+    setRenamingTitle(sec.title);
+  };
+
+  const handleSaveRenameSection = async (sectionId: string) => {
+    if (!renamingTitle.trim()) return;
+    setSavingSection(true);
+    try {
+      const res = await updateCourseSectionAction(sectionId, course.id, renamingTitle.trim());
+      if (res.success && res.section) {
+        setSections((prev) => prev.map((s) => (s.id === sectionId ? res.section! : s)));
+        setRenamingSectionId(null);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingSection(false);
+    }
+  };
+
+  const handleDeleteSection = async (sectionId: string) => {
+    setSavingSection(true);
+    try {
+      const res = await deleteCourseSectionAction(sectionId, course.id);
+      if (res.success) {
+        setSections((prev) => prev.filter((s) => s.id !== sectionId));
+        setLessons((prev) => prev.filter((l) => l.sectionId !== sectionId));
+        setDeletingSectionId(null);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingSection(false);
     }
   };
 
@@ -213,7 +260,14 @@ export function CurriculumBuilderView({
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
-    if (!confirm('Are you sure you want to remove this lesson from the curriculum?')) return;
+    const confirmed = await dialog.confirm({
+      title: 'Remove Curriculum Lesson',
+      message: 'Are you sure you want to remove this lesson from the curriculum? This action cannot be undone.',
+      confirmLabel: 'Remove Lesson',
+      cancelLabel: 'Cancel',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     setDeletingLessonId(lessonId);
     try {
       const res = await deleteLessonAction(lessonId, course.id);
@@ -304,30 +358,118 @@ export function CurriculumBuilderView({
                 >
                   {/* Section Title Header */}
                   <div className="p-4 sm:p-5 bg-[#F8FAFA] border-b border-[#E3ECEA] flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span className="w-6 h-6 rounded-full bg-[#176B68]/10 text-[#176B68] text-xs font-bold flex items-center justify-center shrink-0">
                         {sIdx + 1}
                       </span>
-                      <h3 className="font-bold text-sm text-[#111817] truncate">
-                        {section.title}
-                      </h3>
-                      <span className="text-[11px] font-mono text-[#586765] shrink-0">
-                        ({secLessons.length} lessons)
-                      </span>
+                      {renamingSectionId === section.id ? (
+                        <div className="flex items-center gap-2 flex-1 max-w-md">
+                          <input
+                            type="text"
+                            value={renamingTitle}
+                            onChange={(e) => setRenamingTitle(e.target.value)}
+                            className="text-xs font-semibold px-2.5 py-1 rounded-lg border border-[#176B68] bg-white text-[#111817] focus:outline-none flex-1"
+                            autoFocus
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleSaveRenameSection(section.id);
+                              if (e.key === 'Escape') setRenamingSectionId(null);
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSaveRenameSection(section.id)}
+                            disabled={savingSection}
+                            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors cursor-pointer"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRenamingSectionId(null)}
+                            className="px-2 py-1 rounded-lg text-xs font-bold text-[#586765] hover:bg-neutral-200 transition-colors cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 min-w-0">
+                          <h3 className="font-bold text-sm text-[#111817] truncate">
+                            {section.title}
+                          </h3>
+                          <span className="text-[11px] font-mono text-[#586765] shrink-0">
+                            ({secLessons.length} lessons)
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenAddLesson(section.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#176B68] bg-white border border-[#176B68]/30 hover:bg-[#EBF7F5] transition-colors shrink-0 cursor-pointer"
-                    >
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <line x1="12" y1="5" x2="12" y2="19" />
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                      </svg>
-                      <span>Add Lesson</span>
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {renamingSectionId !== section.id && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleStartRenameSection(section)}
+                            className="p-1.5 rounded-lg text-[#586765] hover:text-[#176B68] hover:bg-neutral-100 transition-colors cursor-pointer"
+                            title="Rename section"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingSectionId(section.id)}
+                            className="p-1.5 rounded-lg text-[#8A9795] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                            title="Delete section"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </svg>
+                          </button>
+                        </>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenAddLesson(section.id)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#176B68] bg-white border border-[#176B68]/30 hover:bg-[#EBF7F5] transition-colors shrink-0 cursor-pointer"
+                      >
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <line x1="12" y1="5" x2="12" y2="19" />
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>Add Lesson</span>
+                      </button>
+                    </div>
                   </div>
+
+                  {/* Section Delete Confirmation Alert */}
+                  {deletingSectionId === section.id && (
+                    <div className="p-3 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-3 text-xs text-rose-800">
+                      <span>
+                        Are you sure you want to delete section &quot;<strong>{section.title}</strong>&quot; and all its lessons?
+                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSection(section.id)}
+                          disabled={savingSection}
+                          className="px-2.5 py-1 rounded bg-rose-600 text-white font-bold hover:bg-rose-700 cursor-pointer"
+                        >
+                          {savingSection ? 'Deleting...' : 'Yes, Delete'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingSectionId(null)}
+                          className="px-2 py-1 rounded text-neutral-600 hover:bg-neutral-200 cursor-pointer font-semibold"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Lessons Under This Section */}
                   <div className="divide-y divide-[#E3ECEA]">

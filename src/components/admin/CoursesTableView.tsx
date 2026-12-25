@@ -41,16 +41,16 @@ const COURSE_LOGOS: Record<
     alt: 'Tableau',
   },
   'data-analytics-gen-ai': {
-    src: '/logos/tools/pandas.svg',
+    src: '/logos/tools/ai-analytics-dashboard.svg',
     bg: 'bg-[#E6F6F6]',
     border: 'border-[#BDEAEA]',
-    alt: 'Pandas Data Analytics',
+    alt: 'Data Analytics with Gen AI',
   },
   'ai-ml': {
-    src: '/logos/tools/scikit-learn.svg',
+    src: '/logos/tools/ai-brain-network.svg',
     bg: 'bg-[#F3EEFB]',
     border: 'border-[#E0D2F6]',
-    alt: 'Scikit-Learn AI & ML',
+    alt: 'AI & Machine Learning',
   },
   'python-for-ai': {
     src: '/logos/tools/python.svg',
@@ -59,10 +59,10 @@ const COURSE_LOGOS: Record<
     alt: 'Python for AI',
   },
   'data-science-with-gen-ai': {
-    src: '/logos/tools/jupyter.svg',
+    src: '/logos/tools/ai-analytics-brain.svg',
     bg: 'bg-[#F5EDF9]',
     border: 'border-[#E6D0F2]',
-    alt: 'Jupyter Data Science',
+    alt: 'Data Science with Gen AI',
   },
   'ai-engineer': {
     src: '/logos/tools/openai.svg',

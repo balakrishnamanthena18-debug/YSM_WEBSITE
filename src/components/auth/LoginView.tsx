@@ -6,7 +6,12 @@ import { useRouter } from 'next/navigation';
 import { loginAction, demoLoginAction } from '@/app/actions/auth';
 import { Container } from '@/components/ui/Container';
 
-export function LoginView() {
+interface LoginViewProps {
+  resetSuccess?: boolean;
+  redirectTo?: string;
+}
+
+export function LoginView({ resetSuccess = false, redirectTo }: LoginViewProps) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,6 +26,7 @@ export function LoginView() {
     const formData = new FormData();
     formData.append('email', email);
     formData.append('password', password);
+    if (redirectTo) formData.append('redirectTo', redirectTo);
 
     try {
       const res = await loginAction(null, formData);
@@ -37,9 +43,19 @@ export function LoginView() {
     }
   };
 
+  const isDemoLoginAllowed =
+    process.env.NODE_ENV !== 'production' &&
+    process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === 'true';
+
   const handleDemoLogin = async (role: 'student' | 'instructor' | 'admin') => {
     setLoading(true);
-    await demoLoginAction(role);
+    setError(null);
+    try {
+      await demoLoginAction(role);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Demo login is not allowed in this environment.');
+      setLoading(false);
+    }
   };
 
   return (
@@ -65,6 +81,16 @@ export function LoginView() {
 
         {/* Login Card */}
         <div className="bg-white py-8 px-6 shadow-sm rounded-2xl border border-[#E3ECEA] sm:px-10">
+          {resetSuccess && (
+            <div className="mb-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+              <svg className="w-4 h-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              <span>Your password has been updated. Sign in with your new password.</span>
+            </div>
+          )}
+
           {error && (
             <div className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -99,8 +125,8 @@ export function LoginView() {
                 <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-[#586765] font-mono">
                   Password
                 </label>
-                <Link href="/contact" className="text-xs text-[#176B68] hover:underline">
-                  Forgot?
+                <Link href="/forgot-password" className="text-xs text-[#176B68] hover:underline">
+                  Forgot Password?
                 </Link>
               </div>
               <input
@@ -125,49 +151,58 @@ export function LoginView() {
             </button>
           </form>
 
-          {/* Quick Demo Access Switcher */}
-          <div className="mt-8 pt-6 border-t border-[#E3ECEA]">
-            <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#586765] block mb-2 text-center">
-              Quick Role-Based Demonstration
-            </span>
-            <p className="text-[11px] text-[#8A9795] text-center mb-3">
-              Click any role to test instant authorization with pre-seeded database accounts:
-            </p>
+          {/* Quick Demo Access Switcher (Local Development & Testing Only) */}
+          {isDemoLoginAllowed && (
+            <div className="mt-8 pt-6 border-t border-[#E3ECEA]">
+              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#586765] block mb-2 text-center">
+                Quick Role-Based Demonstration (Dev Only)
+              </span>
+              <p className="text-[11px] text-[#8A9795] text-center mb-3">
+                Click any role to test instant authorization with pre-seeded database accounts:
+              </p>
 
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handleDemoLogin('student')}
-                disabled={loading}
-                className="py-2 px-2 text-center rounded-lg border border-[#16B6B8]/40 bg-[#EBF7F5] hover:bg-[#16B6B8]/20 text-[#176B68] text-xs font-bold transition-colors cursor-pointer"
-              >
-                Student
-              </button>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleDemoLogin('student')}
+                  disabled={loading}
+                  className="py-2 px-2 text-center rounded-lg border border-[#16B6B8]/40 bg-[#EBF7F5] hover:bg-[#16B6B8]/20 text-[#176B68] text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Student
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleDemoLogin('instructor')}
-                disabled={loading}
-                className="py-2 px-2 text-center rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold transition-colors cursor-pointer"
-              >
-                Instructor
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleDemoLogin('instructor')}
+                  disabled={loading}
+                  className="py-2 px-2 text-center rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Instructor
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleDemoLogin('admin')}
-                disabled={loading}
-                className="py-2 px-2 text-center rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-colors cursor-pointer"
-              >
-                Super Admin
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleDemoLogin('admin')}
+                  disabled={loading}
+                  className="py-2 px-2 text-center rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Super Admin
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Registration Link */}
           <div className="mt-6 text-center text-xs text-[#586765]">
             New learner?{' '}
-            <Link href="/register" className="font-bold text-[#176B68] hover:underline">
+            <Link
+              href={
+                redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')
+                  ? `/register?redirectTo=${encodeURIComponent(redirectTo)}`
+                  : '/register'
+              }
+              className="font-bold text-[#176B68] hover:underline"
+            >
               Create a free student account
             </Link>
           </div>

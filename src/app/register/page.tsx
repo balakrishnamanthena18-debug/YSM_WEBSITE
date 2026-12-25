@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   description: 'Create your YSM Infotech student learning profile and enroll in industry-accredited courses.',
 };
 
-export default function RegisterPage() {
-  return <RegisterView />;
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string }>;
+}) {
+  const params = await searchParams;
+  return <RegisterView redirectTo={params.redirectTo} />;
 }

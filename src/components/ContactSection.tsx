@@ -8,6 +8,7 @@ interface FormData {
   name: string;
   mobile: string;
   email: string;
+  website: string;
 }
 
 interface FormErrors {
@@ -21,9 +22,11 @@ export function ContactSection() {
     name: '',
     mobile: '',
     email: '',
+    website: '',
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [hasEnteredView, setHasEnteredView] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -55,16 +58,16 @@ export function ContactSection() {
       newErrors.name = 'Name must be at least 2 characters';
     }
 
-    const cleanMobile = formData.mobile.replace(/[\s-]/g, '');
+    const cleanMobile = formData.mobile.replace(/[\s()-]/g, '').trim();
     if (!cleanMobile) {
       newErrors.mobile = 'Please enter your mobile number';
-    } else if (!/^[0-9+]{10,14}$/.test(cleanMobile)) {
-      newErrors.mobile = 'Please enter a valid 10-digit mobile number';
+    } else if (!/^(?:\+?91|0)?[6-9]\d{9}$/.test(cleanMobile)) {
+      newErrors.mobile = 'Please enter a valid 10-digit Indian mobile number';
     }
 
     if (!formData.email.trim()) {
       newErrors.email = 'Please enter your email address';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+    } else if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(formData.email.trim())) {
       newErrors.email = 'Please enter a valid email address';
     }
 
@@ -72,21 +75,55 @@ export function ContactSection() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'submitting') return;
 
+    setSubmitError(null);
     if (!validate()) return;
 
     setStatus('submitting');
 
-    setTimeout(() => {
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          mobile: formData.mobile,
+          email: formData.email,
+          website: formData.website,
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.success) {
+        if (data?.fieldErrors && typeof data.fieldErrors === 'object') {
+          setErrors(data.fieldErrors);
+        }
+        setSubmitError(
+          typeof data?.error === 'string' && data.error
+            ? data.error
+            : 'Unable to submit your enquiry right now. Please try again or contact us directly.'
+        );
+        setStatus('idle');
+        return;
+      }
+
       setStatus('success');
-    }, 850);
+    } catch {
+      setSubmitError(
+        'Unable to submit your enquiry right now. Please try again or contact us directly.'
+      );
+      setStatus('idle');
+    }
   };
 
   const handleReset = () => {
-    setFormData({ name: '', mobile: '', email: '' });
+    setFormData({ name: '', mobile: '', email: '', website: '' });
     setErrors({});
+    setSubmitError(null);
     setStatus('idle');
   };
 
@@ -342,9 +379,7 @@ export function ContactSection() {
                       Thank You, {formData.name || 'Learner'}!
                     </h4>
                     <p className="text-[14.5px] text-[#586765] leading-relaxed">
-                      We have received your details. An executive mentor will reach out to you at{' '}
-                      <strong className="text-[#111817] font-semibold">{formData.mobile}</strong> or{' '}
-                      <strong className="text-[#111817] font-semibold">{formData.email}</strong> with batch timings and course curriculum.
+                      Thank you! Your enquiry has been submitted successfully. Our admissions team will contact you shortly.
                     </p>
                   </div>
 
@@ -376,6 +411,27 @@ export function ContactSection() {
               ) : (
                 /* FORM FIELDS */
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  {/* Hidden Honeypot Spam Trap */}
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    className="hidden"
+                  />
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs sm:text-[13px] text-red-700 font-medium"
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
                   {/* Field 1: Name * */}
                   <div className="space-y-1.5">
                     <label
@@ -500,7 +556,7 @@ export function ContactSection() {
                               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                             />
                           </svg>
-                          <span>Submitting...</span>
+                          <span>Sending your enquiry...</span>
                         </>
                       ) : (
                         <>

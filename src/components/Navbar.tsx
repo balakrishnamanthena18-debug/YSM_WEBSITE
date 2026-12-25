@@ -8,13 +8,20 @@ import { ALL_12_COURSES } from '@/data/programs';
 import { CourseTechIcon } from './CourseTechIcon';
 import { useCart } from '@/context/CartContext';
 import { CartDrawer } from './cart/CartDrawer';
+import { logoutAction } from '@/app/actions/auth';
+
+interface NavSessionUser {
+  name: string;
+  email: string;
+  role: 'student' | 'instructor' | 'admin' | 'guest';
+}
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [coursesDropdownOpen, setCoursesDropdownOpen] = useState(false);
   const [mobileCoursesOpen, setMobileCoursesOpen] = useState(false);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<NavSessionUser | null>(null);
 
   const { cartCount } = useCart();
 
@@ -27,6 +34,25 @@ export function Navbar() {
   const isHome = pathname === '/' || pathname === '';
   const isELearning = pathname === '/e-learning' || pathname === '/elearning';
   const isContact = pathname === '/contact';
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.authenticated && data?.user) {
+          setAuthUser(data.user);
+        } else if (!cancelled) {
+          setAuthUser(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAuthUser(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   // Close desktop dropdown on outside click or Escape
   useEffect(() => {
@@ -66,96 +92,31 @@ export function Navbar() {
 
   return (
     <header className="relative z-50 w-full">
-      {/* -------------------------------------------------------------
-          TOP NOTICE / ANNOUNCEMENT BANNER
-          Uses official Dark Section (#102E2D) with Aqua (#5BC4CC) accents
-          ------------------------------------------------------------- */}
-      {!bannerDismissed && (
-        <div className="w-full bg-[#102E2D] border-b border-white/10 text-white/90 text-xs sm:text-[13px] py-2 sm:py-2.5 px-4 backdrop-blur-md transition-all">
-          <Container>
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex-1 text-center sm:text-left flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#16B6B8]/20 text-[#5BC4CC] border border-[#16B6B8]/35 uppercase tracking-wider">
-                  NEW COHORTS
-                </span>
-                <span className="font-normal text-white/90">
-                  Live instructor-led batches enrolling in{' '}
-                  <strong className="font-semibold text-white">
-                    AI, Data Analytics &amp; Cloud Architecture
-                  </strong>
-                  .
-                </span>
-                <Link
-                  href="https://wa.me/917997791456"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#5BC4CC] hover:text-white transition-colors ml-1"
-                >
-                  <span>Chat on WhatsApp</span>
-                  <svg
-                    className="w-3 h-3 ml-0.5 inline-block"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-
-              {/* Dismiss Button */}
-              <button
-                type="button"
-                onClick={() => setBannerDismissed(true)}
-                className="text-white/60 hover:text-white p-1 rounded-md transition-colors"
-                aria-label="Dismiss banner"
-              >
-                <svg
-                  className="w-4 h-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-          </Container>
-        </div>
-      )}
+      {/* Main Navigation Bar */}
 
       {/* -------------------------------------------------------------
-          PRIMARY STICKY NAVBAR — White, Clean, Corporate
+          PRIMARY STICKY NAVBAR — White, Clean, Restrained Corporate
           ------------------------------------------------------------- */}
-      <div className="w-full bg-white/95 backdrop-blur-md border-b border-[#E3ECEA] shadow-[0_2px_12px_rgba(17,24,23,0.03)] transition-all">
+      <div className="w-full bg-white border-b border-[#E2E8F0] transition-colors">
         <Container>
-          <div className="flex items-center justify-between h-[72px] sm:h-[78px] gap-4">
+          <div className="flex items-center justify-between h-[68px] sm:h-[72px] gap-6">
             {/* LEFT: Official Brand Logo */}
             <Link
               href="/"
-              className="inline-flex items-center gap-2 group transition-transform duration-200 hover:scale-[1.01]"
+              className="inline-flex items-center shrink-0"
               aria-label="YSM Infotech Home"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo/ysm-brand-logo.png"
                 alt="YSM Infotech — ISO 9001:2015 Certified"
-                className="h-10 sm:h-11 md:h-12 w-auto object-contain select-none pointer-events-none"
+                className="h-9 sm:h-10 md:h-11 w-auto object-contain select-none pointer-events-none"
               />
             </Link>
 
             {/* CENTER: Navigation Links */}
             <nav
-              className="hidden md:flex items-center gap-7 lg:gap-8 text-[14.5px] font-medium text-[#111817]"
+              className="hidden lg:flex items-center gap-7 lg:gap-8 text-[14px] tracking-[-0.01em] font-medium text-[#102B46] whitespace-nowrap"
               aria-label="Main Navigation"
             >
               <Link
@@ -238,7 +199,7 @@ export function Navbar() {
                       <div className="flex items-center gap-2.5">
                         <span className="w-2 h-2 rounded-full bg-[#16B6B8] animate-pulse" />
                         <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#176B68]">
-                          ALL 12 SPECIALIZED TRACKS
+                          ALL 13 SPECIALIZED TRACKS
                         </span>
                         <span className="text-xs text-[#586765] hidden sm:inline">
                           &bull; ISO 9001:2015 Accredited
@@ -356,70 +317,76 @@ export function Navbar() {
               </Link>
             </nav>
 
-            {/* RIGHT: Cart, Learning Portal & Auth Actions */}
-            <div className="hidden md:flex items-center gap-3">
+            {/* RIGHT: Cart, My Learning & Sign In (No competing CTA buttons) */}
+            <div className="hidden lg:flex items-center gap-2 lg:gap-3 shrink-0 whitespace-nowrap">
               {/* Shopping Cart Button */}
               <button
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}
-                className="relative p-2.5 rounded-xl text-[#586765] hover:text-[#176B68] hover:bg-[#F5F8F7] transition-colors cursor-pointer"
+                className="relative p-2 rounded-md text-[#586765] hover:text-[#176B68] hover:bg-[#FAF8F4] transition-colors cursor-pointer"
                 aria-label={`View shopping cart with ${cartCount} items`}
               >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="9" cy="21" r="1" />
                   <circle cx="20" cy="21" r="1" />
                   <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                 </svg>
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#16B6B8] text-[#0A201F] text-[11px] font-extrabold flex items-center justify-center shadow-xs animate-scale-in">
+                  <span className="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 rounded-full bg-[#176B68] text-white text-[10px] font-bold flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
               </button>
 
-              {/* My Learning Link */}
-              <Link
-                href="/learning"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#586765] hover:text-[#176B68] px-3 py-2 rounded-lg hover:bg-[#F5F8F7] transition-colors"
-              >
-                <span>My Learning</span>
-              </Link>
+              <span className="h-4 w-px bg-[#E3ECEA]" aria-hidden="true" />
 
-              {/* Login / Portal Link */}
-              <Link
-                href="/login"
-                className="inline-flex items-center justify-center text-xs font-bold text-[#176B68] border border-[#176B68]/30 hover:border-[#176B68] px-3.5 py-2 rounded-lg hover:bg-[#EBF7F5] transition-colors"
-              >
-                Sign In
-              </Link>
+              {authUser ? (
+                <>
+                  <Link
+                    href={authUser.role === 'admin' ? '/admin' : authUser.role === 'instructor' ? '/instructor' : '/learning'}
+                    className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#102B46] hover:text-[#176B68] px-2.5 py-1.5 rounded-md transition-colors"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-[#102B46] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                      {authUser.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="max-w-[130px] truncate">{authUser.name}</span>
+                  </Link>
 
-              {/* Primary Live Training CTA */}
-              <Link
-                href="/courses"
-                className="group inline-flex items-center gap-2 h-[40px] px-4 rounded-lg bg-[#176B68] hover:bg-[#104E4D] text-white text-xs font-bold tracking-wide transition-all duration-200 shadow-sm active:scale-[0.98]"
-              >
-                <span>Explore Catalog</span>
-                <svg
-                  className="w-3.5 h-3.5 text-white transition-transform duration-200 group-hover:translate-x-0.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </Link>
+                  <form action={logoutAction}>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center justify-center h-[38px] px-3.5 rounded-md border border-[#E2E8F0] hover:border-[#102B46]/30 bg-white hover:bg-[#F5F9F8] text-[#64748B] hover:text-[#102B46] text-[13px] font-semibold transition-colors cursor-pointer"
+                    >
+                      Sign Out
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  {/* My Learning Link */}
+                  <Link
+                    href="/learning"
+                    className="inline-flex items-center text-[13.5px] font-medium text-[#586765] hover:text-[#176B68] px-2.5 py-1.5 rounded-md transition-colors"
+                  >
+                    My Learning
+                  </Link>
+
+                  {/* Login / Portal Link */}
+                  <Link
+                    href="/login"
+                    className="inline-flex items-center justify-center h-[38px] px-4 rounded-md border border-[#176B68]/35 hover:border-[#176B68] bg-white hover:bg-[#F5F9F8] text-[#176B68] text-[13.5px] font-semibold transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                </>
+              )}
             </div>
 
-            {/* Mobile Hamburger Toggle Button */}
+            {/* Mobile / Tablet Hamburger Toggle Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-[#111817] hover:bg-[#F5F9F8] focus-visible:outline-none"
+              className="lg:hidden p-2 rounded-lg text-[#111817] hover:bg-[#F5F9F8] focus-visible:outline-none"
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle navigation menu"
             >
@@ -448,9 +415,9 @@ export function Navbar() {
             </button>
           </div>
 
-          {/* Mobile Dropdown Panel */}
+          {/* Mobile / Tablet Dropdown Panel */}
           {mobileMenuOpen && (
-            <div className="md:hidden pt-3 pb-6 border-t border-[#E3ECEA] bg-white rounded-xl p-4 mt-2 shadow-xl border animate-hero-fade">
+            <div className="lg:hidden pt-3 pb-6 border-t border-[#E3ECEA] bg-white rounded-xl p-4 mt-2 shadow-xl border animate-hero-fade">
               <nav className="flex flex-col gap-2 font-medium text-base text-[#111817]">
                 <Link
                   href="/"
@@ -472,7 +439,7 @@ export function Navbar() {
                   About
                 </Link>
 
-                {/* Mobile Courses Accordion (All 12 Programs) */}
+                {/* Mobile Courses Accordion (All 13 Programs) */}
                 <div className="border-y border-[#E3ECEA]/80 py-1 my-1">
                   <button
                     type="button"
@@ -482,7 +449,7 @@ export function Navbar() {
                     <span className="flex items-center gap-2">
                       <span>Courses</span>
                       <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#16B6B8]/15 text-[#176B68] border border-[#16B6B8]/30">
-                        12 Tracks
+                        13 Tracks
                       </span>
                     </span>
                     <svg
@@ -541,7 +508,7 @@ export function Navbar() {
                           onClick={() => setMobileMenuOpen(false)}
                           className="block text-center py-2 text-xs font-semibold text-[#176B68] bg-[#F5F9F8] rounded-lg border border-[#E3ECEA]"
                         >
-                          View Full 12-Track Catalog &rarr;
+                          View Full 13-Track Catalog &rarr;
                         </Link>
                       </div>
                     </div>
@@ -594,20 +561,42 @@ export function Navbar() {
                 </div>
 
                 <div className="pt-1 flex gap-2">
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center py-2.5 rounded-lg border border-[#176B68] text-xs font-bold text-[#176B68]"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    href="/courses"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center py-2.5 rounded-lg bg-[#176B68] text-xs font-bold text-white"
-                  >
-                    Catalog
-                  </Link>
+                  {authUser ? (
+                    <>
+                      <Link
+                        href={authUser.role === 'admin' ? '/admin' : authUser.role === 'instructor' ? '/instructor' : '/learning'}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex-1 flex items-center justify-center py-2.5 rounded-lg bg-[#102B46] text-xs font-bold text-white"
+                      >
+                        {authUser.name}
+                      </Link>
+                      <form action={logoutAction} className="flex-1">
+                        <button
+                          type="submit"
+                          className="w-full flex items-center justify-center py-2.5 rounded-lg border border-[#E2E8F0] text-xs font-bold text-[#64748B] cursor-pointer"
+                        >
+                          Sign Out
+                        </button>
+                      </form>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href="/login"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex-1 flex items-center justify-center py-2.5 rounded-lg border border-[#176B68] text-xs font-bold text-[#176B68]"
+                      >
+                        Sign In
+                      </Link>
+                      <Link
+                        href="/courses"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex-1 flex items-center justify-center py-2.5 rounded-lg bg-[#176B68] text-xs font-bold text-white"
+                      >
+                        Catalog
+                      </Link>
+                    </>
+                  )}
                 </div>
               </nav>
             </div>
