@@ -150,7 +150,11 @@ export async function withTransaction<T>(
 }
 
 /**
- * Loads the complete relational state from PostgreSQL and maps snake_case columns
+ * @deprecated Legacy bounded snapshot loader (queries capped at 100-2000 rows).
+ * Do not use for analytics, exports, or full-table operations. Use targeted SQL
+ * aggregates and paginated queries (e.g., `pgGetOrdersPage`, `pgGetUsersPage`) instead.
+ *
+ * Loads a bounded relational snapshot from PostgreSQL and maps snake_case columns
  * to standard LMSDatabase entity interfaces.
  */
 export async function loadDatabaseFromPostgres(): Promise<LMSDatabase> {
@@ -177,24 +181,24 @@ export async function loadDatabaseFromPostgres(): Promise<LMSDatabase> {
     refundsRes,
     auditLogsRes,
   ] = await Promise.all([
-    pool.query('SELECT * FROM users ORDER BY created_at ASC;'),
-    pool.query('SELECT * FROM student_profiles;'),
-    pool.query('SELECT * FROM instructor_profiles;'),
-    pool.query('SELECT * FROM course_categories ORDER BY display_order ASC;'),
-    pool.query('SELECT * FROM courses ORDER BY display_order ASC;'),
-    pool.query('SELECT * FROM course_sections ORDER BY display_order ASC;'),
-    pool.query('SELECT * FROM lessons ORDER BY position ASC;'),
-    pool.query('SELECT * FROM live_batches ORDER BY start_date ASC;'),
-    pool.query('SELECT * FROM live_sessions ORDER BY session_number ASC;'),
-    pool.query('SELECT * FROM batch_enrollments;'),
-    pool.query('SELECT * FROM attendance_records;'),
-    pool.query('SELECT * FROM enrollments;'),
-    pool.query('SELECT * FROM course_progress;'),
-    pool.query('SELECT * FROM lesson_progress;'),
-    pool.query('SELECT * FROM coupons;'),
-    pool.query('SELECT * FROM orders ORDER BY created_at DESC;'),
-    pool.query('SELECT * FROM payments ORDER BY captured_at DESC;'),
-    pool.query('SELECT * FROM refunds;'),
+    pool.query('SELECT * FROM users ORDER BY created_at ASC LIMIT 500;'),
+    pool.query('SELECT * FROM student_profiles LIMIT 500;'),
+    pool.query('SELECT * FROM instructor_profiles LIMIT 200;'),
+    pool.query('SELECT * FROM course_categories ORDER BY display_order ASC LIMIT 100;'),
+    pool.query('SELECT * FROM courses ORDER BY display_order ASC LIMIT 200;'),
+    pool.query('SELECT * FROM course_sections ORDER BY display_order ASC LIMIT 1000;'),
+    pool.query('SELECT * FROM lessons ORDER BY position ASC LIMIT 2000;'),
+    pool.query('SELECT * FROM live_batches ORDER BY start_date ASC LIMIT 200;'),
+    pool.query('SELECT * FROM live_sessions ORDER BY session_number ASC LIMIT 1000;'),
+    pool.query('SELECT * FROM batch_enrollments LIMIT 1000;'),
+    pool.query('SELECT * FROM attendance_records LIMIT 1000;'),
+    pool.query('SELECT * FROM enrollments ORDER BY enrolled_at DESC LIMIT 500;'),
+    pool.query('SELECT * FROM course_progress ORDER BY updated_at DESC LIMIT 500;'),
+    pool.query('SELECT * FROM lesson_progress ORDER BY last_watched_at DESC LIMIT 1000;'),
+    pool.query('SELECT * FROM coupons ORDER BY created_at DESC LIMIT 200;'),
+    pool.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 500;'),
+    pool.query('SELECT * FROM payments ORDER BY captured_at DESC LIMIT 500;'),
+    pool.query('SELECT * FROM refunds ORDER BY created_at DESC LIMIT 200;'),
     pool.query('SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 500;'),
   ]);
 
@@ -1342,9 +1346,70 @@ export async function pgFindUserById(id: string): Promise<User | undefined> {
   return rows.length > 0 ? rowToUser(rows[0]) : undefined;
 }
 
-export async function pgGetAllUsers(): Promise<User[]> {
-  const rows = await query('SELECT * FROM users ORDER BY created_at ASC;');
+export interface PaginationOptions {
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+const DEFAULT_MAX_LIST_LIMIT = 200;
+
+function normalizePagination(opts?: PaginationOptions): { page: number; pageSize: number; offset: number } {
+  const page = Math.max(1, Math.floor(opts?.page || 1));
+  const pageSize = Math.min(DEFAULT_MAX_LIST_LIMIT, Math.max(1, Math.floor(opts?.pageSize || 50)));
+  return { page, pageSize, offset: (page - 1) * pageSize };
+}
+
+export async function pgGetAllUsers(opts?: PaginationOptions): Promise<User[]> {
+  const { pageSize, offset } = opts ? normalizePagination(opts) : { pageSize: DEFAULT_MAX_LIST_LIMIT, offset: 0 };
+  const rows = await query('SELECT * FROM users ORDER BY created_at ASC LIMIT $1 OFFSET $2;', [pageSize, offset]);
   return rows.map(rowToUser);
+}
+
+export async function pgGetUsersPage(opts?: PaginationOptions): Promise<PaginatedResult<User>> {
+  const { page, pageSize, offset } = normalizePagination(opts);
+  const [countRows, rows] = await Promise.all([
+    query<{ total: number }>('SELECT COUNT(*)::int AS total FROM users;'),
+    query('SELECT * FROM users ORDER BY created_at DESC, id DESC LIMIT $1 OFFSET $2;', [pageSize, offset]),
+  ]);
+  const total = Number(countRows[0]?.total || 0);
+  return {
+    items: rows.map(rowToUser),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
+}
+
+export async function pgGetUserRoleCounts(): Promise<{
+  admin: number;
+  instructor: number;
+  student: number;
+  total: number;
+}> {
+  const rows = await query<{ role: string; count: number }>(
+    'SELECT role, COUNT(*)::int AS count FROM users GROUP BY role;'
+  );
+  let admin = 0;
+  let instructor = 0;
+  let student = 0;
+  let total = 0;
+  for (const r of rows) {
+    const count = Number(r.count || 0);
+    total += count;
+    if (r.role === 'admin') admin = count;
+    else if (r.role === 'instructor') instructor = count;
+    else if (r.role === 'student') student = count;
+  }
+  return { admin, instructor, student, total };
 }
 
 export async function pgGetCourseById(id: string): Promise<Course | undefined> {
@@ -1412,7 +1477,14 @@ export async function pgGetSectionsByCourseId(courseId: string): Promise<CourseS
 }
 
 export async function pgGetLessonsByCourseId(courseId: string): Promise<Lesson[]> {
-  const rows = await query('SELECT * FROM lessons WHERE course_id = $1 ORDER BY position ASC, display_order ASC;', [courseId]);
+  const rows = await query(
+    `SELECT l.*
+     FROM lessons l
+     LEFT JOIN course_sections s ON s.id = l.section_id
+     WHERE l.course_id = $1
+     ORDER BY COALESCE(s.display_order, 2147483647) ASC, l.display_order ASC, l.position ASC;`,
+    [courseId]
+  );
   return rows.map(rowToLesson);
 }
 
@@ -1493,9 +1565,29 @@ export async function pgGetEnrollmentsByStudentId(studentId: string): Promise<En
   return rows.map(rowToEnrollment);
 }
 
-export async function pgGetAllEnrollments(): Promise<Enrollment[]> {
-  const rows = await query('SELECT * FROM enrollments ORDER BY enrolled_at DESC;');
+export async function pgGetAllEnrollments(opts?: PaginationOptions): Promise<Enrollment[]> {
+  const { pageSize, offset } = opts ? normalizePagination(opts) : { pageSize: DEFAULT_MAX_LIST_LIMIT, offset: 0 };
+  const rows = await query('SELECT * FROM enrollments ORDER BY enrolled_at DESC LIMIT $1 OFFSET $2;', [
+    pageSize,
+    offset,
+  ]);
   return rows.map(rowToEnrollment);
+}
+
+export async function pgGetEnrollmentsPage(opts?: PaginationOptions): Promise<PaginatedResult<Enrollment>> {
+  const { page, pageSize, offset } = normalizePagination(opts);
+  const [countRows, rows] = await Promise.all([
+    query<{ total: number }>('SELECT COUNT(*)::int AS total FROM enrollments;'),
+    query('SELECT * FROM enrollments ORDER BY enrolled_at DESC, id DESC LIMIT $1 OFFSET $2;', [pageSize, offset]),
+  ]);
+  const total = Number(countRows[0]?.total || 0);
+  return {
+    items: rows.map(rowToEnrollment),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export async function pgGetCourseProgress(studentId: string, courseId: string): Promise<CourseProgress | undefined> {
@@ -1673,6 +1765,27 @@ export async function pgMarkLessonCompleteTransactional(
       [progressPercentage, enrollmentId]
     );
 
+    if (isCompleted) {
+      await client.query('SAVEPOINT sp_auto_cert;');
+      try {
+        const { issueCertificateWithExecutor } = await import('@/lib/certificates/service');
+        const certRes = await issueCertificateWithExecutor(client, {
+          studentId,
+          courseId,
+          issuanceMode: 'AUTOMATIC',
+          actorUserId: studentId,
+        });
+        if (!certRes.success && certRes.migrationPending) {
+          await client.query('ROLLBACK TO SAVEPOINT sp_auto_cert;');
+        } else {
+          await client.query('RELEASE SAVEPOINT sp_auto_cert;');
+        }
+      } catch (certErr) {
+        await client.query('ROLLBACK TO SAVEPOINT sp_auto_cert;');
+        console.error('[AUTO_CERT_ISSUANCE_NON_FATAL]', certErr);
+      }
+    }
+
     return rowToCourseProgress(cpRes.rows[0]);
   });
 }
@@ -1687,9 +1800,111 @@ export async function pgGetOrdersByStudentId(studentId: string): Promise<Order[]
   return rows.map(rowToOrder);
 }
 
-export async function pgGetAllOrders(): Promise<Order[]> {
-  const rows = await query('SELECT * FROM orders ORDER BY created_at DESC;');
+export async function pgGetAllOrders(opts?: PaginationOptions): Promise<Order[]> {
+  const { pageSize, offset } = opts ? normalizePagination(opts) : { pageSize: DEFAULT_MAX_LIST_LIMIT, offset: 0 };
+  const rows = await query('SELECT * FROM orders ORDER BY created_at DESC LIMIT $1 OFFSET $2;', [pageSize, offset]);
   return rows.map(rowToOrder);
+}
+
+export async function pgGetOrdersPage(opts?: PaginationOptions): Promise<PaginatedResult<Order>> {
+  const { page, pageSize, offset } = normalizePagination(opts);
+  const [countRows, rows] = await Promise.all([
+    query<{ total: number }>('SELECT COUNT(*)::int AS total FROM orders;'),
+    query(
+      `SELECT o.*, u.name AS user_name, u.email AS user_email
+       FROM orders o
+       LEFT JOIN users u ON o.user_id = u.id
+       ORDER BY o.created_at DESC, o.id DESC
+       LIMIT $1 OFFSET $2;`,
+      [pageSize, offset]
+    ),
+  ]);
+  const total = Number(countRows[0]?.total || 0);
+  return {
+    items: rows.map(rowToOrder),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
+}
+
+export interface OrdersSummary {
+  totalOrders: number;
+  completedOrders: number;
+  totalRevenue: number;
+  totalCouponDiscount: number;
+  couponOrdersCount: number;
+}
+
+export async function pgGetOrdersSummary(): Promise<OrdersSummary> {
+  const rows = await query<{
+    total_orders: number;
+    completed_orders: number;
+    total_revenue: string;
+    total_coupon_discount: string;
+    coupon_orders_count: number;
+  }>(`
+    SELECT
+      COUNT(*)::int AS total_orders,
+      COUNT(*) FILTER (WHERE status = 'completed')::int AS completed_orders,
+      COALESCE(SUM(total_amount) FILTER (WHERE status = 'completed'), 0)::text AS total_revenue,
+      COALESCE(SUM(discount_amount) FILTER (WHERE coupon_code IS NOT NULL AND coupon_code <> ''), 0)::text AS total_coupon_discount,
+      COUNT(*) FILTER (WHERE coupon_code IS NOT NULL AND coupon_code <> '')::int AS coupon_orders_count
+    FROM orders;
+  `);
+  const r = rows[0];
+  return {
+    totalOrders: Number(r?.total_orders || 0),
+    completedOrders: Number(r?.completed_orders || 0),
+    totalRevenue: Number(r?.total_revenue || 0),
+    totalCouponDiscount: Number(r?.total_coupon_discount || 0),
+    couponOrdersCount: Number(r?.coupon_orders_count || 0),
+  };
+}
+
+export interface EligibleOrderForRefund {
+  id: string;
+  orderNumber: string;
+  studentEmail: string;
+  finalAmount: number;
+}
+
+export async function pgGetEligibleOrdersForRefundPage(
+  opts?: PaginationOptions
+): Promise<PaginatedResult<EligibleOrderForRefund>> {
+  const { page, pageSize, offset } = normalizePagination(opts);
+  const [countRows, rows] = await Promise.all([
+    query<{ total: number }>("SELECT COUNT(*)::int AS total FROM orders WHERE status = 'completed';"),
+    query<{
+      id: string;
+      order_number: string;
+      student_email: string | null;
+      user_id: string;
+      total_amount: string;
+    }>(
+      `SELECT o.id, o.order_number, u.email AS student_email, o.user_id, o.total_amount::text
+       FROM orders o
+       LEFT JOIN users u ON o.user_id = u.id
+       WHERE o.status = 'completed'
+       ORDER BY o.created_at DESC, o.id DESC
+       LIMIT $1 OFFSET $2;`,
+      [pageSize, offset]
+    ),
+  ]);
+  const total = Number(countRows[0]?.total || 0);
+  return {
+    items: rows.map((r) => ({
+      id: r.id,
+      orderNumber: r.order_number,
+      studentEmail: r.student_email || r.user_id,
+      finalAmount: Number(r.total_amount || 0),
+    })),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export async function pgGetAllCoupons(): Promise<Coupon[]> {
@@ -2350,6 +2565,18 @@ export async function pgVerifyAndResetPasswordWithOtp(
            updated_at = NOW()
        WHERE id = $3 AND is_active = TRUE;`,
       [passwordHash, salt, userId]
+    );
+
+    await client.query(
+      `DO $$
+       BEGIN
+         IF to_regclass('public.user_sessions') IS NOT NULL THEN
+           UPDATE public.user_sessions
+           SET revoked_at = NOW(), revoke_reason = 'PASSWORD_RESET'
+           WHERE user_id = $1 AND revoked_at IS NULL;
+         END IF;
+       END $$;`,
+      [userId]
     );
 
     await client.query(

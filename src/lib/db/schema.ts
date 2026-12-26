@@ -528,7 +528,15 @@ export interface Certificate {
   studentName: string;
   courseId: string;
   courseTitle: string;
+  enrollmentId?: string;
+  issuanceMode?: 'AUTOMATIC' | 'MANUAL' | 'LEGACY';
+  manualOverrideReason?: string;
+  status?: 'issued' | 'revoked';
   issuedAt: string;
+  revokedAt?: string;
+  revocationReason?: string;
+  reissuedAt?: string;
+  reissuedFromCertificateId?: string;
   verificationCode: string;
   accreditationBadge: string; // ISO 9001:2015
 }

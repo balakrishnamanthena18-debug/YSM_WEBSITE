@@ -43,6 +43,20 @@ function pruneAndRecordLocal(
   return true;
 }
 
+export async function checkLoginRateLimit(
+  normalizedEmail: string,
+  clientIp: string
+): Promise<{ allowed: boolean; unavailable?: boolean }> {
+  return await evaluateBuckets('login', normalizedEmail, clientIp, 10, 25, true);
+}
+
+export async function checkRegistrationRateLimit(
+  normalizedEmail: string,
+  clientIp: string
+): Promise<{ allowed: boolean; unavailable?: boolean }> {
+  return await evaluateBuckets('register', normalizedEmail, clientIp, 5, 10, true);
+}
+
 export async function checkPasswordResetRateLimit(
   normalizedEmail: string,
   clientIp: string
@@ -64,12 +78,27 @@ export async function checkContactEnquiryRateLimit(
   return await evaluateBuckets('contact', normalizedEmail, clientIp, 5, 10);
 }
 
+export async function checkMfaVerifyRateLimit(
+  userId: string,
+  clientIp: string
+): Promise<{ allowed: boolean; unavailable?: boolean }> {
+  return await evaluateBuckets('mfa_verify', userId, clientIp, 10, 25);
+}
+
+export async function checkMfaRecoveryRateLimit(
+  userId: string,
+  clientIp: string
+): Promise<{ allowed: boolean; unavailable?: boolean }> {
+  return await evaluateBuckets('mfa_recovery', userId, clientIp, 5, 15);
+}
+
 async function evaluateBuckets(
-  prefix: 'pwreset' | 'otpverify' | 'contact',
+  prefix: 'login' | 'register' | 'pwreset' | 'otpverify' | 'contact' | 'mfa_verify' | 'mfa_recovery',
   normalizedEmail: string,
   clientIp: string,
   maxEmail: number,
-  maxIp: number
+  maxIp: number,
+  failOpenOnTransientDbError = false
 ): Promise<{ allowed: boolean; unavailable?: boolean }> {
   const emailBucket = hashBucketIdentifier('email', `${prefix}:${normalizedEmail}`);
   const ipBucket =
@@ -87,9 +116,12 @@ async function evaluateBuckets(
       return { allowed: emailRes.allowed && ipRes.allowed };
     } catch (err) {
       console.error(
-        '[RATE LIMIT] Distributed rate limiter unavailable; failing closed:',
+        '[RATE LIMIT] Distributed rate limiter unavailable:',
         err instanceof Error ? err.message : 'Unknown error'
       );
+      if (failOpenOnTransientDbError) {
+        return { allowed: true, unavailable: true };
+      }
       return { allowed: false, unavailable: true };
     }
   }

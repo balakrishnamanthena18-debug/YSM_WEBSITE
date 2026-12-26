@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { registerAction } from '@/app/actions/auth';
+import { MfaEnrollmentPanel } from '@/components/auth/MfaEnrollmentPanel';
 import { Container } from '@/components/ui/Container';
 
 export function RegisterView({ redirectTo }: { redirectTo?: string }) {
@@ -12,6 +13,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [mfaSetup, setMfaSetup] = useState<{ otpAuthUri: string; manualKey: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,6 +34,8 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
       if (res.success && res.redirectTo) {
         router.push(res.redirectTo);
         router.refresh();
+      } else if (res.mfaRequired && res.mfaSetupRequired && res.otpAuthUri) {
+        setMfaSetup({ otpAuthUri: res.otpAuthUri, manualKey: res.manualKey || '' });
       } else {
         setError(res.error || 'Failed to create student account.');
       }
@@ -74,6 +78,14 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
             </div>
           )}
 
+          {mfaSetup ? (
+            <MfaEnrollmentPanel
+              otpAuthUri={mfaSetup.otpAuthUri}
+              manualKey={mfaSetup.manualKey}
+              redirectTo={redirectTo}
+              onError={setError}
+            />
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="name" className="block text-xs font-bold uppercase tracking-wider text-[#586765] mb-1 font-mono">
@@ -147,6 +159,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
               {loading ? 'Registering Account...' : 'Create Student Account'}
             </button>
           </form>
+          )}
 
           <div className="mt-6 text-center text-xs text-[#586765]">
             Already have an account?{' '}

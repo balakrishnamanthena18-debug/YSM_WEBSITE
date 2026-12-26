@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/authorization';
 import { getPool } from '@/lib/db/postgres';
 import { createEnrollment, logAuditAction, revokeEnrollment } from '@/lib/db';
+import { adminResetStudentMfa, revokeAllUserSessions } from '@/lib/auth/session-mfa-store';
 import { sendTransactionalEmail } from '@/lib/email/mailer';
 import { buildCourseNotificationTemplate } from '@/lib/email/templates';
 
@@ -91,16 +92,41 @@ export async function updateStudentAccountStatusAction(studentId: string, isActi
   const pool = getPool();
   if (!pool) return { success: false, error: 'Database pool is not configured.' };
 
-  const res = await pool.query(
-    `UPDATE public.users
-     SET is_active = $2,
-         session_version = CASE WHEN $2 = false THEN session_version + 1 ELSE session_version END,
-         updated_at = NOW()
-     WHERE id = $1 AND role = 'student'
-     RETURNING id`,
-    [studentId, isActive]
-  );
-  if (res.rows.length === 0) {
+  const client = await pool.connect();
+  let updated = false;
+  try {
+    await client.query('BEGIN');
+    const res = await client.query(
+      `UPDATE public.users
+       SET is_active = $2,
+           session_version = CASE WHEN $2 = false THEN session_version + 1 ELSE session_version END,
+           updated_at = NOW()
+       WHERE id = $1 AND role = 'student'
+       RETURNING id`,
+      [studentId, isActive]
+    );
+    updated = res.rows.length > 0;
+    if (updated && !isActive) {
+      await client.query(
+        `DO $$
+         BEGIN
+           IF to_regclass('public.user_sessions') IS NOT NULL THEN
+             UPDATE public.user_sessions
+             SET revoked_at = NOW(), revoke_reason = 'ACCOUNT_DEACTIVATED'
+             WHERE user_id = $1 AND revoked_at IS NULL;
+           END IF;
+         END $$;`,
+        [studentId]
+      );
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+  if (!updated) {
     return { success: false, error: 'Student account not found.' };
   }
 
@@ -197,8 +223,10 @@ export async function bulkUpdateStudentAccountStatusAction(
   const failed: Array<{ studentId: string; reason: string }> = [];
 
   for (const sid of studentIds.slice(0, 100)) {
+    const client = await pool.connect();
     try {
-      const res = await pool.query(
+      await client.query('BEGIN');
+      const res = await client.query(
         `UPDATE public.users
          SET is_active = $2,
              session_version = CASE WHEN $2 = false THEN session_version + 1 ELSE session_version END,
@@ -207,13 +235,34 @@ export async function bulkUpdateStudentAccountStatusAction(
          RETURNING id`,
         [sid, isActive]
       );
-      if (res.rows.length > 0) succeeded++;
-      else failed.push({ studentId: sid, reason: 'Student not found' });
+      if (res.rows.length > 0) {
+        if (!isActive) {
+          await client.query(
+            `DO $$
+             BEGIN
+               IF to_regclass('public.user_sessions') IS NOT NULL THEN
+                 UPDATE public.user_sessions
+                 SET revoked_at = NOW(), revoke_reason = 'ACCOUNT_DEACTIVATED'
+                 WHERE user_id = $1 AND revoked_at IS NULL;
+               END IF;
+             END $$;`,
+            [sid]
+          );
+        }
+        await client.query('COMMIT');
+        succeeded++;
+      } else {
+        await client.query('ROLLBACK');
+        failed.push({ studentId: sid, reason: 'Student not found' });
+      }
     } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
       failed.push({
         studentId: sid,
         reason: err instanceof Error ? err.message : 'Update failed',
       });
+    } finally {
+      client.release();
     }
   }
 
@@ -357,6 +406,27 @@ export async function deleteStudentNoteAction(studentId: string, noteId: string)
   logAuditAction(admin.id, 'STUDENT_NOTE_DELETED', 'User', studentId, {
     studentId,
     noteId,
+  });
+  revalidatePath(`/admin/students/${studentId}`);
+  return { success: true };
+}
+
+export async function revokeStudentActiveSessionAction(studentId: string) {
+  const admin = await requireAdmin();
+  const revokedCount = await revokeAllUserSessions(studentId, 'ADMIN_REVOKED');
+  await logAuditAction(admin.id, 'ADMIN_REVOKED_STUDENT_SESSION', 'User', studentId, {
+    studentId,
+    revokedCount,
+  });
+  revalidatePath(`/admin/students/${studentId}`);
+  return { success: true, revokedCount };
+}
+
+export async function resetStudentMfaAction(studentId: string) {
+  const admin = await requireAdmin();
+  await adminResetStudentMfa(studentId);
+  await logAuditAction(admin.id, 'ADMIN_RESET_STUDENT_MFA', 'User', studentId, {
+    studentId,
   });
   revalidatePath(`/admin/students/${studentId}`);
   return { success: true };

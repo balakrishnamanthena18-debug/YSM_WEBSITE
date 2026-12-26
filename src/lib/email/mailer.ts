@@ -562,3 +562,25 @@ export async function sendAdminLifecycleAlertEmail(params: {
   }
   return res;
 }
+
+export async function sendMfaSecurityAlertEmail(params: {
+  toEmail: string;
+  recipientName: string;
+  eventTitle: string;
+  eventDetail: string;
+}): Promise<SendMailResult> {
+  const tpl = buildAdminNotificationTemplate({
+    subject: `YSM Infotech Security Notice: ${params.eventTitle}`,
+    headline: params.eventTitle,
+    summaryLines: [
+      `Hello ${params.recipientName},`,
+      params.eventDetail,
+      'If you did not initiate this change, please reset your password immediately and contact YSM Infotech support.',
+    ],
+  });
+  return await sendTransactionalEmail({
+    category: 'password_reset',
+    toEmail: params.toEmail,
+    ...tpl,
+  });
+}

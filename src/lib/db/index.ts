@@ -36,6 +36,16 @@ import {
   assertDatabaseConfigured,
   isPostgresConfigured,
   loadDatabaseFromPostgres,
+  PaginationOptions,
+  PaginatedResult,
+  OrdersSummary,
+  EligibleOrderForRefund,
+  pgGetUsersPage,
+  pgGetUserRoleCounts,
+  pgGetOrdersPage,
+  pgGetOrdersSummary,
+  pgGetEligibleOrdersForRefundPage,
+  pgGetEnrollmentsPage,
   pgUpsertCourse,
   pgDeleteCourse,
   pgUpsertSection,
@@ -134,6 +144,7 @@ function ensureDataDirectory() {
 }
 
 /**
+ * @deprecated Legacy bounded snapshot loader. Do not use for analytics or full-table reads.
  * Synchronize in-memory cache and local file with the authoritative PostgreSQL state.
  * In Vercel Preview and Production, never caches or writes to local filesystem.
  */
@@ -149,6 +160,9 @@ export async function syncDatabaseWithPostgres(): Promise<LMSDatabase> {
   return pgDb;
 }
 
+/**
+ * @deprecated Legacy bounded snapshot loader. Use targeted SQL queries instead.
+ */
 export async function getDatabaseAsync(): Promise<LMSDatabase> {
   if (isStrictPostgresRuntime()) {
     // Fail closed in Preview/Production: propagate missing DATABASE_URL or PG connection failures
@@ -325,12 +339,53 @@ export async function updateUser(id: string, updates: Partial<User>): Promise<Us
   return db.users[idx];
 }
 
-export async function getAllUsers(): Promise<User[]> {
+export { pgGetUsersPage, pgGetOrdersPage, pgGetEnrollmentsPage };
+
+export async function getUsersPage(opts?: PaginationOptions): Promise<PaginatedResult<User>> {
   if (shouldUsePostgres()) {
-    return await pgGetAllUsers();
+    return await pgGetUsersPage(opts);
   }
   const db = getDatabase();
-  return db.users;
+  const page = Math.max(1, Math.floor(opts?.page || 1));
+  const pageSize = Math.min(200, Math.max(1, Math.floor(opts?.pageSize || 50)));
+  const sorted = [...db.users].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+  const offset = (page - 1) * pageSize;
+  return {
+    items: sorted.slice(offset, offset + pageSize),
+    total: sorted.length,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(sorted.length / pageSize)),
+  };
+}
+
+export async function getUserRoleCounts(): Promise<{
+  admin: number;
+  instructor: number;
+  student: number;
+  total: number;
+}> {
+  if (shouldUsePostgres()) {
+    return await pgGetUserRoleCounts();
+  }
+  const db = getDatabase();
+  return {
+    admin: db.users.filter((u) => u.role === 'admin').length,
+    instructor: db.users.filter((u) => u.role === 'instructor').length,
+    student: db.users.filter((u) => u.role === 'student').length,
+    total: db.users.length,
+  };
+}
+
+export async function getAllUsers(opts?: PaginationOptions): Promise<User[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAllUsers(opts);
+  }
+  const db = getDatabase();
+  if (!opts) return db.users.slice(0, 200);
+  const page = Math.max(1, opts.page || 1);
+  const size = Math.min(200, Math.max(1, opts.pageSize || 50));
+  return db.users.slice((page - 1) * size, page * size);
 }
 
 // -------------------------------------------------------------
@@ -971,12 +1026,15 @@ export async function getEnrollmentsByStudentId(studentId: string): Promise<Enro
   return db.enrollments.filter((e) => e.studentId === studentId && e.status === 'active');
 }
 
-export async function getAllEnrollments(): Promise<Enrollment[]> {
+export async function getAllEnrollments(opts?: PaginationOptions): Promise<Enrollment[]> {
   if (shouldUsePostgres()) {
-    return await pgGetAllEnrollments();
+    return await pgGetAllEnrollments(opts);
   }
   const db = getDatabase();
-  return db.enrollments;
+  if (!opts) return db.enrollments.slice(0, 200);
+  const page = Math.max(1, opts.page || 1);
+  const size = Math.min(200, Math.max(1, opts.pageSize || 50));
+  return db.enrollments.slice((page - 1) * size, page * size);
 }
 
 export async function createEnrollment(
@@ -1516,12 +1574,78 @@ export async function getOrdersByStudentId(studentId: string): Promise<Order[]> 
   return db.orders.filter((o) => o.studentId === studentId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export async function getAllOrders(): Promise<Order[]> {
+export async function getOrdersPage(opts?: PaginationOptions): Promise<PaginatedResult<Order>> {
   if (shouldUsePostgres()) {
-    return await pgGetAllOrders();
+    return await pgGetOrdersPage(opts);
   }
   const db = getDatabase();
-  return db.orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const page = Math.max(1, Math.floor(opts?.page || 1));
+  const pageSize = Math.min(200, Math.max(1, Math.floor(opts?.pageSize || 50)));
+  const sorted = [...db.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+  const offset = (page - 1) * pageSize;
+  return {
+    items: sorted.slice(offset, offset + pageSize),
+    total: sorted.length,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(sorted.length / pageSize)),
+  };
+}
+
+export async function getOrdersSummary(): Promise<OrdersSummary> {
+  if (shouldUsePostgres()) {
+    return await pgGetOrdersSummary();
+  }
+  const db = getDatabase();
+  const completed = db.orders.filter((o) => o.status === 'completed');
+  const couponOrders = db.orders.filter((o) => Boolean(o.couponCode));
+  return {
+    totalOrders: db.orders.length,
+    completedOrders: completed.length,
+    totalRevenue: completed.reduce((sum, o) => sum + o.totalAmount, 0),
+    totalCouponDiscount: couponOrders.reduce((sum, o) => sum + (o.discountAmount || 0), 0),
+    couponOrdersCount: couponOrders.length,
+  };
+}
+
+export async function getEligibleOrdersForRefundPage(
+  opts?: PaginationOptions
+): Promise<PaginatedResult<EligibleOrderForRefund>> {
+  if (shouldUsePostgres()) {
+    return await pgGetEligibleOrdersForRefundPage(opts);
+  }
+  const db = getDatabase();
+  const userMap = new Map(db.users.map((u) => [u.id, u.email]));
+  const eligible = db.orders
+    .filter((o) => o.status === 'completed')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+  const page = Math.max(1, Math.floor(opts?.page || 1));
+  const pageSize = Math.min(200, Math.max(1, Math.floor(opts?.pageSize || 50)));
+  const offset = (page - 1) * pageSize;
+  return {
+    items: eligible.slice(offset, offset + pageSize).map((o) => ({
+      id: o.id,
+      orderNumber: o.orderNumber,
+      studentEmail: userMap.get(o.studentId) || o.studentId,
+      finalAmount: o.totalAmount,
+    })),
+    total: eligible.length,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(eligible.length / pageSize)),
+  };
+}
+
+export async function getAllOrders(opts?: PaginationOptions): Promise<Order[]> {
+  if (shouldUsePostgres()) {
+    return await pgGetAllOrders(opts);
+  }
+  const db = getDatabase();
+  const sorted = db.orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  if (!opts) return sorted.slice(0, 200);
+  const page = Math.max(1, opts.page || 1);
+  const size = Math.min(200, Math.max(1, opts.pageSize || 50));
+  return sorted.slice((page - 1) * size, page * size);
 }
 
 // -------------------------------------------------------------

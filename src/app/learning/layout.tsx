@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getSession } from '@/lib/auth/session';
+import { getSessionWithStatus } from '@/lib/auth/session';
 import { logoutAction } from '@/app/actions/auth';
 import { Container } from '@/components/ui/Container';
 import { LearningHeaderNav } from '@/components/learning/LearningHeaderNav';
@@ -11,9 +11,12 @@ export default async function LearningPortalLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const { session, revokeReason } = await getSessionWithStatus();
 
   if (!session) {
+    if (revokeReason === 'REPLACED_BY_NEW_LOGIN') {
+      redirect('/login?reason=session_replaced');
+    }
     redirect('/login');
   }
 

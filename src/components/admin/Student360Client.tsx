@@ -9,9 +9,12 @@ import {
   addStudentNoteAction,
   bulkEmailStudentsAction,
   deleteStudentNoteAction,
+  resetStudentMfaAction,
+  revokeStudentActiveSessionAction,
   updateStudentAccountStatusAction,
   updateStudentEnrollmentAction,
 } from '@/app/actions/admin-students';
+import type { StudentSecuritySummary } from '@/lib/auth/session-mfa-store';
 import type { StudentNoteRecord } from '@/lib/admin/student-queries';
 import type { Student360EngagementSummary } from '@/lib/admin/engagement-queries';
 import type { LifecyclePurchaseStage } from '@/lib/admin/lifecycle-analytics';
@@ -126,9 +129,11 @@ type TabId = (typeof TABS)[number]['id'];
 export function Student360Client({
   data,
   engagement,
+  securitySummary,
 }: {
   data: Student360Data;
   engagement?: Student360EngagementSummary | null;
+  securitySummary?: StudentSecuritySummary | null;
 }) {
   const router = useRouter();
   const dialog = useDialog();
@@ -538,6 +543,114 @@ export function Student360Client({
                         </span>
                       </div>
                     ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {securitySummary && (
+            <div className="bg-white rounded-2xl border border-[#E3ECEA] p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-[#111817]">
+                    Session &amp; MFA Security
+                  </h2>
+                  <p className="text-[11px] text-[#586765]">
+                    Single-active-session telemetry and authenticator MFA status (secrets never exposed).
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isPending || !securitySummary.schemaReady || !securitySummary.activeSession}
+                    onClick={async () => {
+                      const ok = await dialog.confirm({
+                        title: 'Revoke Active Session',
+                        message: `Force sign out ${student.email} from their active device?`,
+                        confirmLabel: 'Revoke Session',
+                        cancelLabel: 'Cancel',
+                        tone: 'danger',
+                      });
+                      if (!ok) return;
+                      startTransition(async () => {
+                        setFeedback(null);
+                        const res = await revokeStudentActiveSessionAction(student.id);
+                        if (res.success) {
+                          setFeedback({ type: 'ok', text: 'Active student session revoked.' });
+                          router.refresh();
+                        }
+                      });
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    Revoke Active Session
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending || !securitySummary.schemaReady || !securitySummary.mfa.isEnabled}
+                    onClick={async () => {
+                      const ok = await dialog.confirm({
+                        title: 'Reset Student MFA',
+                        message: `Reset MFA and revoke active sessions for ${student.email}? They will re-enroll their authenticator on next sign in.`,
+                        confirmLabel: 'Reset MFA',
+                        cancelLabel: 'Cancel',
+                        tone: 'danger',
+                      });
+                      if (!ok) return;
+                      startTransition(async () => {
+                        setFeedback(null);
+                        const res = await resetStudentMfaAction(student.id);
+                        if (res.success) {
+                          setFeedback({ type: 'ok', text: 'Student MFA reset and sessions revoked.' });
+                          router.refresh();
+                        }
+                      });
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    Reset MFA
+                  </button>
+                </div>
+              </div>
+
+              {!securitySummary.schemaReady ? (
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                  Pending migration: Apply <code>20261226000000_single_session_and_mfa.sql</code> to enable live session tracking and MFA telemetry.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA] space-y-1.5">
+                    <div className="font-bold text-[#111817]">Active Session</div>
+                    <div>
+                      Status:{' '}
+                      <span className={securitySummary.activeSession ? 'text-emerald-700 font-semibold' : 'text-[#586765]'}>
+                        {securitySummary.activeSession ? 'Active' : 'No active session'}
+                      </span>
+                    </div>
+                    {securitySummary.activeSession && (
+                      <>
+                        <div>Device: {securitySummary.activeSession.deviceLabel || 'Unknown device'}</div>
+                        <div>Created: {new Date(securitySummary.activeSession.createdAt).toLocaleString('en-IN')}</div>
+                        <div>Last Activity: {new Date(securitySummary.activeSession.lastActivityAt).toLocaleString('en-IN')}</div>
+                      </>
+                    )}
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA] space-y-1.5">
+                    <div className="font-bold text-[#111817]">Two-Factor Authentication (TOTP)</div>
+                    <div>
+                      Enrollment:{' '}
+                      <span className={securitySummary.mfa.isEnabled ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}>
+                        {securitySummary.mfa.isEnabled ? 'Enabled' : 'Not Enrolled'}
+                      </span>
+                    </div>
+                    <div>
+                      Last Verified:{' '}
+                      {securitySummary.mfa.lastVerifiedAt
+                        ? new Date(securitySummary.mfa.lastVerifiedAt).toLocaleString('en-IN')
+                        : 'Never'}
+                    </div>
+                    <div>Unused Recovery Codes: {securitySummary.mfa.activeRecoveryCodesCount}</div>
                   </div>
                 </div>
               )}

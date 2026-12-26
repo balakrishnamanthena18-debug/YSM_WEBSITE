@@ -8,10 +8,16 @@ export const metadata: Metadata = {
 };
 
 interface LoginPageProps {
-  searchParams: Promise<{ reset?: string; redirectTo?: string }>;
+  searchParams: Promise<{ reset?: string; redirectTo?: string; reason?: string }>;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  return <LoginView resetSuccess={params.reset === 'success'} redirectTo={params.redirectTo} />;
+  return (
+    <LoginView
+      resetSuccess={params.reset === 'success'}
+      sessionReplaced={params.reason === 'session_replaced'}
+      redirectTo={params.redirectTo}
+    />
+  );
 }
