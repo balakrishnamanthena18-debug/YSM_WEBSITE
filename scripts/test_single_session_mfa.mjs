@@ -177,10 +177,10 @@ async function main() {
   for (let i = 0; i < 25; i++) assert.equal(hitBucket('mfa_verify:ip_1.2.3.4', 25), true);
   assert.equal(hitBucket('mfa_verify:ip_1.2.3.4', 25), false, 'IP rate limit must still enforce cap');
 
-  // 13. P1-02: Registration must enforce mandatory MFA when REQUIRE_MANDATORY_MFA=true
+  // 13. P1-02: Registration must enforce mandatory MFA when enabled via initiateStudentDualMfaChallenge
   assert.ok(
-    authTs.includes('mandatoryMfa && schemaReady') && authTs.includes("purpose: 'LOGIN_ENROLL'"),
-    'registerAction must initiate LOGIN_ENROLL MFA challenge when mandatory MFA is enabled'
+    authTs.includes('initiateStudentDualMfaChallenge(newUser, false)') && authTs.includes("purpose = isTotpEnrolled || !plan.methods.includes('totp') ? 'LOGIN_VERIFY' : 'LOGIN_ENROLL'"),
+    'registerAction must initiate Dual MFA challenge when mandatory MFA is enabled'
   );
   const registerView = readFile('src/components/auth/RegisterView.tsx');
   assert.ok(registerView.includes('MfaEnrollmentPanel'), 'RegisterView must render MfaEnrollmentPanel');
@@ -202,8 +202,9 @@ async function main() {
 
   // 16. Role boundary checks: mandatory MFA & single-session apply strictly to students
   assert.ok(
-    authTs.includes("process.env.REQUIRE_MANDATORY_MFA === 'true' && user.role === 'student'"),
-    'loginAction must scope REQUIRE_MANDATORY_MFA strictly to user.role === student'
+    authTs.includes("if (mfaStatus.schemaReady && user.role === 'student') {") &&
+      authTs.includes('const mfaRes = await initiateStudentDualMfaChallenge(user, mfaStatus.isEnabled);'),
+    'loginAction must scope student mandatory Dual MFA strictly to user.role === student'
   );
   const storeTs = readFile('src/lib/auth/session-mfa-store.ts');
   assert.ok(

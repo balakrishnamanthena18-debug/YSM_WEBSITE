@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { registerAction } from '@/app/actions/auth';
+import { registerAction, sendMfaEmailOtpAction } from '@/app/actions/auth';
 import { MfaEnrollmentPanel } from '@/components/auth/MfaEnrollmentPanel';
+import { EmailOtpVerifyPanel } from '@/components/auth/EmailOtpVerifyPanel';
 import { Container } from '@/components/ui/Container';
 
 export function RegisterView({ redirectTo }: { redirectTo?: string }) {
@@ -14,6 +15,9 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [mfaSetup, setMfaSetup] = useState<{ otpAuthUri: string; manualKey: string } | null>(null);
+  const [mfaStep, setMfaStep] = useState<'form' | 'choose' | 'totp' | 'email_otp'>('form');
+  const [availableMethods, setAvailableMethods] = useState<Array<'totp' | 'email_otp'>>([]);
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,8 +38,20 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
       if (res.success && res.redirectTo) {
         router.push(res.redirectTo);
         router.refresh();
-      } else if (res.mfaRequired && res.mfaSetupRequired && res.otpAuthUri) {
-        setMfaSetup({ otpAuthUri: res.otpAuthUri, manualKey: res.manualKey || '' });
+      } else if (res.mfaRequired) {
+        const methods = res.availableMethods || ['totp'];
+        setAvailableMethods(methods);
+        setEmailOtpSent(Boolean(res.emailOtpSent));
+        if (res.otpAuthUri) {
+          setMfaSetup({ otpAuthUri: res.otpAuthUri, manualKey: res.manualKey || '' });
+        }
+        if (methods.length > 1) {
+          setMfaStep('choose');
+        } else if (methods[0] === 'email_otp') {
+          setMfaStep('email_otp');
+        } else {
+          setMfaStep('totp');
+        }
       } else {
         setError(res.error || 'Failed to create student account.');
       }
@@ -78,7 +94,53 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
             </div>
           )}
 
-          {mfaSetup ? (
+          {mfaStep === 'choose' ? (
+            <div className="space-y-3">
+              <div className="text-xs text-[#586765] leading-relaxed">
+                Your account has been created. Choose a two-factor verification method to continue:
+              </div>
+              {availableMethods.includes('email_otp') && (
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={async () => {
+                    setError(null);
+                    setLoading(true);
+                    try {
+                      const res = await sendMfaEmailOtpAction();
+                      if (res.emailOtpSent) {
+                        setEmailOtpSent(true);
+                        setMfaStep('email_otp');
+                      } else {
+                        setError(res.error || 'Unable to send email code.');
+                      }
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                  className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors cursor-pointer"
+                >
+                  {loading ? 'Sending Email Code...' : 'Verify using Email OTP'}
+                </button>
+              )}
+              {availableMethods.includes('totp') && mfaSetup && (
+                <button
+                  type="button"
+                  onClick={() => { setError(null); setMfaStep('totp'); }}
+                  className="w-full py-3 px-4 rounded-xl font-bold text-sm border border-[#E3ECEA] bg-[#F8FAFA] hover:bg-[#EBF7F5] text-[#102B46] transition-colors cursor-pointer"
+                >
+                  Set up &amp; Verify Authenticator App
+                </button>
+              )}
+            </div>
+          ) : mfaStep === 'email_otp' ? (
+            <EmailOtpVerifyPanel
+              initialSent={emailOtpSent}
+              redirectTo={redirectTo}
+              onError={setError}
+              onBack={availableMethods.length > 1 ? () => { setError(null); setMfaStep('choose'); } : undefined}
+            />
+          ) : mfaStep === 'totp' && mfaSetup ? (
             <MfaEnrollmentPanel
               otpAuthUri={mfaSetup.otpAuthUri}
               manualKey={mfaSetup.manualKey}

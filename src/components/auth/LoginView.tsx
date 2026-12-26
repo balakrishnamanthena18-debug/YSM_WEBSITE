@@ -7,9 +7,11 @@ import {
   confirmMfaEnrollmentAction,
   demoLoginAction,
   loginAction,
+  sendMfaEmailOtpAction,
   verifyMfaLoginAction,
   verifyMfaRecoveryAction,
 } from '@/app/actions/auth';
+import { EmailOtpVerifyPanel } from '@/components/auth/EmailOtpVerifyPanel';
 import { buildQrMatrix } from '@/lib/certificates/qr-svg';
 import { Container } from '@/components/ui/Container';
 
@@ -19,7 +21,14 @@ interface LoginViewProps {
   redirectTo?: string;
 }
 
-type MfaStep = 'password' | 'verify_otp' | 'verify_recovery' | 'enroll_totp' | 'show_recovery_codes';
+type MfaStep =
+  | 'password'
+  | 'choose_method'
+  | 'verify_otp'
+  | 'verify_email_otp'
+  | 'verify_recovery'
+  | 'enroll_totp'
+  | 'show_recovery_codes';
 
 export function LoginView({ resetSuccess = false, sessionReplaced = false, redirectTo }: LoginViewProps) {
   const router = useRouter();
@@ -28,6 +37,9 @@ export function LoginView({ resetSuccess = false, sessionReplaced = false, redir
   const [otpCode, setOtpCode] = useState('');
   const [recoveryCode, setRecoveryCode] = useState('');
   const [step, setStep] = useState<MfaStep>('password');
+  const [availableMethods, setAvailableMethods] = useState<Array<'totp' | 'email_otp'>>([]);
+  const [totpEnrolled, setTotpEnrolled] = useState(false);
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
   const [enrollUri, setEnrollUri] = useState('');
   const [enrollManualKey, setEnrollManualKey] = useState('');
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
@@ -53,9 +65,19 @@ export function LoginView({ resetSuccess = false, sessionReplaced = false, redir
         router.push(res.redirectTo);
         router.refresh();
       } else if (res.mfaRequired) {
-        if (res.mfaSetupRequired && res.otpAuthUri) {
+        const methods = res.availableMethods || ['totp'];
+        setAvailableMethods(methods);
+        setTotpEnrolled(Boolean(res.totpEnrolled));
+        setEmailOtpSent(Boolean(res.emailOtpSent));
+        if (res.otpAuthUri) {
           setEnrollUri(res.otpAuthUri);
           setEnrollManualKey(res.manualKey || '');
+        }
+        if (methods.length > 1) {
+          setStep('choose_method');
+        } else if (methods[0] === 'email_otp') {
+          setStep('verify_email_otp');
+        } else if (res.mfaSetupRequired && res.otpAuthUri) {
           setStep('enroll_totp');
         } else {
           setStep('verify_otp');
@@ -262,6 +284,73 @@ export function LoginView({ resetSuccess = false, sessionReplaced = false, redir
               {loading ? 'Authenticating...' : 'Sign In to Portal'}
             </button>
           </form>
+          )}
+
+          {step === 'choose_method' && (
+            <div className="space-y-3">
+              <div className="text-xs text-[#586765] leading-relaxed">
+                Choose a two-factor verification method to finish signing in:
+              </div>
+              {availableMethods.includes('email_otp') && (
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={async () => {
+                    setError(null);
+                    setLoading(true);
+                    try {
+                      const res = await sendMfaEmailOtpAction();
+                      if (res.emailOtpSent) {
+                        setEmailOtpSent(true);
+                        setStep('verify_email_otp');
+                      } else {
+                        setError(res.error || 'Unable to send email code.');
+                      }
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                  className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors cursor-pointer"
+                >
+                  {loading ? 'Sending Email Code...' : 'Verify using Email OTP'}
+                </button>
+              )}
+              {availableMethods.includes('totp') && (
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    setError(null);
+                    setStep(totpEnrolled ? 'verify_otp' : 'enroll_totp');
+                  }}
+                  className="w-full py-3 px-4 rounded-xl font-bold text-sm border border-[#E3ECEA] bg-[#F8FAFA] hover:bg-[#EBF7F5] text-[#102B46] transition-colors cursor-pointer"
+                >
+                  {totpEnrolled ? 'Verify using Authenticator App' : 'Set up & Verify Authenticator App'}
+                </button>
+              )}
+              <div className="text-center text-xs pt-1">
+                <button
+                  type="button"
+                  onClick={() => { setError(null); setStep('password'); }}
+                  className="text-[#586765] hover:underline cursor-pointer"
+                >
+                  Back to sign in
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 'verify_email_otp' && (
+            <EmailOtpVerifyPanel
+              initialSent={emailOtpSent}
+              redirectTo={redirectTo}
+              onError={setError}
+              onBack={() => {
+                setError(null);
+                setStep(availableMethods.length > 1 ? 'choose_method' : 'password');
+              }}
+              backLabel={availableMethods.length > 1 ? 'Choose another method' : 'Back to sign in'}
+            />
           )}
 
           {step === 'verify_otp' && (

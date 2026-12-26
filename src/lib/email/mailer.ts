@@ -584,3 +584,24 @@ export async function sendMfaSecurityAlertEmail(params: {
     ...tpl,
   });
 }
+
+export async function sendLoginMfaOtpEmail(params: {
+  toEmail: string;
+  recipientName: string;
+  otpCode: string;
+}): Promise<SendMailResult> {
+  const tpl = buildAdminNotificationTemplate({
+    subject: 'YSM Infotech LMS — Your Login Verification Code',
+    headline: 'Two-Factor Sign-In Verification',
+    summaryLines: [
+      `Hello ${params.recipientName},`,
+      `Your 6-digit login verification code is: ${params.otpCode}`,
+      'This code expires in 5 minutes and can only be used once. Do not share it with anyone.',
+    ],
+  });
+  return await sendTransactionalEmail({
+    category: 'password_reset',
+    toEmail: params.toEmail,
+    ...tpl,
+  });
+}

@@ -6,6 +6,8 @@ import {
   withTransaction,
 } from '@/lib/db/postgres';
 import { UserRole } from '@/lib/db/schema';
+import { generateOtpCode, hashOtpCode } from './crypto';
+import { sendLoginMfaOtpEmail, type SendMailResult } from '@/lib/email/mailer';
 import {
   buildOtpAuthUri,
   decryptTotpSecret,
@@ -1172,4 +1174,570 @@ export async function adminResetStudentMfa(userId: string): Promise<void> {
       s.revokeReason = 'MFA_CHANGED';
     }
   }
+}
+
+// -----------------------------------------------------------------------------
+// Dual MFA Policy Settings & Email OTP Verification
+// -----------------------------------------------------------------------------
+
+export type MfaMethodSelectionMode = 'STUDENT_CHOICE' | 'TOTP_ONLY' | 'EMAIL_OTP_ONLY';
+export type MfaVerificationMethod = 'totp' | 'email_otp';
+
+export interface MfaPolicySettings {
+  schemaReady: boolean;
+  mandatoryForStudents: boolean;
+  allowTotp: boolean;
+  allowEmailOtp: boolean;
+  selectionMode: MfaMethodSelectionMode;
+  updatedAt: string | null;
+}
+
+interface MemEmailOtp {
+  id: string;
+  challengeId: string;
+  userId: string;
+  otpHash: string;
+  failedAttempts: number;
+  maxAttempts: number;
+  expiresAt: number;
+  resendAvailableAt: number;
+  consumedAt: number | null;
+}
+
+let cachedDualSchemaCheck: { ready: boolean; checkedAt: number } | null = null;
+let memMfaPolicy: MfaPolicySettings = {
+  schemaReady: true,
+  mandatoryForStudents: false,
+  allowTotp: true,
+  allowEmailOtp: false,
+  selectionMode: 'STUDENT_CHOICE',
+  updatedAt: null,
+};
+const memEmailOtps: MemEmailOtp[] = [];
+
+export async function isDualMfaSchemaReady(): Promise<boolean> {
+  if (!shouldUsePostgresStore()) return false;
+  const now = Date.now();
+  if (cachedDualSchemaCheck && now - cachedDualSchemaCheck.checkedAt < 60_000) {
+    return cachedDualSchemaCheck.ready;
+  }
+  try {
+    const rows = await query<{
+      policy_tbl: string | null;
+      email_otp_tbl: string | null;
+    }>(
+      `SELECT
+         to_regclass('public.mfa_policy_settings') AS policy_tbl,
+         to_regclass('public.mfa_email_otps') AS email_otp_tbl;`
+    );
+    const ready = Boolean(rows[0]?.policy_tbl && rows[0]?.email_otp_tbl);
+    cachedDualSchemaCheck = { ready, checkedAt: now };
+    return ready;
+  } catch {
+    return false;
+  }
+}
+
+export async function getMfaPolicySettings(): Promise<MfaPolicySettings> {
+  if (shouldUsePostgresStore()) {
+    const ready = await isDualMfaSchemaReady();
+    if (!ready) {
+      return {
+        schemaReady: false,
+        mandatoryForStudents: process.env.REQUIRE_MANDATORY_MFA === 'true',
+        allowTotp: true,
+        allowEmailOtp: false,
+        selectionMode: 'TOTP_ONLY',
+        updatedAt: null,
+      };
+    }
+
+    const rows = await query<{
+      mandatory_for_students: boolean;
+      allow_totp: boolean;
+      allow_email_otp: boolean;
+      selection_mode: MfaMethodSelectionMode;
+      updated_at: string | null;
+    }>(
+      `SELECT mandatory_for_students, allow_totp, allow_email_otp, selection_mode, updated_at
+       FROM mfa_policy_settings
+       WHERE id = TRUE
+       LIMIT 1;`
+    );
+    const row = rows[0];
+    if (!row) {
+      return {
+        schemaReady: true,
+        mandatoryForStudents: process.env.REQUIRE_MANDATORY_MFA === 'true',
+        allowTotp: true,
+        allowEmailOtp: false,
+        selectionMode: 'STUDENT_CHOICE',
+        updatedAt: null,
+      };
+    }
+    return {
+      schemaReady: true,
+      mandatoryForStudents: Boolean(row.mandatory_for_students),
+      allowTotp: Boolean(row.allow_totp),
+      allowEmailOtp: Boolean(row.allow_email_otp),
+      selectionMode: row.selection_mode,
+      updatedAt: row.updated_at,
+    };
+  }
+
+  return {
+    ...memMfaPolicy,
+    mandatoryForStudents:
+      memMfaPolicy.mandatoryForStudents || process.env.REQUIRE_MANDATORY_MFA === 'true',
+  };
+}
+
+export function validateMfaPolicyInput(input: {
+  mandatoryForStudents: boolean;
+  allowTotp: boolean;
+  allowEmailOtp: boolean;
+  selectionMode: MfaMethodSelectionMode;
+}): string | null {
+  if (input.mandatoryForStudents && !input.allowTotp && !input.allowEmailOtp) {
+    return 'At least one MFA method (Authenticator App or Email OTP) must be enabled when mandatory student MFA is active.';
+  }
+  if (input.selectionMode === 'TOTP_ONLY' && !input.allowTotp) {
+    return 'Cannot require Authenticator App only while Authenticator App MFA is disabled.';
+  }
+  if (input.selectionMode === 'EMAIL_OTP_ONLY' && !input.allowEmailOtp) {
+    return 'Cannot require Email OTP only while Email OTP MFA is disabled.';
+  }
+  return null;
+}
+
+export async function updateMfaPolicySettings(
+  input: {
+    mandatoryForStudents: boolean;
+    allowTotp: boolean;
+    allowEmailOtp: boolean;
+    selectionMode: MfaMethodSelectionMode;
+  },
+  adminUserId: string
+): Promise<{ success: boolean; error?: string; settings?: MfaPolicySettings }> {
+  const validationError = validateMfaPolicyInput(input);
+  if (validationError) {
+    return { success: false, error: validationError };
+  }
+
+  if (shouldUsePostgresStore()) {
+    const ready = await isDualMfaSchemaReady();
+    if (!ready) {
+      return {
+        success: false,
+        error: 'Pending migration: apply 20261226000001_dual_mfa_settings_and_email_otp.sql first.',
+      };
+    }
+
+    const rows = await query<{
+      mandatory_for_students: boolean;
+      allow_totp: boolean;
+      allow_email_otp: boolean;
+      selection_mode: MfaMethodSelectionMode;
+      updated_at: string;
+    }>(
+      `INSERT INTO mfa_policy_settings (
+         id, mandatory_for_students, allow_totp, allow_email_otp, selection_mode, updated_by, updated_at
+       ) VALUES (TRUE, $1, $2, $3, $4, $5, NOW())
+       ON CONFLICT (id) DO UPDATE SET
+         mandatory_for_students = EXCLUDED.mandatory_for_students,
+         allow_totp = EXCLUDED.allow_totp,
+         allow_email_otp = EXCLUDED.allow_email_otp,
+         selection_mode = EXCLUDED.selection_mode,
+         updated_by = EXCLUDED.updated_by,
+         updated_at = NOW()
+       RETURNING mandatory_for_students, allow_totp, allow_email_otp, selection_mode, updated_at;`,
+      [
+        input.mandatoryForStudents,
+        input.allowTotp,
+        input.allowEmailOtp,
+        input.selectionMode,
+        adminUserId,
+      ]
+    );
+    const row = rows[0];
+    return {
+      success: true,
+      settings: {
+        schemaReady: true,
+        mandatoryForStudents: Boolean(row.mandatory_for_students),
+        allowTotp: Boolean(row.allow_totp),
+        allowEmailOtp: Boolean(row.allow_email_otp),
+        selectionMode: row.selection_mode,
+        updatedAt: row.updated_at,
+      },
+    };
+  }
+
+  memMfaPolicy = {
+    schemaReady: true,
+    mandatoryForStudents: input.mandatoryForStudents,
+    allowTotp: input.allowTotp,
+    allowEmailOtp: input.allowEmailOtp,
+    selectionMode: input.selectionMode,
+    updatedAt: new Date().toISOString(),
+  };
+  return { success: true, settings: memMfaPolicy };
+}
+
+export function resolveStudentMfaPolicyMethods(
+  policy: MfaPolicySettings,
+  isTotpEnrolled: boolean
+): {
+  mfaRequired: boolean;
+  methods: MfaVerificationMethod[];
+  misconfigured: boolean;
+} {
+  if (!policy.mandatoryForStudents && !isTotpEnrolled) {
+    return { mfaRequired: false, methods: [], misconfigured: false };
+  }
+
+  let methods: MfaVerificationMethod[] = [];
+  if (policy.selectionMode === 'TOTP_ONLY') {
+    if (policy.allowTotp) methods = ['totp'];
+  } else if (policy.selectionMode === 'EMAIL_OTP_ONLY') {
+    if (policy.allowEmailOtp) methods = ['email_otp'];
+  } else {
+    if (policy.allowTotp) methods.push('totp');
+    if (policy.allowEmailOtp) methods.push('email_otp');
+  }
+
+  if (methods.length === 0) {
+    return { mfaRequired: true, methods: [], misconfigured: true };
+  }
+
+  return { mfaRequired: true, methods, misconfigured: false };
+}
+
+export async function issueMfaEmailOtp(params: {
+  rawChallengeToken: string;
+  email: string;
+  name: string;
+  sendEmailFn?: (p: {
+    toEmail: string;
+    recipientName: string;
+    otpCode: string;
+  }) => Promise<SendMailResult>;
+}): Promise<{
+  success: boolean;
+  cooldownSeconds?: number;
+  smtpFailed?: boolean;
+  error?: string;
+}> {
+  const tokenHash = hashOpaqueToken(params.rawChallengeToken);
+  const otpId = `meo_${crypto.randomBytes(12).toString('hex')}`;
+  const otpCode = generateOtpCode();
+  const otpHash = hashOtpCode(otpId, otpCode);
+  const sendFn = params.sendEmailFn ?? sendLoginMfaOtpEmail;
+
+  if (shouldUsePostgresStore()) {
+    const ready = await isDualMfaSchemaReady();
+    if (!ready) {
+      return { success: false, error: 'Email OTP verification is not yet enabled on this server.' };
+    }
+
+    const prep = await withTransaction(async (client) => {
+      const chRes = await client.query<{
+        id: string;
+        user_id: string;
+        failed_attempts: number;
+        max_attempts: number;
+        expires_at: string;
+        consumed_at: string | null;
+      }>(
+        `SELECT id, user_id, failed_attempts, max_attempts, expires_at, consumed_at
+         FROM mfa_challenges
+         WHERE challenge_token_hash = $1
+         LIMIT 1
+         FOR UPDATE;`,
+        [tokenHash]
+      );
+      const ch = chRes.rows[0];
+      if (
+        !ch ||
+        ch.consumed_at !== null ||
+        ch.failed_attempts >= ch.max_attempts ||
+        new Date(ch.expires_at).getTime() <= Date.now()
+      ) {
+        return { ok: false as const, error: 'Your sign-in session expired. Please sign in again.' };
+      }
+
+      const coolRes = await client.query<{ resend_available_at: string }>(
+        `SELECT resend_available_at
+         FROM mfa_email_otps
+         WHERE user_id = $1 AND consumed_at IS NULL AND resend_available_at > NOW()
+         ORDER BY created_at DESC
+         LIMIT 1;`,
+        [ch.user_id]
+      );
+      if (coolRes.rows.length > 0) {
+        const waitSec = Math.max(
+          1,
+          Math.ceil((new Date(coolRes.rows[0].resend_available_at).getTime() - Date.now()) / 1000)
+        );
+        return {
+          ok: false as const,
+          cooldownSeconds: waitSec,
+          error: `Please wait ${waitSec} seconds before requesting another verification code.`,
+        };
+      }
+
+      // Invalidate any previous outstanding Email OTPs for this user
+      await client.query(
+        `UPDATE mfa_email_otps
+         SET consumed_at = NOW()
+         WHERE user_id = $1 AND consumed_at IS NULL;`,
+        [ch.user_id]
+      );
+
+      await client.query(
+        `INSERT INTO mfa_email_otps (
+           id, challenge_id, user_id, otp_hash, expires_at, resend_available_at
+         ) VALUES (
+           $1, $2, $3, $4, NOW() + INTERVAL '5 minutes', NOW() + INTERVAL '60 seconds'
+         );`,
+        [otpId, ch.id, ch.user_id, otpHash]
+      );
+
+      return { ok: true as const };
+    });
+
+    if (!prep.ok) {
+      return {
+        success: false,
+        cooldownSeconds: prep.cooldownSeconds,
+        error: prep.error,
+      };
+    }
+
+    const mailRes = await sendFn({
+      toEmail: params.email,
+      recipientName: params.name,
+      otpCode,
+    });
+    if (!mailRes.sent) {
+      await query(`UPDATE mfa_email_otps SET consumed_at = NOW() WHERE id = $1;`, [otpId]).catch(
+        () => {}
+      );
+      return {
+        success: false,
+        smtpFailed: true,
+        error: 'Unable to deliver verification email right now. Please try again or use another method.',
+      };
+    }
+
+    return { success: true };
+  }
+
+  const ch = memChallenges.get(tokenHash);
+  if (
+    !ch ||
+    ch.consumedAt !== null ||
+    ch.failedAttempts >= ch.maxAttempts ||
+    ch.expiresAt <= Date.now()
+  ) {
+    return { success: false, error: 'Your sign-in session expired. Please sign in again.' };
+  }
+  const now = Date.now();
+  const activeCooldown = memEmailOtps.find(
+    (o) => o.userId === ch.userId && o.consumedAt === null && o.resendAvailableAt > now
+  );
+  if (activeCooldown) {
+    const waitSec = Math.max(1, Math.ceil((activeCooldown.resendAvailableAt - now) / 1000));
+    return {
+      success: false,
+      cooldownSeconds: waitSec,
+      error: `Please wait ${waitSec} seconds before requesting another verification code.`,
+    };
+  }
+  for (const o of memEmailOtps) {
+    if (o.userId === ch.userId && o.consumedAt === null) o.consumedAt = now;
+  }
+  const rec: MemEmailOtp = {
+    id: otpId,
+    challengeId: ch.id,
+    userId: ch.userId,
+    otpHash,
+    failedAttempts: 0,
+    maxAttempts: 5,
+    expiresAt: now + 5 * 60_000,
+    resendAvailableAt: now + 60_000,
+    consumedAt: null,
+  };
+  memEmailOtps.push(rec);
+
+  const mailRes = await sendFn({
+    toEmail: params.email,
+    recipientName: params.name,
+    otpCode,
+  });
+  if (!mailRes.sent) {
+    rec.consumedAt = Date.now();
+    return {
+      success: false,
+      smtpFailed: true,
+      error: 'Unable to deliver verification email right now. Please try again or use another method.',
+    };
+  }
+  return { success: true };
+}
+
+export async function verifyMfaEmailOtp(params: {
+  rawChallengeToken: string;
+  otpCode: string;
+}): Promise<{
+  success: boolean;
+  userId?: string;
+  locked?: boolean;
+  error?: string;
+}> {
+  const normalized = params.otpCode.trim();
+  if (!/^\d{6}$/.test(normalized)) {
+    return { success: false, error: 'Please enter the 6-digit verification code.' };
+  }
+
+  const tokenHash = hashOpaqueToken(params.rawChallengeToken);
+
+  if (shouldUsePostgresStore()) {
+    return await withTransaction(async (client) => {
+      const chRes = await client.query<{
+        id: string;
+        user_id: string;
+        failed_attempts: number;
+        max_attempts: number;
+        expires_at: string;
+        consumed_at: string | null;
+      }>(
+        `SELECT id, user_id, failed_attempts, max_attempts, expires_at, consumed_at
+         FROM mfa_challenges
+         WHERE challenge_token_hash = $1
+         LIMIT 1
+         FOR UPDATE;`,
+        [tokenHash]
+      );
+      const ch = chRes.rows[0];
+      if (
+        !ch ||
+        ch.consumed_at !== null ||
+        ch.failed_attempts >= ch.max_attempts ||
+        new Date(ch.expires_at).getTime() <= Date.now()
+      ) {
+        return {
+          success: false,
+          locked: Boolean(ch && ch.failed_attempts >= ch.max_attempts),
+          error: 'Verification session expired or locked. Please sign in again.',
+        };
+      }
+
+      const otpRes = await client.query<{
+        id: string;
+        otp_hash: string;
+        failed_attempts: number;
+        max_attempts: number;
+        expires_at: string;
+      }>(
+        `SELECT id, otp_hash, failed_attempts, max_attempts, expires_at
+         FROM mfa_email_otps
+         WHERE challenge_id = $1 AND user_id = $2 AND consumed_at IS NULL
+         ORDER BY created_at DESC
+         LIMIT 1
+         FOR UPDATE;`,
+        [ch.id, ch.user_id]
+      );
+      const otpRow = otpRes.rows[0];
+      if (!otpRow || new Date(otpRow.expires_at).getTime() <= Date.now()) {
+        return {
+          success: false,
+          error: 'Verification code has expired. Please request a new code.',
+        };
+      }
+
+      const expectedHash = hashOtpCode(otpRow.id, normalized);
+      const a = Buffer.from(otpRow.otp_hash, 'utf8');
+      const b = Buffer.from(expectedHash, 'utf8');
+      const isMatch = a.length === b.length && crypto.timingSafeEqual(a, b);
+
+      if (!isMatch) {
+        const nextAttempts = Number(otpRow.failed_attempts) + 1;
+        const locked = nextAttempts >= Number(otpRow.max_attempts);
+        await client.query(
+          `UPDATE mfa_email_otps
+           SET failed_attempts = $2,
+               consumed_at = CASE WHEN $3 THEN NOW() ELSE consumed_at END
+           WHERE id = $1;`,
+          [otpRow.id, nextAttempts, locked]
+        );
+        if (locked) {
+          await client.query(
+            `UPDATE mfa_challenges SET failed_attempts = max_attempts WHERE id = $1;`,
+            [ch.id]
+          );
+        }
+        return {
+          success: false,
+          locked,
+          error: locked
+            ? 'Too many incorrect verification attempts. Please sign in again.'
+            : 'Invalid verification code. Please check your email and try again.',
+        };
+      }
+
+      await client.query(`UPDATE mfa_email_otps SET consumed_at = NOW() WHERE id = $1;`, [
+        otpRow.id,
+      ]);
+      await client.query(`UPDATE mfa_challenges SET consumed_at = NOW() WHERE id = $1;`, [ch.id]);
+
+      return { success: true, userId: ch.user_id };
+    });
+  }
+
+  const ch = memChallenges.get(tokenHash);
+  if (
+    !ch ||
+    ch.consumedAt !== null ||
+    ch.failedAttempts >= ch.maxAttempts ||
+    ch.expiresAt <= Date.now()
+  ) {
+    return {
+      success: false,
+      locked: Boolean(ch && ch.failedAttempts >= ch.maxAttempts),
+      error: 'Verification session expired or locked. Please sign in again.',
+    };
+  }
+  const now = Date.now();
+  const otpRow = memEmailOtps
+    .slice()
+    .reverse()
+    .find((o) => o.challengeId === ch.id && o.userId === ch.userId && o.consumedAt === null);
+  if (!otpRow || otpRow.expiresAt <= now) {
+    return { success: false, error: 'Verification code has expired. Please request a new code.' };
+  }
+
+  const expectedHash = hashOtpCode(otpRow.id, normalized);
+  const a = Buffer.from(otpRow.otpHash, 'utf8');
+  const b = Buffer.from(expectedHash, 'utf8');
+  const isMatch = a.length === b.length && crypto.timingSafeEqual(a, b);
+  if (!isMatch) {
+    otpRow.failedAttempts += 1;
+    const locked = otpRow.failedAttempts >= otpRow.maxAttempts;
+    if (locked) {
+      otpRow.consumedAt = now;
+      ch.failedAttempts = ch.maxAttempts;
+    }
+    return {
+      success: false,
+      locked,
+      error: locked
+        ? 'Too many incorrect verification attempts. Please sign in again.'
+        : 'Invalid verification code. Please check your email and try again.',
+    };
+  }
+
+  otpRow.consumedAt = now;
+  ch.consumedAt = now;
+  return { success: true, userId: ch.userId };
 }

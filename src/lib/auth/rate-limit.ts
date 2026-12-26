@@ -92,8 +92,15 @@ export async function checkMfaRecoveryRateLimit(
   return await evaluateBuckets('mfa_recovery', userId, clientIp, 5, 15);
 }
 
+export async function checkMfaEmailOtpSendRateLimit(
+  userId: string,
+  clientIp: string
+): Promise<{ allowed: boolean; unavailable?: boolean }> {
+  return await evaluateBuckets('mfa_email_send', userId, clientIp, 5, 15);
+}
+
 async function evaluateBuckets(
-  prefix: 'login' | 'register' | 'pwreset' | 'otpverify' | 'contact' | 'mfa_verify' | 'mfa_recovery',
+  prefix: 'login' | 'register' | 'pwreset' | 'otpverify' | 'contact' | 'mfa_verify' | 'mfa_recovery' | 'mfa_email_send',
   normalizedEmail: string,
   clientIp: string,
   maxEmail: number,

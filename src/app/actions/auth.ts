@@ -13,6 +13,7 @@ import {
 } from '@/lib/auth/session';
 import {
   checkLoginRateLimit,
+  checkMfaEmailOtpSendRateLimit,
   checkMfaRecoveryRateLimit,
   checkMfaVerifyRateLimit,
   checkRegistrationRateLimit,
@@ -21,11 +22,16 @@ import {
   confirmMfaEnrollmentAndEnable,
   createMfaChallenge,
   getActiveMfaChallenge,
+  getMfaPolicySettings,
   getUserMfaStatus,
   isSingleSessionMfaSchemaReady,
+  issueMfaEmailOtp,
   prepareMfaEnrollment,
+  resolveStudentMfaPolicyMethods,
+  verifyMfaEmailOtp,
   verifyMfaLoginOtp,
   verifyMfaRecoveryCode,
+  type MfaVerificationMethod,
 } from '@/lib/auth/session-mfa-store';
 import {
   sendWelcomeEmail,
@@ -69,6 +75,10 @@ export interface AuthActionResult {
   redirectTo?: string;
   mfaRequired?: boolean;
   mfaSetupRequired?: boolean;
+  availableMethods?: MfaVerificationMethod[];
+  totpEnrolled?: boolean;
+  emailOtpSent?: boolean;
+  cooldownSeconds?: number;
   otpAuthUri?: string;
   manualKey?: string;
   recoveryCodes?: string[];
@@ -118,9 +128,12 @@ export async function loginAction(
   }
 
   const mfaStatus = await getUserMfaStatus(user.id);
-  const mandatoryMfa = process.env.REQUIRE_MANDATORY_MFA === 'true' && user.role === 'student';
 
-  if (mfaStatus.schemaReady && mfaStatus.isEnabled) {
+  if (mfaStatus.schemaReady && user.role === 'student') {
+    const mfaRes = await initiateStudentDualMfaChallenge(user, mfaStatus.isEnabled);
+    if (mfaRes) return mfaRes;
+  } else if (mfaStatus.schemaReady && mfaStatus.isEnabled) {
+    // Admin / Instructor optional MFA when enrolled
     const challenge = await createMfaChallenge({
       userId: user.id,
       purpose: 'LOGIN_VERIFY',
@@ -130,26 +143,8 @@ export async function loginAction(
       success: false,
       mfaRequired: true,
       mfaSetupRequired: false,
-    };
-  }
-
-  if (mfaStatus.schemaReady && mandatoryMfa && !mfaStatus.isEnabled) {
-    const challenge = await createMfaChallenge({
-      userId: user.id,
-      purpose: 'LOGIN_ENROLL',
-      ttlSeconds: 600,
-    });
-    await setMfaChallengeCookie(challenge.rawToken);
-    const enrollment = await prepareMfaEnrollment({
-      userId: user.id,
-      email: user.email,
-    });
-    return {
-      success: false,
-      mfaRequired: true,
-      mfaSetupRequired: true,
-      otpAuthUri: enrollment.otpAuthUri,
-      manualKey: enrollment.manualKey,
+      availableMethods: ['totp'],
+      totpEnrolled: true,
     };
   }
 
@@ -168,6 +163,183 @@ export async function loginAction(
       : '/learning');
 
   return { success: true, redirectTo };
+}
+
+async function initiateStudentDualMfaChallenge(
+  user: { id: string; email: string; name: string },
+  isTotpEnrolled: boolean
+): Promise<AuthActionResult | null> {
+  const policy = await getMfaPolicySettings();
+  const plan = resolveStudentMfaPolicyMethods(policy, isTotpEnrolled);
+  if (!plan.mfaRequired) return null;
+
+  if (plan.misconfigured) {
+    await clearMfaChallengeCookie();
+    return {
+      success: false,
+      error:
+        'Two-factor authentication is required for your account, but no verification method is currently available. Please contact YSM Infotech support.',
+    };
+  }
+
+  const purpose = isTotpEnrolled || !plan.methods.includes('totp') ? 'LOGIN_VERIFY' : 'LOGIN_ENROLL';
+  const challenge = await createMfaChallenge({
+    userId: user.id,
+    purpose,
+    ttlSeconds: purpose === 'LOGIN_ENROLL' ? 600 : 300,
+  });
+  await setMfaChallengeCookie(challenge.rawToken);
+
+  // Only Email OTP permitted: send email OTP immediately and fail closed on SMTP failure
+  if (plan.methods.length === 1 && plan.methods[0] === 'email_otp') {
+    const emailRes = await issueMfaEmailOtp({
+      rawChallengeToken: challenge.rawToken,
+      email: user.email,
+      name: user.name,
+    });
+    if (!emailRes.success) {
+      await clearMfaChallengeCookie();
+      return {
+        success: false,
+        error:
+          emailRes.error ||
+          'Unable to send verification code email right now. Please contact YSM Infotech support.',
+      };
+    }
+    return {
+      success: false,
+      mfaRequired: true,
+      mfaSetupRequired: false,
+      availableMethods: ['email_otp'],
+      totpEnrolled: isTotpEnrolled,
+      emailOtpSent: true,
+    };
+  }
+
+  // TOTP available (either TOTP-only or both TOTP + Email OTP)
+  let otpAuthUri: string | undefined;
+  let manualKey: string | undefined;
+  if (!isTotpEnrolled && plan.methods.includes('totp')) {
+    const enrollment = await prepareMfaEnrollment({
+      userId: user.id,
+      email: user.email,
+    });
+    otpAuthUri = enrollment.otpAuthUri;
+    manualKey = enrollment.manualKey;
+  }
+
+  return {
+    success: false,
+    mfaRequired: true,
+    mfaSetupRequired: !isTotpEnrolled && plan.methods.includes('totp'),
+    availableMethods: plan.methods,
+    totpEnrolled: isTotpEnrolled,
+    otpAuthUri,
+    manualKey,
+  };
+}
+
+/**
+ * Send or resend a 6-digit Email OTP for the active MFA challenge.
+ */
+export async function sendMfaEmailOtpAction(): Promise<AuthActionResult> {
+  const rawChallengeToken = await getMfaChallengeCookie();
+  if (!rawChallengeToken) {
+    return { success: false, error: 'Your sign-in session expired. Please sign in again.' };
+  }
+
+  const challenge = await getActiveMfaChallenge(rawChallengeToken);
+  if (!challenge) {
+    await clearMfaChallengeCookie();
+    return { success: false, error: 'Your sign-in session expired. Please sign in again.' };
+  }
+
+  const user = await findUserById(challenge.userId);
+  if (!user || !user.isActive || user.role !== 'student') {
+    await clearMfaChallengeCookie();
+    return { success: false, error: 'Account is inactive or unavailable.' };
+  }
+
+  const policy = await getMfaPolicySettings();
+  const plan = resolveStudentMfaPolicyMethods(policy, false);
+  if (!plan.methods.includes('email_otp')) {
+    return { success: false, error: 'Email OTP verification is not enabled by policy.' };
+  }
+
+  const clientIp = await getActionClientIp();
+  const rateCheck = await checkMfaEmailOtpSendRateLimit(challenge.userId, clientIp);
+  if (!rateCheck.allowed) {
+    return { success: false, error: 'Too many email code requests. Please wait a few minutes.' };
+  }
+
+  const res = await issueMfaEmailOtp({
+    rawChallengeToken,
+    email: user.email,
+    name: user.name,
+  });
+  if (!res.success) {
+    return {
+      success: false,
+      cooldownSeconds: res.cooldownSeconds,
+      error: res.error || 'Unable to send verification email right now.',
+    };
+  }
+
+  await safeLogAudit(user.id, 'USER_MFA_EMAIL_OTP_SENT', 'User', user.id, { channel: 'email_otp' });
+  return { success: false, mfaRequired: true, emailOtpSent: true };
+}
+
+/**
+ * Verify a 6-digit Email OTP and create the authenticated session.
+ */
+export async function verifyMfaEmailOtpAction(
+  prevState: AuthActionResult | null,
+  formData: FormData
+): Promise<AuthActionResult> {
+  void prevState;
+  const otpCode = formData.get('otpCode')?.toString().trim() || '';
+  const requestedRedirect = sanitizeRedirectPath(formData.get('redirectTo')?.toString());
+
+  const rawChallengeToken = await getMfaChallengeCookie();
+  if (!rawChallengeToken) {
+    return { success: false, error: 'Your sign-in session expired. Please sign in again.' };
+  }
+
+  const challenge = await getActiveMfaChallenge(rawChallengeToken);
+  if (!challenge) {
+    await clearMfaChallengeCookie();
+    return { success: false, error: 'Your sign-in session expired. Please sign in again.' };
+  }
+
+  const clientIp = await getActionClientIp();
+  const rateCheck = await checkMfaVerifyRateLimit(challenge.userId, clientIp);
+  if (!rateCheck.allowed) {
+    return { success: false, error: 'Too many verification attempts. Please wait a few minutes.' };
+  }
+
+  const result = await verifyMfaEmailOtp({ rawChallengeToken, otpCode });
+  if (!result.success || !result.userId) {
+    if (result.locked) {
+      await clearMfaChallengeCookie();
+    }
+    return { success: false, error: result.error || 'Invalid verification code.' };
+  }
+
+  const user = await findUserById(result.userId);
+  if (!user || !user.isActive) {
+    await clearMfaChallengeCookie();
+    return { success: false, error: 'Account is inactive or unavailable.' };
+  }
+
+  await clearMfaChallengeCookie();
+  await createSession(user);
+  await safeLogAudit(user.id, 'USER_MFA_VERIFIED', 'User', user.id, { method: 'email_otp' });
+  await safeLogAudit(user.id, 'USER_LOGIN', 'User', user.id, { role: user.role, mfa: 'email_otp' });
+
+  return {
+    success: true,
+    redirectTo: resolveDefaultRedirect(user.role, requestedRedirect),
+  };
 }
 
 function resolveDefaultRedirect(role: UserRole, requestedRedirect: string | null): string {
@@ -463,27 +635,11 @@ export async function registerAction(
     }
   }).catch(() => {});
 
-  const mandatoryMfa = process.env.REQUIRE_MANDATORY_MFA === 'true';
   const schemaReady = await isSingleSessionMfaSchemaReady();
-  if (mandatoryMfa && schemaReady) {
+  if (schemaReady) {
     try {
-      const challenge = await createMfaChallenge({
-        userId: newUser.id,
-        purpose: 'LOGIN_ENROLL',
-        ttlSeconds: 600,
-      });
-      const enrollment = await prepareMfaEnrollment({
-        userId: newUser.id,
-        email: newUser.email,
-      });
-      await setMfaChallengeCookie(challenge.rawToken);
-      return {
-        success: false,
-        mfaRequired: true,
-        mfaSetupRequired: true,
-        otpAuthUri: enrollment.otpAuthUri,
-        manualKey: enrollment.manualKey,
-      };
+      const mfaRes = await initiateStudentDualMfaChallenge(newUser, false);
+      if (mfaRes) return mfaRes;
     } catch {
       await clearMfaChallengeCookie();
       return {
