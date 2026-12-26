@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { refundOrderAction } from '@/app/actions/admin';
 import type { AdminRefundRow } from '@/lib/admin/admin-queries';
@@ -12,14 +13,24 @@ interface EligibleOrderOption {
   finalAmount: number;
 }
 
+interface PaginationSummary {
+  page: number;
+  totalPages: number;
+  total: number;
+}
+
 interface AdminRefundsClientProps {
   refunds: AdminRefundRow[];
+  refundsPagination?: PaginationSummary;
   eligibleOrders: EligibleOrderOption[];
+  eligibleOrdersPagination?: PaginationSummary;
 }
 
 export function AdminRefundsClient({
   refunds,
+  refundsPagination,
   eligibleOrders,
+  eligibleOrdersPagination,
 }: AdminRefundsClientProps) {
   const router = useRouter();
   const [selectedOrderId, setSelectedOrderId] = useState(eligibleOrders[0]?.id || '');
@@ -57,10 +68,10 @@ export function AdminRefundsClient({
         onSubmit={handleRefund}
         className="rounded-2xl bg-white border border-[#E3ECEA] p-5 shadow-2xs space-y-4"
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-bold text-[#111817]">Process Order Refund</h2>
           <span className="font-mono text-[11px] text-[#586765]">
-            Eligible Completed Orders: {eligibleOrders.length}
+            Eligible Completed Orders: {eligibleOrdersPagination?.total ?? eligibleOrders.length}
           </span>
         </div>
         {eligibleOrders.length === 0 ? (
@@ -94,6 +105,31 @@ export function AdminRefundsClient({
             >
               {submitting ? 'Processing...' : 'Issue Refund'}
             </button>
+          </div>
+        )}
+        {eligibleOrdersPagination && eligibleOrdersPagination.totalPages > 1 && (
+          <div className="flex items-center justify-between text-xs text-[#586765] pt-1">
+            <span className="font-mono">
+              Eligible orders page {eligibleOrdersPagination.page} of {eligibleOrdersPagination.totalPages}
+            </span>
+            <div className="flex items-center gap-2">
+              {eligibleOrdersPagination.page > 1 && (
+                <Link
+                  href={`/admin/refunds?page=${refundsPagination?.page || 1}&ordersPage=${eligibleOrdersPagination.page - 1}`}
+                  className="px-2.5 py-1 rounded-md border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] font-semibold text-[#111817]"
+                >
+                  &larr; Prev Orders
+                </Link>
+              )}
+              {eligibleOrdersPagination.page < eligibleOrdersPagination.totalPages && (
+                <Link
+                  href={`/admin/refunds?page=${refundsPagination?.page || 1}&ordersPage=${eligibleOrdersPagination.page + 1}`}
+                  className="px-2.5 py-1 rounded-md border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] font-semibold text-[#111817]"
+                >
+                  More Orders &rarr;
+                </Link>
+              )}
+            </div>
           </div>
         )}
         {feedback && (
@@ -148,6 +184,42 @@ export function AdminRefundsClient({
           </tbody>
         </table>
       </div>
+
+      {refundsPagination && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#586765]">
+          <span className="font-mono">
+            Showing {refunds.length} of {refundsPagination.total} refunds • Page {refundsPagination.page} of {refundsPagination.totalPages}
+          </span>
+          {refundsPagination.totalPages > 1 && (
+            <div className="flex items-center gap-2">
+              {refundsPagination.page > 1 ? (
+                <Link
+                  href={`/admin/refunds?page=${refundsPagination.page - 1}&ordersPage=${eligibleOrdersPagination?.page || 1}`}
+                  className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] font-semibold text-[#111817]"
+                >
+                  &larr; Previous
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-[#F8FAFA] text-[#9AA8A6]">
+                  &larr; Previous
+                </span>
+              )}
+              {refundsPagination.page < refundsPagination.totalPages ? (
+                <Link
+                  href={`/admin/refunds?page=${refundsPagination.page + 1}&ordersPage=${eligibleOrdersPagination?.page || 1}`}
+                  className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] font-semibold text-[#111817]"
+                >
+                  Next &rarr;
+                </Link>
+              ) : (
+                <span className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-[#F8FAFA] text-[#9AA8A6]">
+                  Next &rarr;
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

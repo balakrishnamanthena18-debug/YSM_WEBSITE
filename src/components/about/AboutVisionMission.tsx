@@ -44,7 +44,7 @@ export function AboutVisionMission() {
                 <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#176B68]">
                   {vision.label}
                 </span>
-                <span className="font-mono text-xs text-[#586765]/60">
+                <span className="font-mono text-xs text-[#586765]">
                   REF: 03.1
                 </span>
               </div>
@@ -66,7 +66,7 @@ export function AboutVisionMission() {
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
                 <span>Global Technology Standard</span>
               </div>
-              <span className="font-mono text-[11px] text-[#586765]/60 uppercase tracking-wider">EST. HYDERABAD</span>
+              <span className="font-mono text-[11px] text-[#586765] uppercase tracking-wider">EST. HYDERABAD</span>
             </div>
           </div>
 
@@ -78,7 +78,7 @@ export function AboutVisionMission() {
                 <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#176B68]">
                   {mission.label}
                 </span>
-                <span className="font-mono text-xs text-[#586765]/60">
+                <span className="font-mono text-xs text-[#586765]">
                   REF: 03.2
                 </span>
               </div>
@@ -100,7 +100,7 @@ export function AboutVisionMission() {
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
                 <span>Practitioner Mentorship</span>
               </div>
-              <span className="font-mono text-[11px] text-[#586765]/60 uppercase tracking-wider">ISO 9001:2015</span>
+              <span className="font-mono text-[11px] text-[#586765] uppercase tracking-wider">ISO 9001:2015</span>
             </div>
           </div>
         </div>

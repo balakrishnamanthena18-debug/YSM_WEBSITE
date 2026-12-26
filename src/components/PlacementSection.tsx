@@ -10,6 +10,8 @@ interface PlacementSectionProps {
   initialTotal: number;
 }
 
+const AUTO_ADVANCE_MS = 5000;
+
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
@@ -34,8 +36,9 @@ function SlideImage({
 
   if (errored || !src) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-[#EAECEF] text-[#102B46] text-3xl font-semibold tracking-tight">
-        {initials || 'YSM'}
+      <div className="w-full h-full flex flex-col items-center justify-center bg-[#EAECEF] text-[#102B46]">
+        <span className="text-3xl font-bold tracking-tight">{initials || 'YSM'}</span>
+        <span className="mt-1 text-[11px] font-medium text-[#586765]">Verified Graduate</span>
       </div>
     );
   }
@@ -45,7 +48,7 @@ function SlideImage({
       src={src}
       alt={alt}
       fill
-      sizes="(max-width: 1024px) 100vw, 590px"
+      sizes="(max-width: 768px) 100vw, 440px"
       className="object-cover object-top"
       onError={() => setErrored(true)}
     />
@@ -74,13 +77,25 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
   const [items, setItems] = useState<PublicPlacementProfile[]>(initialItems);
   const [total, setTotal] = useState<number>(initialTotal);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isInViewport, setIsInViewport] = useState(true);
+  const [isTabVisible, setIsTabVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const touchStartX = useRef<number | null>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
+
+  // Sync when server-rendered props update after admin revalidation
+  useEffect(() => {
+    setItems(initialItems);
+    setTotal(initialTotal);
+    setActiveIndex((prev) =>
+      initialItems.length > 0 ? Math.min(prev, initialItems.length - 1) : 0
+    );
+  }, [initialItems, initialTotal]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -91,9 +106,33 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
     return () => mq.removeEventListener('change', update);
   }, []);
 
+  // Stop timer when tab is hidden
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onVisChange = () => setIsTabVisible(document.visibilityState === 'visible');
+    onVisChange();
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => document.removeEventListener('visibilitychange', onVisChange);
+  }, []);
+
+  // Stop timer when carousel is scrolled out of view
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || !sliderRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsInViewport(entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(sliderRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   const count = items.length;
   const hasMultiple = count > 1;
   const hasMoreToLoad = items.length < total;
+  const isPaused = isHovered || isFocused || !isInViewport || !isTabVisible;
 
   const goNext = useCallback(() => {
     if (count <= 1) return;
@@ -105,13 +144,14 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
     setActiveIndex((prev) => (prev - 1 + count) % count);
   }, [count]);
 
+  // Automatic 5-second advance; resets cleanly whenever activeIndex changes manually
   useEffect(() => {
     if (!hasMultiple || isPaused || prefersReducedMotion) return;
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % count);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, [hasMultiple, isPaused, prefersReducedMotion, count]);
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [hasMultiple, isPaused, prefersReducedMotion, count, activeIndex]);
 
   const handleLoadAll = async () => {
     if (!hasMoreToLoad || loadingMore) return;
@@ -163,12 +203,20 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
     if (!hasMultiple) return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      setIsPaused(true);
       goNext();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      setIsPaused(true);
       goPrev();
+    }
+  };
+
+  const handleFocusCapture = () => {
+    setIsFocused(true);
+  };
+
+  const handleBlurCapture = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!sliderRef.current?.contains(e.relatedTarget as Node | null)) {
+      setIsFocused(false);
     }
   };
 
@@ -182,22 +230,23 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
     const delta = endX - touchStartX.current;
     touchStartX.current = null;
     if (Math.abs(delta) >= 40) {
-      setIsPaused(true);
       if (delta < 0) goNext();
       else goPrev();
     }
   };
 
+  const active = items[activeIndex] || items[0];
+
   return (
     <section
       id="placements"
-      className="py-16 sm:py-20 bg-[#FAF8F4] border-y border-[#E3ECEA]"
+      className="py-16 sm:py-20 bg-[#FAF8F4] border-y border-[#E3ECEA] overflow-x-hidden"
       aria-labelledby="placements-heading"
     >
       <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* LEFT COLUMN — Placement Storytelling (~43% -> 5 of 12 cols) */}
-          <div className="lg:col-span-5 space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* LEFT COLUMN — Editorial Storytelling */}
+          <div className="lg:col-span-6 space-y-5">
             <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#176B68]">
               CAREERS &amp; STUDENT SUCCESS
             </span>
@@ -209,7 +258,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
               Where learning becomes opportunity.
             </h2>
 
-            <p className="text-[15.5px] text-[#475569] leading-relaxed">
+            <p className="text-[15.5px] text-[#475569] leading-relaxed max-w-[520px]">
               At YSM Infotech, practical training goes beyond the classroom. We help learners build
               industry-relevant skills, gain confidence and prepare for meaningful career
               opportunities.
@@ -248,25 +297,25 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
             )}
           </div>
 
-          {/* RIGHT COLUMN — Editorial Candidate Slider (~57% -> 7 of 12 cols, max 590px) */}
+          {/* RIGHT COLUMN — Compact Editorial Student Success Card (max 440px) */}
           <div
             ref={sliderRef}
             id="placement-slider"
             tabIndex={hasMultiple ? 0 : -1}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-            onFocus={() => setIsPaused(true)}
-            onBlur={() => setIsPaused(false)}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onFocusCapture={handleFocusCapture}
+            onBlurCapture={handleBlurCapture}
             onKeyDown={handleKeyDown}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="lg:col-span-7 focus:outline-hidden"
+            className="lg:col-span-6 focus:outline-hidden"
             aria-roledescription={hasMultiple ? 'carousel' : undefined}
             aria-label="Student placement stories"
           >
             {count === 0 ? (
-              <div className="max-w-[590px] w-full lg:ml-auto rounded-[10px] border border-[#E3ECEA] bg-[#F3F1EC] px-7 py-10 sm:px-9 sm:py-12 flex flex-col justify-center">
-                <div className="w-9 h-9 rounded-lg border border-[#D4E2E0] bg-white flex items-center justify-center text-[#176B68] mb-4">
+              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-[#E3ECEA] bg-white px-7 py-10 sm:px-8 sm:py-11 shadow-xs flex flex-col justify-center">
+                <div className="w-9 h-9 rounded-lg border border-[#D4E2E0] bg-[#FAF8F4] flex items-center justify-center text-[#176B68] mb-4">
                   <svg
                     className="w-4 h-4"
                     viewBox="0 0 24 24"
@@ -289,9 +338,9 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                 </p>
               </div>
             ) : (
-              <div className="max-w-[590px] w-full lg:ml-auto">
-                {/* Editorial Photograph Frame (4:3, subtle 10px radius, no oversized card wrapper) */}
-                <div className="overflow-hidden rounded-[10px] border border-[#E3ECEA]/90 bg-[#EAECEF]">
+              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-[#E3ECEA] bg-white shadow-xs overflow-hidden">
+                {/* Controlled 4:3 Photograph Viewport */}
+                <div className="relative overflow-hidden bg-[#EAECEF]">
                   <div
                     className={`flex ${
                       prefersReducedMotion ? '' : 'transition-transform duration-500 ease-out'
@@ -303,7 +352,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                         <div className="relative w-full aspect-[4/3] bg-[#EAECEF]">
                           <SlideImage
                             src={profile.candidateImageUrl}
-                            alt={profile.candidateName}
+                            alt={`${profile.candidateName} — ${profile.jobTitle} at ${profile.companyName}`}
                             candidateName={profile.candidateName}
                           />
                         </div>
@@ -312,92 +361,89 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                   </div>
                 </div>
 
-                {/* Compact Caption Area Immediately Below Photograph */}
-                {(() => {
-                  const active = items[activeIndex] || items[0];
-                  return (
-                    <div className="mt-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
-                      <div className="min-w-0">
-                        <h3 className="text-lg font-bold text-[#071B1C] tracking-tight leading-snug truncate">
+                {/* Refined Caption Block (fixed layout to prevent shifts) */}
+                {active && (
+                  <div className="p-5 sm:p-6">
+                    <div className="min-h-[82px] flex flex-col justify-between">
+                      <div>
+                        <h3 className="text-[17px] sm:text-lg font-bold text-[#071B1C] tracking-tight leading-snug truncate">
                           {active.candidateName}
                         </h3>
-                        <p className="text-sm font-semibold text-[#176B68] mt-0.5">
+                        <p className="text-sm font-semibold text-[#176B68] mt-0.5 truncate">
                           {active.jobTitle}
                         </p>
-                        <p className="text-xs text-[#586765] mt-1">
+                      </div>
+
+                      <div className="mt-3 pt-3 border-t border-[#F0F4F3] flex items-center justify-between gap-3">
+                        <span className="text-xs text-[#586765] truncate">
                           {active.courseTitle} &middot; Class of {active.placementYear}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0 sm:pt-0.5">
-                        <CompanyLogo
-                          src={active.companyLogoUrl}
-                          companyName={active.companyName}
-                        />
-                        <span className="text-sm font-medium text-[#102B46]">
-                          {active.companyName}
                         </span>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <CompanyLogo
+                            src={active.companyLogoUrl}
+                            companyName={active.companyName}
+                          />
+                          <span className="text-xs font-semibold text-[#102B46] truncate max-w-[130px]">
+                            {active.companyName}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  );
-                })()}
 
-                {/* Minimal Navigation Controls Below Caption (hidden when count === 1) */}
-                {hasMultiple && (
-                  <div className="mt-4 pt-3.5 border-t border-[#E3ECEA] flex items-center justify-between">
-                    <span className="text-xs font-mono font-medium text-[#586765] tabular-nums">
-                      {pad2(activeIndex + 1)} / {pad2(count)}
-                    </span>
+                    {/* Discreet Progress & Navigation Bar (hidden for single story) */}
+                    {hasMultiple && (
+                      <div className="mt-4 pt-3.5 border-t border-[#E3ECEA] flex items-center justify-between gap-3">
+                        <span className="text-[11px] font-mono font-semibold text-[#586765] tabular-nums">
+                          {pad2(activeIndex + 1)} / {pad2(count)}
+                        </span>
 
-                    <div className="flex items-center gap-1.5" role="tablist" aria-label="Slide pagination">
-                      {items.map((p, idx) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={idx === activeIndex}
-                          aria-label={`View placement story ${idx + 1}`}
-                          onClick={() => {
-                            setIsPaused(true);
-                            setActiveIndex(idx);
-                          }}
-                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                            idx === activeIndex
-                              ? 'w-5 bg-[#102B46]'
-                              : 'w-1.5 bg-[#CBD5E1] hover:bg-[#94A3B8]'
-                          }`}
-                        />
-                      ))}
-                    </div>
+                        <div
+                          className="flex items-center gap-1.5"
+                          role="tablist"
+                          aria-label="Placement story slides"
+                        >
+                          {items.map((p, idx) => (
+                            <button
+                              key={p.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={idx === activeIndex}
+                              aria-label={`View placement story ${idx + 1}`}
+                              onClick={() => setActiveIndex(idx)}
+                              className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                                idx === activeIndex
+                                  ? 'w-5 bg-[#176B68]'
+                                  : 'w-1.5 bg-[#CBD5E1] hover:bg-[#94A3B8]'
+                              }`}
+                            />
+                          ))}
+                        </div>
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsPaused(true);
-                          goPrev();
-                        }}
-                        aria-label="Previous placement story"
-                        className="w-8 h-8 rounded-full border border-[#D4E2E0] bg-white flex items-center justify-center text-[#102B46] hover:border-[#102B46] transition-colors cursor-pointer"
-                      >
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M15 18l-6-6 6-6" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsPaused(true);
-                          goNext();
-                        }}
-                        aria-label="Next placement story"
-                        className="w-8 h-8 rounded-full border border-[#D4E2E0] bg-white flex items-center justify-center text-[#102B46] hover:border-[#102B46] transition-colors cursor-pointer"
-                      >
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M9 18l6-6-6-6" />
-                        </svg>
-                      </button>
-                    </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={goPrev}
+                            aria-label="Previous placement story"
+                            className="w-8 h-8 rounded-full border border-[#D4E2E0] bg-white flex items-center justify-center text-[#102B46] hover:border-[#176B68] hover:text-[#176B68] transition-colors cursor-pointer"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M15 18l-6-6 6-6" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={goNext}
+                            aria-label="Next placement story"
+                            className="w-8 h-8 rounded-full border border-[#D4E2E0] bg-white flex items-center justify-center text-[#102B46] hover:border-[#176B68] hover:text-[#176B68] transition-colors cursor-pointer"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M9 18l6-6-6-6" />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

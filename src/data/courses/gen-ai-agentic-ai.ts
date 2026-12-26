@@ -2,7 +2,7 @@ import { DetailedCourse } from './types';
 
 export const genAiAgenticCourse: DetailedCourse = {
   "slug": "gen-ai-agentic-ai",
-  "title": "Gen AI & Agentic AI",
+  "title": "Gen AI with Agentic AI",
   "rating": "4.5",
   "level": "Medium",
   "duration": "12 Weeks",

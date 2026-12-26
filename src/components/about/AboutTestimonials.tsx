@@ -63,7 +63,7 @@ export function AboutTestimonials() {
                     <h3 className="text-sm font-bold text-[#111817]">
                       {t.author}
                     </h3>
-                    <p className="font-mono text-[11px] text-[#586765]/60">
+                    <p className="font-mono text-[11px] text-[#586765]">
                       ALUMNI VERIFIED
                     </p>
                   </div>

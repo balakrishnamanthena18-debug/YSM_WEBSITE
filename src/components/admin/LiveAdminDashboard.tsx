@@ -97,7 +97,7 @@ export function LiveAdminDashboard({
   }, []);
 
   // Adaptive Polling Lifecycle:
-  // - Runs every 5s while the tab is active/visible
+  // - Runs every 30s while the tab is active/visible
   // - Pauses immediately when the tab is hidden
   // - Immediately triggers a fresh fetch when the tab becomes visible again
   useEffect(() => {
@@ -111,7 +111,7 @@ export function LiveAdminDashboard({
         if (!document.hidden && !isFetchingRef.current) {
           fetchLatestStats();
         }
-      }, 5000);
+      }, 30000);
     };
 
     const handleVisibilityChange = () => {

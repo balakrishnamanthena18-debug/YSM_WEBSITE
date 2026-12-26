@@ -1,7 +1,8 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
-import { getAllCourses } from '@/lib/db';
+import { getAllCourses, getLiveBatches } from '@/lib/db';
+import { filterAndOrderApprovedCourses } from '@/lib/catalog/approved-courses';
 import { getAdminEnrollmentsList } from '@/lib/admin/admin-queries';
 import { AdminPageShell } from '@/components/admin/AdminPageShell';
 import { AdminEnrollmentsClient } from '@/components/admin/AdminEnrollmentsClient';
@@ -14,20 +15,37 @@ export default async function AdminEnrollmentsPage() {
   if (session.user.role === 'instructor') redirect('/admin/courses');
   if (session.user.role !== 'admin') redirect('/learning');
 
-  const [enrollments, courses] = await Promise.all([
+  const [enrollments, courses, batches] = await Promise.all([
     getAdminEnrollmentsList(),
     getAllCourses(),
+    getLiveBatches(),
   ]);
+
+  const approvedCourses = filterAndOrderApprovedCourses(courses);
 
   return (
     <AdminPageShell
       eyebrow="Operations • Access Control"
       title="Enrollments & Access"
-      description="View active and revoked course entitlements, grant manual access, or revoke student enrollments."
+      description="View active and revoked course entitlements, grant manual E-Learning or Live Training access, or revoke student enrollments."
     >
       <AdminEnrollmentsClient
         initialEnrollments={enrollments}
-        courses={courses.map((c) => ({ id: c.id, title: c.title }))}
+        courses={approvedCourses.map((c) => ({
+          id: c.id,
+          title: c.title,
+          deliveryType: c.deliveryType,
+          supportsELearning: c.supportsELearning ?? c.deliveryType === 'RECORDED_SELF_PACED',
+          supportsLiveTraining: c.supportsLiveTraining ?? c.deliveryType === 'LIVE_INSTRUCTOR_LED',
+        }))}
+        batches={batches.map((b) => ({
+          id: b.id,
+          courseId: b.courseId,
+          batchCode: b.batchCode,
+          title: b.title,
+          scheduleDescription: b.scheduleDescription,
+          status: b.status,
+        }))}
       />
     </AdminPageShell>
   );

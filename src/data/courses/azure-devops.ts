@@ -2,7 +2,7 @@ import { DetailedCourse } from './types';
 
 export const azureDevopsCourse: DetailedCourse = {
   "slug": "azure-devops",
-  "title": "Azure Devops",
+  "title": "Azure DevOps",
   "rating": "4.5",
   "level": "Medium",
   "duration": "12 Weeks",

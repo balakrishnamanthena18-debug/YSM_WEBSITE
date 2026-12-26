@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Course, Enrollment, LiveBatch } from '@/lib/db/schema';
+import type { CourseLifecycleState } from '@/lib/learning/course-lifecycle';
 
 export interface EnrolledProgramItem {
   enrollment: Enrollment;
@@ -12,6 +13,8 @@ export interface EnrolledProgramItem {
   totalLessons?: number;
   completedLessons?: number;
   completionPercentage?: number;
+  lifecycleState?: CourseLifecycleState;
+  ctaLabel?: 'Start Learning' | 'Continue Learning' | 'View Completed Course';
 }
 
 interface MyLearningTabsViewProps {
@@ -21,8 +24,12 @@ interface MyLearningTabsViewProps {
 export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
   const [activeTab, setActiveTab] = useState<'all' | 'live' | 'recorded'>('all');
 
-  const liveItems = items.filter((i) => i.course.deliveryType === 'LIVE_INSTRUCTOR_LED');
-  const recordedItems = items.filter((i) => i.course.deliveryType === 'RECORDED_SELF_PACED');
+  const liveItems = items.filter(
+    (i) => (i.enrollment.deliveryType || i.course.deliveryType) === 'LIVE_INSTRUCTOR_LED'
+  );
+  const recordedItems = items.filter(
+    (i) => (i.enrollment.deliveryType || i.course.deliveryType) === 'RECORDED_SELF_PACED'
+  );
 
   const displayedItems =
     activeTab === 'live'
@@ -112,8 +119,20 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-left items-stretch">
-          {displayedItems.map(({ course, batch, attendanceRate, totalLessons, completedLessons, completionPercentage }) => {
-            const isLive = course.deliveryType === 'LIVE_INSTRUCTOR_LED';
+          {displayedItems.map(({ enrollment, course, batch, attendanceRate, totalLessons, completedLessons, completionPercentage, lifecycleState, ctaLabel }) => {
+            const isLive = (enrollment.deliveryType || course.deliveryType) === 'LIVE_INSTRUCTOR_LED';
+            const isCompleted =
+              lifecycleState === 'COMPLETED' ||
+              lifecycleState === 'CERTIFICATE_PENDING' ||
+              lifecycleState === 'CERTIFICATE_ISSUED' ||
+              (completionPercentage || 0) >= 100;
+            const resolvedCta =
+              ctaLabel ||
+              (isCompleted
+                ? 'View Completed Course'
+                : (completionPercentage || 0) > 0
+                  ? 'Continue Learning'
+                  : 'Start Learning');
 
             return (
               <div
@@ -194,12 +213,21 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-[#E3ECEA] overflow-hidden">
                         <div
-                          className="h-full bg-indigo-600 rounded-full transition-all duration-300"
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            isCompleted ? 'bg-emerald-600' : 'bg-indigo-600'
+                          }`}
                           style={{ width: `${completionPercentage || 0}%` }}
                         />
                       </div>
-                      <div className="text-[10.5px] font-mono text-[#8A9795]">
-                        Access: Lifetime On-Demand
+                      <div className="flex items-center justify-between gap-2 text-[10.5px] font-mono">
+                        <span className="text-[#8A9795]">Access: Lifetime On-Demand</span>
+                        {lifecycleState === 'CERTIFICATE_ISSUED' ? (
+                          <span className="text-emerald-700 font-bold">Certificate Issued</span>
+                        ) : lifecycleState === 'CERTIFICATE_PENDING' ? (
+                          <span className="text-amber-700 font-bold">Completed &bull; Cert Pending</span>
+                        ) : isCompleted ? (
+                          <span className="text-emerald-700 font-bold">Completed</span>
+                        ) : null}
                       </div>
                     </div>
                   )}
@@ -229,17 +257,35 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
                       </span>
                     )
                   ) : (
-                    <Link
-                      href={`/learning/courses/${course.id}`}
-                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs"
-                    >
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-                        <polygon points="5 3 19 12 5 21 5 3" />
-                      </svg>
-                      <span>
-                        {(completionPercentage || 0) > 0 ? 'Resume Video' : 'Start Course'}
-                      </span>
-                    </Link>
+                    <div className="space-y-2">
+                      <Link
+                        href={`/learning/courses/${course.id}`}
+                        className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs text-white transition-colors shadow-xs ${
+                          isCompleted
+                            ? 'bg-[#102B46] hover:bg-[#173A5E]'
+                            : 'bg-[#176B68] hover:bg-[#104E4D]'
+                        }`}
+                      >
+                        {isCompleted ? (
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        ) : (
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                          </svg>
+                        )}
+                        <span>{resolvedCta}</span>
+                      </Link>
+                      {lifecycleState === 'CERTIFICATE_ISSUED' && (
+                        <Link
+                          href="/learning/certificates"
+                          className="w-full inline-flex items-center justify-center py-2 px-4 rounded-xl font-semibold text-xs text-[#176B68] bg-[#EBF7F5] hover:bg-[#DDF2EE] transition-colors"
+                        >
+                          View Certificate
+                        </Link>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>

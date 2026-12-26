@@ -100,7 +100,7 @@ function StatItem({
           <span className={`w-1.5 h-1.5 rounded-full ${config.dotBg}`} />
           <span>{metric.categoryLabel}</span>
         </span>
-        <span className="text-[11px] font-mono text-[#586765]/70 uppercase tracking-wider">
+        <span className="text-[11px] font-mono text-[#586765] uppercase tracking-wider">
           {config.subtext}
         </span>
       </div>

@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
-import { getAdminDashboardStats, getAllUsers, getAllCourses } from '@/lib/db';
+import { getAdminDashboardStats, getAllCourses } from '@/lib/db';
 import { getAcquisitionAndPaymentOverview } from '@/lib/admin/lifecycle-analytics';
 import { LiveAdminDashboard } from '@/components/admin/LiveAdminDashboard';
 
@@ -28,9 +28,8 @@ export default async function AdminDashboardPage() {
     redirect('/learning');
   }
 
-  const [stats, users, courses, lifecycleOverview] = await Promise.all([
+  const [stats, courses, lifecycleOverview] = await Promise.all([
     getAdminDashboardStats(),
-    getAllUsers(),
     getAllCourses(),
     getAcquisitionAndPaymentOverview(),
   ]);
@@ -38,7 +37,6 @@ export default async function AdminDashboardPage() {
   return (
     <LiveAdminDashboard
       initialStats={stats}
-      initialUsers={users}
       initialCourses={courses}
       initialLifecycleOverview={lifecycleOverview}
     />

@@ -1,25 +1,37 @@
 import React from 'react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
-import { getAllOrders, getAllUsers } from '@/lib/db';
+import { getOrdersPage, getOrdersSummary } from '@/lib/db';
 
 export const metadata = {
   title: 'Orders & Revenue | YSM Admin LMS',
   description: 'Track e-commerce course orders, payment transactions, and enrollment fulfillments.',
 };
 
-export default async function AdminOrdersPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ page?: string }>;
+}) {
   const session = await getSession();
   if (!session || session.user.role !== 'admin') {
     redirect('/admin/courses');
   }
 
-  const orders = await getAllOrders();
-  const users = await getAllUsers();
+  const resolvedParams = searchParams ? await searchParams : {};
+  const requestedPage = Math.max(1, Number.parseInt(resolvedParams.page || '1', 10) || 1);
+  const pageSize = 25;
 
-  const totalRevenue = orders
-    .filter((o) => o.status === 'completed')
-    .reduce((sum, o) => sum + o.totalAmount, 0);
+  const [summary, ordersPage] = await Promise.all([
+    getOrdersSummary(),
+    getOrdersPage({ page: requestedPage, pageSize }),
+  ]);
+
+  const orders = ordersPage.items;
+  const totalRevenue = summary.totalRevenue;
 
   return (
     <div className="p-6 sm:p-8 space-y-6">
@@ -74,7 +86,6 @@ export default async function AdminOrdersPage() {
               </tr>
             ) : (
               orders.map((order) => {
-                const customer = users.find((u) => u.id === order.studentId);
                 return (
                   <tr key={order.id} className="hover:bg-[#F8FAFA] transition-colors">
                     <td className="py-4 px-4">
@@ -92,10 +103,10 @@ export default async function AdminOrdersPage() {
 
                     <td className="py-4 px-4">
                       <div className="font-bold text-[#111817]">
-                        {order.studentName || customer?.name || 'Guest Student'}
+                        {order.studentName || 'Guest Student'}
                       </div>
                       <div className="text-[11px] font-mono text-[#586765]">
-                        {order.studentEmail || customer?.email}
+                        {order.studentEmail}
                       </div>
                     </td>
 
@@ -137,6 +148,41 @@ export default async function AdminOrdersPage() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Pagination Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#586765]">
+        <div className="font-mono">
+          Showing {orders.length} of {ordersPage.total} orders • Page {ordersPage.page} of {ordersPage.totalPages}
+        </div>
+        {ordersPage.totalPages > 1 && (
+          <div className="flex items-center gap-2">
+            {ordersPage.page > 1 ? (
+              <Link
+                href={`/admin/orders?page=${ordersPage.page - 1}`}
+                className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] font-semibold text-[#111817]"
+              >
+                &larr; Previous
+              </Link>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-[#F8FAFA] text-[#9AA8A6]">
+                &larr; Previous
+              </span>
+            )}
+            {ordersPage.page < ordersPage.totalPages ? (
+              <Link
+                href={`/admin/orders?page=${ordersPage.page + 1}`}
+                className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] font-semibold text-[#111817]"
+              >
+                Next &rarr;
+              </Link>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-[#F8FAFA] text-[#9AA8A6]">
+                Next &rarr;
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

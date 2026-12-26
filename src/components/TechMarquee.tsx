@@ -260,24 +260,19 @@ export const TECH_LOGOS: TechLogoItem[] = [
 export function TechMarquee() {
   return (
     <div
-      className="relative w-full overflow-hidden select-none group py-4 sm:py-4.5 border-y border-white/15 bg-[#102B46]"
+      className="relative w-full overflow-hidden select-none group py-3.5 sm:py-4 border-b border-white/15 bg-[#08465F]"
       aria-label="Industry-Relevant Technologies Marquee"
     >
-      {/* Subtle Top Teal Accent Hairline */}
-      <div
-        className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#168C83]/70 to-transparent"
-        aria-hidden="true"
-      />
 
       {/* Left Gradient Edge Mask */}
       <div
-        className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-r from-[#102B46] to-transparent z-10"
+        className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-r from-[#08465F] to-transparent z-10"
         aria-hidden="true"
       />
 
       {/* Right Gradient Edge Mask */}
       <div
-        className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-l from-[#102B46] to-transparent z-10"
+        className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-l from-[#08465F] to-transparent z-10"
         aria-hidden="true"
       />
 
@@ -294,7 +289,7 @@ export function TechMarquee() {
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-white/95 p-1 shadow-2xs shrink-0">
                 {tech.renderIcon()}
               </span>
-              <span className="text-[13.5px] font-semibold tracking-tight text-white group-hover/item:text-[#5BC4CC] transition-colors whitespace-nowrap">
+              <span className="text-[13.5px] font-semibold tracking-tight text-white group-hover/item:text-[#22D3EE] transition-colors whitespace-nowrap">
                 {tech.name}
               </span>
             </div>
@@ -315,7 +310,7 @@ export function TechMarquee() {
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-white/95 p-1 shadow-2xs shrink-0">
                 {tech.renderIcon()}
               </span>
-              <span className="text-[13.5px] font-semibold tracking-tight text-white group-hover/item:text-[#5BC4CC] transition-colors whitespace-nowrap">
+              <span className="text-[13.5px] font-semibold tracking-tight text-white group-hover/item:text-[#22D3EE] transition-colors whitespace-nowrap">
                 {tech.name}
               </span>
             </div>

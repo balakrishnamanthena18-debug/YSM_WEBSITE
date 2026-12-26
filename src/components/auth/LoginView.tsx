@@ -12,6 +12,7 @@ import {
   verifyMfaRecoveryAction,
 } from '@/app/actions/auth';
 import { EmailOtpVerifyPanel } from '@/components/auth/EmailOtpVerifyPanel';
+import { RecoveryCodesSuccessCard } from '@/components/auth/RecoveryCodesSuccessCard';
 import { buildQrMatrix } from '@/lib/certificates/qr-svg';
 import { Container } from '@/components/ui/Container';
 
@@ -497,28 +498,13 @@ export function LoginView({ resetSuccess = false, sessionReplaced = false, redir
           )}
 
           {step === 'show_recovery_codes' && (
-            <div className="space-y-4">
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                Save these one-time recovery codes in a secure place. They are shown <strong>only once</strong> and can each be used once if you lose access to your authenticator app.
-              </div>
-              <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA] font-mono text-xs font-bold text-[#102B46] text-center">
-                {recoveryCodes.map((code) => (
-                  <div key={code} className="py-1.5 px-2 bg-white rounded border border-[#E3ECEA] select-all">
-                    {code}
-                  </div>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  router.push(pendingRedirect);
-                  router.refresh();
-                }}
-                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-sm cursor-pointer"
-              >
-                I Have Saved My Recovery Codes — Continue
-              </button>
-            </div>
+            <RecoveryCodesSuccessCard
+              recoveryCodes={recoveryCodes}
+              onContinue={() => {
+                router.push(pendingRedirect);
+                router.refresh();
+              }}
+            />
           )}
 
           {/* Quick Demo Access Switcher (Local Development & Testing Only) */}

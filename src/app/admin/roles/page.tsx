@@ -1,23 +1,30 @@
 import React from 'react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
-import { getAllUsers } from '@/lib/db';
+import { getUserRoleCounts, getUsersPage } from '@/lib/db';
 import { AdminPageShell } from '@/components/admin/AdminPageShell';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminRolesPage() {
+export default async function AdminRolesPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ page?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect('/login');
   if (session.user.role === 'instructor') redirect('/admin/courses');
   if (session.user.role !== 'admin') redirect('/learning');
 
-  const users = await getAllUsers();
-  const counts = {
-    admin: users.filter((u) => u.role === 'admin').length,
-    instructor: users.filter((u) => u.role === 'instructor').length,
-    student: users.filter((u) => u.role === 'student').length,
-  };
+  const resolvedParams = searchParams ? await searchParams : {};
+  const requestedPage = Math.max(1, Number.parseInt(resolvedParams.page || '1', 10) || 1);
+
+  const [counts, usersPage] = await Promise.all([
+    getUserRoleCounts(),
+    getUsersPage({ page: requestedPage, pageSize: 25 }),
+  ]);
+  const users = usersPage.items;
 
   return (
     <AdminPageShell
@@ -67,6 +74,40 @@ export default async function AdminRolesPage() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#586765]">
+        <div className="font-mono">
+          Showing {users.length} of {usersPage.total} users • Page {usersPage.page} of {usersPage.totalPages}
+        </div>
+        {usersPage.totalPages > 1 && (
+          <div className="flex items-center gap-2">
+            {usersPage.page > 1 ? (
+              <Link
+                href={`/admin/roles?page=${usersPage.page - 1}`}
+                className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] font-semibold text-[#111817]"
+              >
+                &larr; Previous
+              </Link>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-[#F8FAFA] text-[#9AA8A6]">
+                &larr; Previous
+              </span>
+            )}
+            {usersPage.page < usersPage.totalPages ? (
+              <Link
+                href={`/admin/roles?page=${usersPage.page + 1}`}
+                className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] font-semibold text-[#111817]"
+              >
+                Next &rarr;
+              </Link>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg border border-[#E3ECEA] bg-[#F8FAFA] text-[#9AA8A6]">
+                Next &rarr;
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </AdminPageShell>
   );

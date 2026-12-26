@@ -12,12 +12,17 @@ import {
 
 interface CouponsManagementViewProps {
   initialCoupons: Coupon[];
-  orders: Order[];
+  orders?: Order[];
+  discountSummary?: {
+    totalDiscountGiven: number;
+    couponOrdersCount: number;
+  };
 }
 
 export function CouponsManagementView({
   initialCoupons,
-  orders,
+  orders = [],
+  discountSummary,
 }: CouponsManagementViewProps) {
   const router = useRouter();
   const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
@@ -179,7 +184,9 @@ export function CouponsManagementView({
   const totalRedemptions = coupons.reduce((sum, c) => sum + (c.timesUsed || 0), 0);
   const activeCoupons = coupons.filter((c) => c.isActive).length;
   const couponOrders = orders.filter((o) => o.couponCode);
-  const totalDiscountGiven = couponOrders.reduce((sum, o) => sum + (o.discountAmount || 0), 0);
+  const totalDiscountGiven = discountSummary
+    ? discountSummary.totalDiscountGiven
+    : couponOrders.reduce((sum, o) => sum + (o.discountAmount || 0), 0);
 
   const filteredCoupons = coupons.filter((c) =>
     c.code.toLowerCase().includes(searchTerm.toLowerCase())

@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { requireAuth } from '@/lib/auth/session';
 import { getStudentLiveTraining, getStudentELearning } from '@/lib/db';
+import { getStudentCourseLifecycles } from '@/lib/learning/course-lifecycle';
 import { Container } from '@/components/ui/Container';
 import { MyLearningTabsView, EnrolledProgramItem } from '@/components/learning/MyLearningTabsView';
 
@@ -13,9 +14,10 @@ export const metadata = {
 export default async function MyCoursesPage() {
   const user = await requireAuth();
 
-  const [liveTrainings, eLearningCourses] = await Promise.all([
+  const [liveTrainings, eLearningCourses, lifecycles] = await Promise.all([
     getStudentLiveTraining(user.id),
     getStudentELearning(user.id),
+    getStudentCourseLifecycles(user.id),
   ]);
 
   const items: EnrolledProgramItem[] = [
@@ -32,15 +34,20 @@ export default async function MyCoursesPage() {
       })),
     ...eLearningCourses
       .filter((e): e is NonNullable<typeof e> => Boolean(e))
-      .map((e) => ({
-        enrollment: e.enrollment,
-        course: e.course,
-        batch: undefined,
-        attendanceRate: 100,
-        totalLessons: e.totalLessons,
-        completedLessons: e.completedLessons,
-        completionPercentage: e.completionPercentage,
-      })),
+      .map((e) => {
+        const lc = lifecycles.byCourseId[e.course.id]?.lifecycle;
+        return {
+          enrollment: e.enrollment,
+          course: e.course,
+          batch: undefined,
+          attendanceRate: 100,
+          totalLessons: lc ? lc.totalRequiredLessons : e.totalLessons,
+          completedLessons: lc ? lc.completedRequiredLessons : e.completedLessons,
+          completionPercentage: lc ? lc.progressPercentage : e.completionPercentage,
+          lifecycleState: lc?.state,
+          ctaLabel: lc?.ctaLabel,
+        };
+      }),
   ];
 
   return (

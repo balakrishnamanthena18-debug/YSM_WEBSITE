@@ -472,10 +472,10 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                               className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D] w-full sm:w-auto"
                             >
                               {item.isCompleted
-                                ? 'Review Course'
+                                ? 'View Completed Course'
                                 : item.progressPercentage > 0
                                 ? 'Continue Learning'
-                                : 'Start Course'}
+                                : 'Start Learning'}
                             </Link>
                           </div>
                         </div>

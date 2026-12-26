@@ -88,6 +88,18 @@ const COURSE_LOGOS: Record<
     border: 'border-[#CCE3FB]',
     alt: 'Azure DevOps',
   },
+  'microsoft-fabric-data-engineer': {
+    src: '/images/program-logos/microsoft-fabric.svg',
+    bg: 'bg-[#E6F6F6]',
+    border: 'border-[#BDEAEA]',
+    alt: 'Microsoft Fabric Data Engineer',
+  },
+  databricks: {
+    src: '/images/program-logos/databricks.svg',
+    bg: 'bg-[#FEF2F0]',
+    border: 'border-[#FAD2CC]',
+    alt: 'Databricks',
+  },
   'business-analyst-ai': {
     src: '/logos/tools/jira.svg',
     bg: 'bg-[#EAF6EE]',
@@ -148,11 +160,13 @@ export function CoursesTableView({ initialCourses, categories }: CoursesTableVie
         if (!matchesTitle && !matchesSlug && !matchesInstructor) return false;
       }
 
-      // Delivery type filter
-      if (selectedDeliveryType === 'live' && course.deliveryType !== 'LIVE_INSTRUCTOR_LED') {
+      // Delivery type filter (supports dual-mode courses)
+      const hasLive = course.supportsLiveTraining ?? course.deliveryType === 'LIVE_INSTRUCTOR_LED';
+      const hasRecorded = course.supportsELearning ?? course.deliveryType === 'RECORDED_SELF_PACED';
+      if (selectedDeliveryType === 'live' && !hasLive) {
         return false;
       }
-      if (selectedDeliveryType === 'recorded' && course.deliveryType !== 'RECORDED_SELF_PACED') {
+      if (selectedDeliveryType === 'recorded' && !hasRecorded) {
         return false;
       }
 
@@ -161,10 +175,14 @@ export function CoursesTableView({ initialCourses, categories }: CoursesTableVie
         return false;
       }
 
-      // Status filter
-      if (selectedStatus !== 'all') {
-        const cStatus = course.status || (course.isPublished ? 'published' : 'draft');
-        if (cStatus !== selectedStatus) return false;
+      // Status filter (hide archived & legacy retired courses from default 'all' view)
+      const cStatus = course.status || (course.isPublished ? 'published' : 'draft');
+      if (selectedStatus === 'all') {
+        if (cStatus === 'archived' || course.id === 'crs_business_analyst_ai') {
+          return false;
+        }
+      } else if (cStatus !== selectedStatus) {
+        return false;
       }
 
       // Skill level filter
@@ -197,12 +215,13 @@ export function CoursesTableView({ initialCourses, categories }: CoursesTableVie
     });
   }, [filteredCourses, sortBy]);
 
-  // Pagination
+  // Pagination (clamp current page when filters shrink results)
   const totalPages = Math.ceil(sortedCourses.length / pageSize) || 1;
+  const safePage = Math.min(currentPage, totalPages);
   const paginatedCourses = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (safePage - 1) * pageSize;
     return sortedCourses.slice(start, start + pageSize);
-  }, [sortedCourses, currentPage, pageSize]);
+  }, [sortedCourses, safePage, pageSize]);
 
   // Handlers
   const handleTogglePublish = async (courseId: string, currentStatus?: CourseStatus) => {
@@ -471,7 +490,7 @@ export function CoursesTableView({ initialCourses, categories }: CoursesTableVie
         </span>
         {totalPages > 1 && (
           <span>
-            Page {currentPage} of {totalPages}
+            Page {safePage} of {totalPages}
           </span>
         )}
       </div>
@@ -928,8 +947,8 @@ export function CoursesTableView({ initialCourses, categories }: CoursesTableVie
         <div className="flex items-center justify-between pt-2">
           <button
             type="button"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={safePage === 1}
+            onClick={() => setCurrentPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-[#586765] bg-white border border-[#E3ECEA] hover:bg-[#F8FAFA] disabled:opacity-40 disabled:pointer-events-none"
           >
             &larr; Previous
@@ -942,7 +961,7 @@ export function CoursesTableView({ initialCourses, categories }: CoursesTableVie
                 type="button"
                 onClick={() => setCurrentPage(page)}
                 className={`w-8 h-8 rounded-lg text-xs font-bold transition-colors ${
-                  currentPage === page
+                  safePage === page
                     ? 'bg-[#176B68] text-white'
                     : 'text-[#586765] hover:bg-white'
                 }`}
@@ -954,8 +973,8 @@ export function CoursesTableView({ initialCourses, categories }: CoursesTableVie
 
           <button
             type="button"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={safePage === totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, Math.min(p, totalPages) + 1))}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-[#586765] bg-white border border-[#E3ECEA] hover:bg-[#F8FAFA] disabled:opacity-40 disabled:pointer-events-none"
           >
             Next &rarr;

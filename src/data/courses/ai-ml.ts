@@ -2,7 +2,7 @@ import { DetailedCourse } from './types';
 
 export const aiMachineLearningCourse: DetailedCourse = {
   "slug": "ai-ml",
-  "title": "AI & ML",
+  "title": "AI & Machine Learning",
   "rating": "4.5",
   "level": "Advanced",
   "duration": "20 Weeks",

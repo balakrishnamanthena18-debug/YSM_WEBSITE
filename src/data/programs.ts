@@ -295,7 +295,7 @@ export const ALL_12_COURSES: ProgramCourse[] = [
     id: 'ai-engineer',
     number: '09',
     title: 'AI Engineer',
-    slug: 'data-engineer-ai',
+    slug: 'ai-engineer',
     category: 'Artificial Intelligence',
     categorySlug: 'artificial-intelligence',
     categories: ['artificial-intelligence', 'cloud-devops'],

@@ -1,4 +1,5 @@
 import { getPool } from '@/lib/db/postgres';
+import { getApprovedCourseSpec } from '@/lib/catalog/approved-courses';
 
 export interface PublicPlacementProfile {
   id: string;
@@ -96,6 +97,9 @@ export async function getPublishedPlacements(
          WHERE p.status = 'published'
            AND p.consent_confirmed = TRUE
            AND p.consent_recorded_at IS NOT NULL
+           AND TRIM(p.candidate_name) <> ''
+           AND TRIM(p.job_title) <> ''
+           AND TRIM(p.company_name) <> ''
          ORDER BY p.is_featured DESC, p.placement_date DESC, p.display_order ASC, p.created_at DESC
          LIMIT $1 OFFSET $2`,
         [safeLimit, safeOffset]
@@ -105,7 +109,10 @@ export async function getPublishedPlacements(
          FROM public.placement_profiles
          WHERE status = 'published'
            AND consent_confirmed = TRUE
-           AND consent_recorded_at IS NOT NULL`
+           AND consent_recorded_at IS NOT NULL
+           AND TRIM(candidate_name) <> ''
+           AND TRIM(job_title) <> ''
+           AND TRIM(company_name) <> ''`
       ),
     ]);
 
@@ -120,7 +127,7 @@ export async function getPublishedPlacements(
         jobTitle: r.job_title,
         employmentType: r.employment_type,
         courseId: r.course_id,
-        courseTitle: r.course_title,
+        courseTitle: getApprovedCourseSpec({ id: r.course_id })?.title || r.course_title,
         placementDate: toIsoDate(r.placement_date) || '',
         placementYear: Number(r.placement_year),
         testimonial: r.testimonial,

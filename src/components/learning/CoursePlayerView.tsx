@@ -2,6 +2,12 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  buildOrderedLessons,
+  getLessonCompletionState,
+  getLessonNavigation,
+} from '@/lib/learning/player-navigation';
 import {
   Course,
   CourseSection,
@@ -62,6 +68,20 @@ function formatSeconds(totalSeconds: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
+function formatReadableDuration(totalSeconds: number): string {
+  const safe = Math.max(0, Math.ceil(totalSeconds || 0));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  if (hrs > 0) {
+    return `${hrs}h ${mins}m ${secs}s`;
+  }
+  if (mins > 0) {
+    return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+  }
+  return `${secs}s`;
+}
+
 function getLessonTypeLabel(type?: string): string {
   switch (type) {
     case 'text':
@@ -90,10 +110,23 @@ export function CoursePlayerView({
   initialBookmarkedIds = [],
   isEnrolled = true,
 }: CoursePlayerViewProps) {
+  const router = useRouter();
+  const orderedSections = useMemo(
+    () => [...sections].sort((a, b) => a.displayOrder - b.displayOrder),
+    [sections]
+  );
+  const orderedLessons = useMemo(
+    () => buildOrderedLessons(orderedSections, lessons),
+    [orderedSections, lessons]
+  );
+
   const [activeLessonId, setActiveLessonId] = useState<string>(
-    (initialLessonId && lessons.some((l) => l.id === initialLessonId) ? initialLessonId : undefined) ||
-      initialCourseProgress?.lastLessonId ||
-      lessons[0]?.id ||
+    (initialLessonId && orderedLessons.some((l) => l.id === initialLessonId) ? initialLessonId : undefined) ||
+      (initialCourseProgress?.lastLessonId &&
+      orderedLessons.some((l) => l.id === initialCourseProgress.lastLessonId)
+        ? initialCourseProgress.lastLessonId
+        : undefined) ||
+      orderedLessons[0]?.id ||
       ''
   );
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(
@@ -102,6 +135,7 @@ export function CoursePlayerView({
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview');
   const [markingComplete, setMarkingComplete] = useState(false);
   const [completionError, setCompletionError] = useState<string | null>(null);
+  const [completionNotice, setCompletionNotice] = useState<string | null>(null);
   const [videoPlaybackError, setVideoPlaybackError] = useState<string | null>(null);
 
   // Separate server-verified watch seconds from current playback position
@@ -157,9 +191,9 @@ export function CoursePlayerView({
   const trackingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastSavedTimeRef = useRef<number>(-1);
 
-  const activeLesson = useMemo(
-    () => lessons.find((l) => l.id === activeLessonId) || lessons[0],
-    [lessons, activeLessonId]
+  const { activeLesson, prevLesson, nextLesson } = useMemo(
+    () => getLessonNavigation(orderedLessons, activeLessonId),
+    [orderedLessons, activeLessonId]
   );
   const activeSection = useMemo(
     () => sections.find((s) => s.id === activeLesson?.sectionId),
@@ -178,15 +212,11 @@ export function CoursePlayerView({
     [resources, activeLesson]
   );
 
-  const activeLessonIndex = lessons.findIndex((l) => l.id === activeLesson?.id);
-  const prevLesson = activeLessonIndex > 0 ? lessons[activeLessonIndex - 1] : null;
-  const nextLesson = activeLessonIndex < lessons.length - 1 ? lessons[activeLessonIndex + 1] : null;
-
   // Course completion calculated strictly from completed required lessons
   const requiredLessons = useMemo(() => {
-    const req = lessons.filter((l) => l.isRequired !== false);
-    return req.length > 0 ? req : lessons;
-  }, [lessons]);
+    const req = orderedLessons.filter((l) => l.isRequired !== false);
+    return req.length > 0 ? req : orderedLessons;
+  }, [orderedLessons]);
   const requiredLessonIdSet = useMemo(
     () => new Set(requiredLessons.map((l) => l.id)),
     [requiredLessons]
@@ -204,16 +234,20 @@ export function CoursePlayerView({
   const isLessonPreview = Boolean(activeLesson?.isFreePreview || activeLesson?.isPreview);
   const isLessonAccessible = isEnrolled || isLessonPreview;
   const isLessonCompleted = Boolean(activeLesson && completedLessonIds.includes(activeLesson.id));
-  const authoritativeDuration = Math.max(1, activeLesson?.durationSeconds || 60);
-  const verifiedWatchSeconds = activeLesson
-    ? Math.min(authoritativeDuration, verifiedSecondsMap[activeLesson.id] || 0)
-    : 0;
   const currentPlaybackPosition = activeLesson ? playbackPositionMap[activeLesson.id] || 0 : 0;
-  const verifiedWatchPercent = isLessonCompleted
-    ? 100
-    : Math.min(100, Math.round((verifiedWatchSeconds / authoritativeDuration) * 100));
   const isRequiredLesson = activeLesson ? activeLesson.isRequired !== false : true;
-  const canMarkComplete = isLessonCompleted || !isRequiredLesson || verifiedWatchPercent >= 80;
+  const {
+    authoritativeDuration,
+    verifiedSeconds: verifiedWatchSeconds,
+    verifiedPercent: verifiedWatchPercent,
+    remainingSeconds: remainingWatchSeconds,
+    isThresholdMet: canMarkComplete,
+  } = getLessonCompletionState({
+    durationSeconds: activeLesson?.durationSeconds,
+    verifiedWatchSeconds: activeLesson ? verifiedSecondsMap[activeLesson.id] || 0 : 0,
+    isCompleted: isLessonCompleted,
+    isRequired: isRequiredLesson,
+  });
 
   // Load persistent note, revisions, and bookmarks from PostgreSQL for active lesson
   useEffect(() => {
@@ -305,27 +339,20 @@ export function CoursePlayerView({
     }
   };
 
-  const changeActiveLesson = (lessonId: string) => {
-    lastSavedTimeRef.current = -1;
-    setActiveLessonId(lessonId);
-    setQuizResult(null);
-    setCompletionError(null);
-    setVideoPlaybackError(null);
-    setAssignmentStatus(null);
-  };
-
   // Sync playback position locally and persist server-verified watch time
   const handleSaveProgress = useCallback(
-    async (currentTime: number, ytDuration?: number) => {
+    async (currentTime: number, ytDuration?: number, force = false) => {
       if (!activeLesson || !isLessonAccessible) return;
+      const targetLessonId = activeLesson.id;
+      const fallbackDuration = activeLesson.durationSeconds;
 
       const safePosition = Math.max(0, Math.floor(currentTime));
       setPlaybackPositionMap((prev) => ({
         ...prev,
-        [activeLesson.id]: safePosition,
+        [targetLessonId]: safePosition,
       }));
 
-      if (lastSavedTimeRef.current >= 0 && Math.abs(currentTime - lastSavedTimeRef.current) < 3) {
+      if (!force && lastSavedTimeRef.current >= 0 && Math.abs(currentTime - lastSavedTimeRef.current) < 3) {
         return;
       }
       lastSavedTimeRef.current = currentTime;
@@ -333,14 +360,14 @@ export function CoursePlayerView({
       try {
         const res = await saveVideoProgressAction(
           course.id,
-          activeLesson.id,
+          targetLessonId,
           currentTime,
-          ytDuration || activeLesson.durationSeconds
+          ytDuration || fallbackDuration
         );
         if (res?.success && typeof res.verifiedSeconds === 'number') {
           setVerifiedSecondsMap((prev) => ({
             ...prev,
-            [activeLesson.id]: Math.max(prev[activeLesson.id] || 0, res.verifiedSeconds || 0),
+            [targetLessonId]: Math.max(prev[targetLessonId] || 0, res.verifiedSeconds || 0),
           }));
         }
       } catch (err) {
@@ -349,6 +376,37 @@ export function CoursePlayerView({
     },
     [activeLesson, course.id, isLessonAccessible]
   );
+
+  const changeActiveLesson = (lessonId: string) => {
+    if (lessonId === activeLesson?.id) return;
+    if (trackingIntervalRef.current) {
+      clearInterval(trackingIntervalRef.current);
+      trackingIntervalRef.current = null;
+    }
+    if (playerRef.current && typeof playerRef.current.getCurrentTime === 'function') {
+      try {
+        const current = playerRef.current.getCurrentTime();
+        const duration = playerRef.current.getDuration?.() || activeLesson?.durationSeconds;
+        if (typeof current === 'number' && !Number.isNaN(current)) {
+          void handleSaveProgress(current, duration, true);
+        }
+      } catch {
+        // ignore if player not ready
+      }
+    }
+    lastSavedTimeRef.current = -1;
+    setActiveLessonId(lessonId);
+    setQuizResult(null);
+    setCompletionError(null);
+    setCompletionNotice(null);
+    setVideoPlaybackError(null);
+    setAssignmentStatus(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lessonId', lessonId);
+      window.history.replaceState(null, '', url.toString());
+    }
+  };
 
   // Initialize YouTube IFrame API player and resume from last verified position
   useEffect(() => {
@@ -429,7 +487,7 @@ export function CoursePlayerView({
                       ? playerRef.current.getDuration() || activeLesson.durationSeconds
                       : playerRef.current.getCurrentTime();
                   const duration = playerRef.current.getDuration() || activeLesson.durationSeconds;
-                  handleSaveProgress(current, duration);
+                  handleSaveProgress(current, duration, true);
                 }
               }
             },
@@ -464,8 +522,27 @@ export function CoursePlayerView({
       initPlayer();
     }
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cleanupTracking();
+        if (playerRef.current && typeof playerRef.current.getCurrentTime === 'function') {
+          try {
+            const current = playerRef.current.getCurrentTime();
+            const duration = playerRef.current.getDuration?.() || activeLesson.durationSeconds;
+            if (typeof current === 'number' && !Number.isNaN(current)) {
+              void handleSaveProgress(current, duration, true);
+            }
+          } catch {
+            // ignore
+          }
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
       isMounted = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       cleanupTracking();
       if (playerRef.current && typeof playerRef.current.destroy === 'function') {
         try {
@@ -495,6 +572,7 @@ export function CoursePlayerView({
     if (!activeLesson) return;
     setMarkingComplete(true);
     setCompletionError(null);
+    setCompletionNotice(null);
 
     try {
       const res = await markLessonCompleteAction(course.id, activeLesson.id);
@@ -503,6 +581,8 @@ export function CoursePlayerView({
         if (!completedLessonIds.includes(activeLesson.id)) {
           setCompletedLessonIds((prev) => [...prev, activeLesson.id]);
         }
+        setCompletionNotice('Progress saved — lesson marked complete.');
+        router.refresh();
       } else if (res.error) {
         setCompletionError(res.error);
         if (typeof res.verifiedSeconds === 'number') {
@@ -592,51 +672,67 @@ export function CoursePlayerView({
   return (
     <div className="bg-[#F7F8FA] text-[#172B3A] min-h-screen flex flex-col overflow-x-hidden">
       {/* Course Information Bar */}
-      <div className="bg-white border-b border-[#E2E8F0] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <Link
-            href="/learning/my-courses"
-            className="text-[#64748B] hover:text-[#102B46] p-1.5 rounded-lg hover:bg-[#F1F5F9] transition-colors shrink-0"
-            title="Return to My Courses"
-          >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M19 12H5" />
-              <path d="m12 19-7-7 7-7" />
-            </svg>
-          </Link>
-          <div className="min-w-0">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[#168C83] font-bold block truncate">
-              {course.categoryName} &bull; {course.title}
-            </span>
-            <h1 className="text-sm sm:text-base font-bold text-[#102B46] truncate">
-              {activeLesson?.title || 'Course Lecture'}
-            </h1>
+      <div className="bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <Link
+              href="/learning/my-courses"
+              className="text-[#64748B] hover:text-[#102B46] p-1.5 rounded-lg hover:bg-[#F1F5F9] transition-colors shrink-0"
+              title="Return to My Courses"
+            >
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+              </svg>
+            </Link>
+            <div className="min-w-0">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#168C83] font-bold block truncate">
+                {course.categoryName} &bull; {course.title}
+              </span>
+              <h1 className="text-sm sm:text-base font-bold text-[#102B46] truncate">
+                {activeLesson?.title || 'Course Lecture'}
+              </h1>
+            </div>
           </div>
-        </div>
 
-        {/* Course Completion Counter (required lessons) */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="text-right">
-            <span className="text-[10px] font-mono uppercase text-[#64748B] block">
-              Course Completion
-            </span>
-            <span className="text-xs font-bold text-[#168C83]">
-              {completedRequiredCount} / {totalRequiredCount} Required ({courseProgressPercentage}%)
-            </span>
-          </div>
-          <div className="w-20 sm:w-28 h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
+          {/* Course Completion Counter (required lessons) */}
+          <div className="flex items-center gap-3 shrink-0">
+            {isEnrolled && courseProgressPercentage >= 100 && (
+              <Link
+                href="/learning/certificates"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EBF7F5] text-[#176B68] border border-[#16B6B8]/40 text-[11px] font-bold hover:bg-[#DDF2EE] transition-colors"
+              >
+                <span>View Certificate</span>
+              </Link>
+            )}
             <div
-              className="h-full bg-[#168C83] rounded-full transition-all duration-300"
-              style={{ width: `${courseProgressPercentage}%` }}
-            />
+              className="text-right"
+              title="Overall course completion is calculated from required lessons you have marked complete."
+            >
+              <span className="text-[10px] font-mono uppercase text-[#64748B] block">
+                Course Completion
+              </span>
+              <span className="text-xs font-bold text-[#168C83]">
+                {completedRequiredCount} / {totalRequiredCount} Required ({courseProgressPercentage}%)
+              </span>
+              <span className="hidden sm:block text-[10px] text-[#64748B]">
+                Calculated from required lessons completed
+              </span>
+            </div>
+            <div className="w-20 sm:w-28 h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
+              <div
+                className="h-full bg-[#168C83] rounded-full transition-all duration-300"
+                style={{ width: `${courseProgressPercentage}%` }}
+              />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Main Grid: Player + Workspace (8 cols) & Syllabus Sidebar (4 cols) */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-w-0">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 lg:items-start gap-5 lg:gap-6 max-w-[1440px] mx-auto w-full px-0 sm:px-4 lg:px-6 py-0 sm:py-4 lg:py-6 min-w-0">
         {/* Left Column */}
-        <div className="lg:col-span-8 flex flex-col bg-[#F7F8FA] lg:border-r border-[#E2E8F0] min-w-0">
+        <div className="lg:col-span-8 flex flex-col bg-white sm:rounded-xl sm:border border-[#E2E8F0] overflow-hidden min-w-0 shadow-2xs">
           {/* Video Player Container (strictly black inside player) */}
           <div className="relative aspect-video w-full bg-black flex items-center justify-center overflow-hidden">
             {isLessonAccessible && activeLesson?.videoId ? (
@@ -702,13 +798,21 @@ export function CoursePlayerView({
                 <button
                   type="button"
                   onClick={handleToggleComplete}
-                  disabled={markingComplete || !isLessonAccessible}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  disabled={markingComplete || !isLessonAccessible || !canMarkComplete}
+                  aria-disabled={markingComplete || !isLessonAccessible || !canMarkComplete}
+                  title={
                     isLessonCompleted
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                      ? 'This lesson is completed'
                       : canMarkComplete
-                      ? 'bg-[#168C83] text-white hover:bg-[#13746D] shadow-xs'
-                      : 'bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0] hover:bg-[#E2E8F0]/70'
+                      ? 'Save lesson completion to your course progress'
+                      : 'Complete at least 80% verified watch time to unlock Mark as Complete'
+                  }
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    isLessonCompleted
+                      ? 'bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 shadow-xs cursor-pointer'
+                      : canMarkComplete
+                      ? 'bg-[#168C83] text-white hover:bg-[#13746D] shadow-xs cursor-pointer'
+                      : 'bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0] cursor-not-allowed'
                   }`}
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -716,14 +820,19 @@ export function CoursePlayerView({
                   </svg>
                   <span>
                     {markingComplete
-                      ? 'Updating...'
+                      ? 'Saving...'
                       : isLessonCompleted
                       ? 'Completed'
-                      : canMarkComplete
-                      ? 'Mark as Complete'
-                      : `80% Watch Required (${verifiedWatchPercent}%)`}
+                      : 'Mark as Complete'}
                   </span>
                 </button>
+                {!isLessonCompleted && isRequiredLesson && isLessonAccessible && (
+                  <span className="text-[11px] font-medium text-[#64748B]">
+                    {canMarkComplete
+                      ? '80% watch threshold reached — click Mark as Complete to save.'
+                      : `Unlocks at 80% verified watch (${formatReadableDuration(remainingWatchSeconds)} remaining)`}
+                  </span>
+                )}
 
                 {activeLesson && (
                   <button
@@ -777,7 +886,17 @@ export function CoursePlayerView({
                   type="button"
                   disabled={!prevLesson}
                   onClick={() => prevLesson && changeActiveLesson(prevLesson.id)}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#102B46] bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                  title={
+                    prevLesson
+                      ? `Go to previous lesson: ${prevLesson.title}`
+                      : 'You are on the first lesson of this course'
+                  }
+                  aria-label={
+                    prevLesson
+                      ? `Previous lesson: ${prevLesson.title}`
+                      : 'Previous lesson unavailable (first lesson)'
+                  }
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#102B46] bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   &larr; Previous
                 </button>
@@ -785,10 +904,25 @@ export function CoursePlayerView({
                   type="button"
                   disabled={!nextLesson}
                   onClick={() => nextLesson && changeActiveLesson(nextLesson.id)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#102B46] hover:bg-[#1769AA] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                  title={
+                    nextLesson
+                      ? `Go to next lesson: ${nextLesson.title}`
+                      : 'You are on the final lesson of this course'
+                  }
+                  aria-label={
+                    nextLesson
+                      ? `Next lesson: ${nextLesson.title}`
+                      : 'Next lesson unavailable (final lesson)'
+                  }
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#102B46] hover:bg-[#1769AA] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   Next &rarr;
                 </button>
+                {!nextLesson && orderedLessons.length > 0 && (
+                  <span className="text-[11px] font-mono text-[#64748B] bg-[#F1F5F9] px-2.5 py-1.5 rounded-lg border border-[#E2E8F0]">
+                    Final lesson
+                  </span>
+                )}
               </div>
             </div>
 
@@ -806,7 +940,7 @@ export function CoursePlayerView({
                     <span>
                       Verified Watch:{' '}
                       <strong className={verifiedWatchPercent >= 80 ? 'text-emerald-700' : 'text-[#102B46]'}>
-                        {verifiedWatchSeconds}s / {authoritativeDuration}s ({verifiedWatchPercent}%)
+                        {formatSeconds(verifiedWatchSeconds)} / {formatSeconds(authoritativeDuration)} ({verifiedWatchPercent}%)
                       </strong>
                     </span>
                     <span className="w-20 h-1.5 rounded-full bg-[#E2E8F0] overflow-hidden inline-block">
@@ -819,6 +953,23 @@ export function CoursePlayerView({
                     </span>
                   </span>
                 </div>
+
+                {completionNotice && (
+                  <div
+                    role="status"
+                    className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium"
+                  >
+                    <span>{completionNotice}</span>
+                    <button
+                      type="button"
+                      onClick={() => setCompletionNotice(null)}
+                      className="text-emerald-700 hover:text-emerald-900 font-bold cursor-pointer"
+                      aria-label="Dismiss confirmation"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
 
                 {completionError && (
                   <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
@@ -869,7 +1020,7 @@ export function CoursePlayerView({
           {/* Workspace Content */}
           <div className="p-5 sm:p-6 text-left flex-1 bg-white">
             {activeTab === 'overview' && (
-              <div className="max-w-3xl space-y-5">
+              <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[11px] text-[#168C83] font-bold uppercase">
                     {activeSection?.title}
@@ -1166,7 +1317,7 @@ export function CoursePlayerView({
             )}
 
             {activeTab === 'qa' && (
-              <div className="max-w-2xl space-y-4">
+              <div className="space-y-4">
                 <div>
                   <h3 className="text-base font-bold text-[#102B46]">Lesson Q&amp;A &amp; Issue Report</h3>
                   <p className="text-xs text-[#64748B] mt-1">
@@ -1202,7 +1353,7 @@ export function CoursePlayerView({
         </div>
 
         {/* Right Column (4 cols): Collapsible Course Syllabus */}
-        <aside className="lg:col-span-4 bg-white flex flex-col border-t lg:border-t-0 border-[#E2E8F0] min-w-0 lg:max-h-[calc(100vh-130px)] lg:sticky lg:top-0">
+        <aside className="lg:col-span-4 bg-white flex flex-col border-y sm:border border-[#E2E8F0] sm:rounded-xl overflow-hidden min-w-0 h-fit lg:max-h-[calc(100vh-120px)] lg:sticky lg:top-4 shadow-2xs">
           <div className="p-4 border-b border-[#E2E8F0] bg-white space-y-2.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
@@ -1237,8 +1388,8 @@ export function CoursePlayerView({
           </div>
 
           <div className="divide-y divide-[#E2E8F0] overflow-y-auto flex-1">
-            {sections.map((section) => {
-              const sectionLessons = lessons.filter((l) => l.sectionId === section.id);
+            {orderedSections.map((section) => {
+              const sectionLessons = orderedLessons.filter((l) => l.sectionId === section.id);
               const visibleLessons = showBookmarksOnly
                 ? sectionLessons.filter((l) => bookmarkedLessonIds.includes(l.id))
                 : sectionLessons;

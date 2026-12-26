@@ -149,7 +149,7 @@ export function ProgramsSection() {
             2. CATEGORY NAVIGATION
             ========================================================================= */}
         <div ref={coursesGridRef} className="scroll-mt-24 mt-16 sm:mt-20 md:mt-24 mb-10 sm:mb-12">
-          
+
           {/* Subtle transition divider with domain badge */}
           <div className="flex items-center justify-between gap-4 mb-5 pb-3 border-b border-slate-200/85">
             <div className="flex items-center gap-2">
@@ -203,7 +203,7 @@ export function ProgramsSection() {
                   <span>{cat.label}</span>
                   <span
                     className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10.5px] font-mono ${isActive
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-[#104E4D] text-white'
                       : 'bg-white text-[#586765]'
                       }`}
                   >
@@ -257,9 +257,8 @@ export function ProgramsSection() {
             ========================================================================= */}
         {(displayedCourses.length > 4) && (
           <div
-            className={`mt-14 sm:mt-16 text-center flex-col items-center justify-center gap-3 ${
-              displayedCourses.length <= 8 && !isExpanded ? 'flex sm:hidden' : 'flex'
-            }`}
+            className={`mt-14 sm:mt-16 text-center flex-col items-center justify-center gap-3 ${displayedCourses.length <= 8 && !isExpanded ? 'flex sm:hidden' : 'flex'
+              }`}
           >
             <button
               type="button"
@@ -268,9 +267,8 @@ export function ProgramsSection() {
             >
               <span>{isExpanded ? 'Show Less' : 'View All Programs'}</span>
               <svg
-                className={`w-4 h-4 text-[#006B68] group-hover:text-white transition-transform duration-200 ${
-                  isExpanded ? '-rotate-90' : 'group-hover:translate-x-1'
-                }`}
+                className={`w-4 h-4 text-[#006B68] group-hover:text-white transition-transform duration-200 ${isExpanded ? '-rotate-90' : 'group-hover:translate-x-1'
+                  }`}
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -284,7 +282,7 @@ export function ProgramsSection() {
               </svg>
             </button>
 
-            <span className="text-xs font-mono text-[#071B1C]/50">
+            <span className="text-xs font-mono text-[#4A5A5A]">
               {isExpanded || displayedCourses.length <= 4 ? (
                 <span>Showing all {displayedCourses.length} programs</span>
               ) : (

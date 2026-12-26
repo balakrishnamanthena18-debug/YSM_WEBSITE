@@ -111,7 +111,7 @@ export function WhatToExpectSection() {
                       <ExpectFeatureIcon type={feature.iconType} accent={feature.accent} />
 
                       {/* Sequence Identifier */}
-                      <span className="font-mono text-[11px] font-semibold text-[#586765]/60 tracking-wider">
+                      <span className="font-mono text-[11px] font-semibold text-[#586765] tracking-wider">
                         0{feature.number}
                       </span>
                     </div>

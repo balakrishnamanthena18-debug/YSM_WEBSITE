@@ -6,6 +6,7 @@ import {
   getRelatedCourses,
 } from '@/data/courses';
 import { getCourseBySlug as getDbCourseBySlug } from '@/lib/db';
+import { isApprovedCourse } from '@/lib/catalog/approved-courses';
 import { CourseDetailView } from '@/components/courses/CourseDetailView';
 import { DetailedCourse } from '@/data/courses/types';
 
@@ -66,7 +67,7 @@ export default async function CoursePage({ params }: PageProps) {
   const course = getCourseBySlug(slug);
   const dbCourse = await getDbCourseBySlug(slug);
 
-  if (!course && !dbCourse) {
+  if (!course && (!dbCourse || !isApprovedCourse(dbCourse))) {
     notFound();
   }
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
-import { getAllCoupons, getAllOrders } from '@/lib/db';
+import { getAllCoupons, getOrdersSummary } from '@/lib/db';
 import { CouponsManagementView } from '@/components/admin/CouponsManagementView';
 
 export const metadata = {
@@ -9,13 +9,15 @@ export const metadata = {
   description: 'Manage platform discount codes, campaign vouchers, and redemption tracking.',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminCouponsPage() {
   const session = await getSession();
   if (!session || session.user.role !== 'admin') {
     redirect('/admin/courses');
   }
 
-  const [coupons, orders] = await Promise.all([getAllCoupons(), getAllOrders()]);
+  const [coupons, ordersSummary] = await Promise.all([getAllCoupons(), getOrdersSummary()]);
 
   return (
     <div className="p-6 sm:p-8 space-y-6">
@@ -37,7 +39,13 @@ export default async function AdminCouponsPage() {
         </div>
       </div>
 
-      <CouponsManagementView initialCoupons={coupons} orders={orders} />
+      <CouponsManagementView
+        initialCoupons={coupons}
+        discountSummary={{
+          totalDiscountGiven: ordersSummary.totalCouponDiscount,
+          couponOrdersCount: ordersSummary.couponOrdersCount,
+        }}
+      />
     </div>
   );
 }

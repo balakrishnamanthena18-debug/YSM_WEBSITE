@@ -98,12 +98,21 @@ export function getPool(): Pool | null {
 
   if (!global._pgPool) {
     const isServerless = process.env.VERCEL === '1' || process.env.AWS_LAMBDA_FUNCTION_NAME !== undefined;
+    let isLoopback = false;
+    try {
+      const host = new URL(connectionString).hostname;
+      isLoopback = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+    } catch {
+      isLoopback = false;
+    }
     global._pgPool = new Pool({
       connectionString,
-      ssl: {
-        ca: SUPABASE_ROOT_CA,
-        rejectUnauthorized: true,
-      },
+      ssl: isLoopback
+        ? false
+        : {
+            ca: SUPABASE_ROOT_CA,
+            rejectUnauthorized: true,
+          },
       max: isServerless ? 2 : 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
@@ -258,6 +267,14 @@ export async function loadDatabaseFromPostgres(): Promise<LMSDatabase> {
     categorySlug: r.category_slug,
     categoryName: r.category_name,
     deliveryType: r.delivery_type,
+    supportsELearning:
+      typeof r.supports_e_learning === 'boolean'
+        ? r.supports_e_learning
+        : r.delivery_type === 'RECORDED_SELF_PACED',
+    supportsLiveTraining:
+      typeof r.supports_live_training === 'boolean'
+        ? r.supports_live_training
+        : r.delivery_type === 'LIVE_INSTRUCTOR_LED',
     duration: r.duration,
     durationValue: r.duration_value,
     durationUnit: r.duration_unit,
@@ -1110,6 +1127,14 @@ export function rowToCourse(r: any): Course {
     categorySlug: r.category_slug,
     categoryName: r.category_name,
     deliveryType: r.delivery_type,
+    supportsELearning:
+      typeof r.supports_e_learning === 'boolean'
+        ? r.supports_e_learning
+        : r.delivery_type === 'RECORDED_SELF_PACED',
+    supportsLiveTraining:
+      typeof r.supports_live_training === 'boolean'
+        ? r.supports_live_training
+        : r.delivery_type === 'LIVE_INSTRUCTOR_LED',
     duration: r.duration,
     durationValue: r.duration_value,
     durationUnit: r.duration_unit,

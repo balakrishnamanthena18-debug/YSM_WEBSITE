@@ -13,7 +13,18 @@ export default async function AdminCertificatesPage() {
   if (session.user.role === 'instructor') redirect('/admin/courses');
   if (session.user.role !== 'admin') redirect('/learning');
 
-  const data = await getAdminCertificatesData();
+  let data: Awaited<ReturnType<typeof getAdminCertificatesData>>;
+  try {
+    data = await getAdminCertificatesData();
+  } catch (err: unknown) {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : 'UNKNOWN';
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    console.error('[ADMIN_CERTIFICATES_LOAD_ERROR]', { code, message });
+    throw err;
+  }
 
   return (
     <AdminPageShell
@@ -23,8 +34,12 @@ export default async function AdminCertificatesPage() {
     >
       <AdminCertificatesClient
         migrationPending={data.migrationPending}
+        schemaCapabilities={data.schemaCapabilities}
         certificates={data.certificates}
         eligibleStudents={data.eligibleStudents}
+        manualStudents={data.manualStudents}
+        manualCourses={data.manualCourses}
+        manualEnrollments={data.manualEnrollments}
       />
     </AdminPageShell>
   );

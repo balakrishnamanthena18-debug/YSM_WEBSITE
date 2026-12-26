@@ -2,6 +2,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  APPROVED_COURSES,
+  buildApprovedCatalogFallbackCourse,
+  filterAndOrderApprovedCourses,
+  getApprovedCourseSpec,
+} from '@/lib/catalog/approved-courses';
+import { ALL_DETAILED_COURSES } from '@/data/courses';
+import {
   LMSDatabase,
   User,
   Course,
@@ -404,10 +411,21 @@ export function normalizeCourse(c: Course): Course {
     (regularPrice > 0 ? Math.round(((regularPrice - sellingPrice) / regularPrice) * 100) : 0);
   const status: CourseStatus = c.status ?? (c.isPublished ? 'published' : 'draft');
   const isPublished = status === 'published';
+  const approvedSpec = getApprovedCourseSpec(c);
+  const normalizedTitle = approvedSpec ? approvedSpec.title : c.title;
 
   return {
     ...c,
+    title: normalizedTitle,
     deliveryType: c.deliveryType || 'LIVE_INSTRUCTOR_LED',
+    supportsELearning:
+      typeof c.supportsELearning === 'boolean'
+        ? c.supportsELearning
+        : (c.deliveryType || 'LIVE_INSTRUCTOR_LED') === 'RECORDED_SELF_PACED',
+    supportsLiveTraining:
+      typeof c.supportsLiveTraining === 'boolean'
+        ? c.supportsLiveTraining
+        : (c.deliveryType || 'LIVE_INSTRUCTOR_LED') === 'LIVE_INSTRUCTOR_LED',
     regularPrice,
     sellingPrice,
     price: regularPrice,
@@ -438,18 +456,42 @@ export async function getAllCourses(): Promise<Course[]> {
 }
 
 export async function getPublishedCourses(): Promise<Course[]> {
-  if (shouldUsePostgres()) {
-    const list = await pgGetPublishedCourses();
-    return list
-      .map(normalizeCourse)
-      .filter((c) => c.isPublished && c.status !== 'archived')
-      .sort((a, b) => a.displayOrder - b.displayOrder);
+  const rawPublished = shouldUsePostgres()
+    ? (await pgGetPublishedCourses())
+        .map(normalizeCourse)
+        .filter((c) => c.isPublished && c.status !== 'archived')
+    : getDatabase()
+        .courses.map(normalizeCourse)
+        .filter((c) => c.isPublished && c.status !== 'archived');
+
+  const approved = filterAndOrderApprovedCourses(rawPublished);
+  const existingSlugs = new Set(approved.map((c) => c.slug.toLowerCase()));
+  const existingIds = new Set(approved.map((c) => c.id.toLowerCase()));
+
+  for (const spec of APPROVED_COURSES) {
+    const hasMatch =
+      existingIds.has(spec.id.toLowerCase()) ||
+      existingSlugs.has(spec.slug.toLowerCase()) ||
+      Boolean(spec.aliases?.some((a) => existingSlugs.has(a.toLowerCase())));
+    if (!hasMatch) {
+      const detailed = ALL_DETAILED_COURSES.find(
+        (d) => d.slug.toLowerCase() === spec.slug.toLowerCase()
+      );
+      approved.push(
+        buildApprovedCatalogFallbackCourse(spec, detailed ? {
+          subtitle: `${spec.title} • ${detailed.level}`,
+          description: detailed.overviewParagraphs?.[0],
+          duration: detailed.duration,
+          skillLevel: detailed.level,
+          toolsCovered: detailed.tools?.map((t) => t.name),
+          learningOutcomes: detailed.highlights,
+          overviewParagraphs: detailed.overviewParagraphs,
+        } : undefined)
+      );
+    }
   }
-  const db = getDatabase();
-  return db.courses
-    .map(normalizeCourse)
-    .filter((c) => c.isPublished && c.status !== 'archived')
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  return filterAndOrderApprovedCourses(approved);
 }
 
 export async function getCourseBySlug(slug: string): Promise<Course | undefined> {
@@ -1040,15 +1082,37 @@ export async function getAllEnrollments(opts?: PaginationOptions): Promise<Enrol
 export async function createEnrollment(
   studentId: string,
   courseId: string,
-  source: Enrollment['source'] = 'purchase'
+  source: Enrollment['source'] = 'purchase',
+  options?: {
+    deliveryType?: CourseDeliveryType;
+    batchId?: string;
+    rejectDuplicateActive?: boolean;
+  }
 ): Promise<Enrollment> {
   const existing = await getEnrollment(studentId, courseId);
   if (existing) {
+    if (existing.status === 'active' && options?.rejectDuplicateActive) {
+      throw new Error('DUPLICATE_ENROLLMENT: Student already has an active enrollment for this course.');
+    }
     if (existing.status !== 'active') {
       existing.status = 'active';
+      existing.source = source;
       existing.enrolledAt = new Date().toISOString();
+      if (options?.deliveryType) existing.deliveryType = options.deliveryType;
+      if (options?.batchId) existing.batchId = options.batchId;
       if (shouldUsePostgres()) {
         await pgUpsertEnrollment(existing);
+        if (existing.deliveryType === 'LIVE_INSTRUCTOR_LED' && existing.batchId) {
+          await pgUpsertBatchEnrollment({
+            id: `benr_${existing.batchId}_${studentId}`,
+            batchId: existing.batchId,
+            studentId,
+            courseId,
+            enrolledAt: existing.enrolledAt,
+            status: 'active',
+            attendanceRate: 100,
+          });
+        }
       } else {
         const db = getDatabase();
         saveDatabase(db);
@@ -1058,7 +1122,8 @@ export async function createEnrollment(
   }
 
   const course = await getCourseById(courseId);
-  const deliveryType: CourseDeliveryType = course?.deliveryType || 'LIVE_INSTRUCTOR_LED';
+  const deliveryType: CourseDeliveryType =
+    options?.deliveryType || course?.deliveryType || 'LIVE_INSTRUCTOR_LED';
   const enrollmentId = `enr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
   let expiresAt: string | undefined = undefined;
@@ -1073,16 +1138,18 @@ export async function createEnrollment(
     expiresAt = expDate.toISOString();
   }
 
-  let batchId: string | undefined = undefined;
+  let batchId: string | undefined = options?.batchId;
   if (deliveryType === 'LIVE_INSTRUCTOR_LED') {
     const batches = await getLiveBatches(courseId);
-    const activeBatch = batches.find((b) => b.isPublished && (b.status === 'upcoming' || b.status === 'ongoing'));
-    if (activeBatch) {
-      batchId = activeBatch.id;
+    const chosenBatch = batchId
+      ? batches.find((b) => b.id === batchId)
+      : batches.find((b) => b.isPublished && (b.status === 'upcoming' || b.status === 'ongoing'));
+    if (chosenBatch) {
+      batchId = chosenBatch.id;
       if (shouldUsePostgres()) {
         await pgUpsertBatchEnrollment({
-          id: `benr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-          batchId: activeBatch.id,
+          id: `benr_${chosenBatch.id}_${studentId}`,
+          batchId: chosenBatch.id,
           studentId,
           courseId,
           enrolledAt: new Date().toISOString(),
@@ -1091,6 +1158,8 @@ export async function createEnrollment(
         });
       }
     }
+  } else {
+    batchId = undefined;
   }
 
   const newEnrollment: Enrollment = {
@@ -1153,10 +1222,22 @@ export async function revokeEnrollment(studentId: string, courseId: string, admi
     if (!enrollment) return false;
     enrollment.status = 'suspended';
     await pgUpsertEnrollment(enrollment);
+    if (enrollment.batchId) {
+      await pgUpsertBatchEnrollment({
+        id: `benr_${enrollment.batchId}_${studentId}`,
+        batchId: enrollment.batchId,
+        studentId,
+        courseId,
+        enrolledAt: enrollment.enrolledAt,
+        status: 'dropped',
+        attendanceRate: 100,
+      });
+    }
     if (adminUserId) {
       await logAuditAction(adminUserId, 'REVOKE_ENROLLMENT', 'Enrollment', enrollment.id, {
         studentId,
         courseId,
+        batchId: enrollment.batchId,
       });
     }
     return true;
@@ -2502,7 +2583,8 @@ export async function getStudentLiveTraining(studentId: string) {
   return enrollments
     .map((enr) => {
       const course = db.courses.find((c) => c.id === enr.courseId);
-      if (!course || course.deliveryType === 'RECORDED_SELF_PACED') return null;
+      const effectiveDelivery = enr.deliveryType || course?.deliveryType;
+      if (!course || effectiveDelivery === 'RECORDED_SELF_PACED') return null;
 
       const batch =
         (db.liveBatches || []).find((b) => b.id === enr.batchId) ||
@@ -2544,7 +2626,8 @@ export async function getStudentELearning(studentId: string) {
   return enrollments
     .map((enr) => {
       const course = db.courses.find((c) => c.id === enr.courseId);
-      if (!course || course.deliveryType === 'LIVE_INSTRUCTOR_LED') return null;
+      const effectiveDelivery = enr.deliveryType || course?.deliveryType;
+      if (!course || effectiveDelivery === 'LIVE_INSTRUCTOR_LED') return null;
 
       const progress = db.courseProgress.find(
         (cp) => cp.studentId === studentId && cp.courseId === enr.courseId

@@ -1,5 +1,6 @@
 import { getPool } from '@/lib/db/postgres';
 import type { UserRole } from '@/lib/db/schema';
+import { filterAndOrderApprovedCourses } from '@/lib/catalog/approved-courses';
 
 function requirePool() {
   const pool = getPool();
@@ -540,11 +541,11 @@ export async function getLearningDashboardData(user: {
       duration: string;
     }>(
       `SELECT id, slug, title, category_name, delivery_type::text AS delivery_type,
-              price::text, discount_price::text, discount_enabled, selling_price::text, duration
+              price::text, discount_price::text, discount_enabled, selling_price::text, duration,
+              display_order
        FROM public.courses
        WHERE is_published = true
-       ORDER BY is_featured DESC, display_order ASC
-       LIMIT 4`
+       ORDER BY display_order ASC`
     ),
   ]);
 
@@ -556,19 +557,21 @@ export async function getLearningDashboardData(user: {
     : 0;
   const profileCompletionPct = Math.round((filledFields / 6) * 100);
 
-  const recommendedCourses: RecommendedCourseItem[] = recCoursesRes.rows.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    title: c.title,
-    categoryName: c.category_name,
-    deliveryType: c.delivery_type,
-    price: Number(c.price),
-    discountPrice:
-      c.discount_enabled && c.discount_price !== null
-        ? Number(c.discount_price)
-        : Number(c.selling_price ?? c.price),
-    duration: c.duration,
-  }));
+  const recommendedCourses: RecommendedCourseItem[] = filterAndOrderApprovedCourses(
+    recCoursesRes.rows.map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      categoryName: c.category_name,
+      deliveryType: c.delivery_type,
+      price: Number(c.price),
+      discountPrice:
+        c.discount_enabled && c.discount_price !== null
+          ? Number(c.discount_price)
+          : Number(c.selling_price ?? c.price),
+      duration: c.duration,
+    }))
+  ).slice(0, 4);
 
   return {
     user,

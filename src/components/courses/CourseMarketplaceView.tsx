@@ -54,7 +54,7 @@ export function CourseMarketplaceView({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<string>('popularity');
+  const [sortBy, setSortBy] = useState<string>('catalog');
 
   // Filter & sort logic
   const filteredCourses = useMemo(() => {
@@ -86,8 +86,9 @@ export function CourseMarketplaceView({
         if (sortBy === 'price_asc') return a.discountPrice - b.discountPrice;
         if (sortBy === 'price_desc') return b.discountPrice - a.discountPrice;
         if (sortBy === 'newest') return b.id.localeCompare(a.id);
-        // Default: popularity by student count
-        return b.studentsCount - a.studentsCount;
+        if (sortBy === 'popularity') return b.studentsCount - a.studentsCount;
+        // Default: preserve approved catalog order (1..13)
+        return (a.displayOrder ?? 999) - (b.displayOrder ?? 999);
       });
   }, [initialCourses, searchQuery, selectedCategory, selectedLevel, sortBy]);
 
@@ -236,7 +237,7 @@ export function CourseMarketplaceView({
                         <span className="text-lg font-bold text-[#111817]">
                           ₹{course.discountPrice.toLocaleString('en-IN')}
                         </span>
-                        <span className="text-xs text-[#8A9795] line-through">
+                        <span className="text-xs text-[#586765] line-through">
                           ₹{course.price.toLocaleString('en-IN')}
                         </span>
                       </div>
@@ -311,8 +312,11 @@ export function CourseMarketplaceView({
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 {/* Level Filter */}
                 <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-[#586765]">Skill Level:</span>
+                  <label htmlFor="course-level-filter" className="font-semibold text-[#586765]">
+                    Skill Level:
+                  </label>
                   <select
+                    id="course-level-filter"
                     value={selectedLevel}
                     onChange={(e) => setSelectedLevel(e.target.value)}
                     className="bg-[#F8FAFA] border border-[#E3ECEA] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#111817] focus:outline-hidden focus:border-[#176B68]"
@@ -342,12 +346,16 @@ export function CourseMarketplaceView({
 
               {/* Sort By Dropdown */}
               <div className="flex items-center gap-2 text-xs">
-                <span className="font-semibold text-[#586765]">Sort By:</span>
+                <label htmlFor="course-sort-by" className="font-semibold text-[#586765]">
+                  Sort By:
+                </label>
                 <select
+                  id="course-sort-by"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   className="bg-[#F8FAFA] border border-[#E3ECEA] rounded-lg px-3 py-1.5 text-xs font-medium text-[#111817] focus:outline-hidden focus:border-[#176B68]"
                 >
+                  <option value="catalog">Approved Catalog Order</option>
                   <option value="popularity">Most Popular (Enrolled)</option>
                   <option value="rating">Highest Rated</option>
                   <option value="price_asc">Price: Low to High</option>
@@ -485,7 +493,7 @@ export function CourseMarketplaceView({
                             ₹{course.discountPrice.toLocaleString('en-IN')}
                           </span>
                           {course.price > course.discountPrice && (
-                            <span className="text-xs text-[#8A9795] line-through">
+                            <span className="text-xs text-[#586765] line-through">
                               ₹{course.price.toLocaleString('en-IN')}
                             </span>
                           )}

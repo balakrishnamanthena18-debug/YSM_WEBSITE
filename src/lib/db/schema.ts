@@ -235,6 +235,8 @@ export interface Course {
   categorySlug: string;
   categoryName: string;
   deliveryType: CourseDeliveryType; // 'LIVE_INSTRUCTOR_LED' | 'RECORDED_SELF_PACED'
+  supportsELearning?: boolean;
+  supportsLiveTraining?: boolean;
   duration: string;
   durationValue?: number;
   durationUnit?: CourseDurationUnit;

@@ -77,6 +77,9 @@ export async function markLessonCompleteAction(
   revalidatePath(`/learning/courses/${courseId}`);
   revalidatePath('/learning');
   revalidatePath('/learning/my-courses');
+  if (progress.isCompleted) {
+    revalidatePath('/learning/certificates');
+  }
 
   return { success: true, progress, thresholdMet: true };
 }

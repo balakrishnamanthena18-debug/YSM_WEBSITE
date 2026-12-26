@@ -27,6 +27,7 @@ import {
   canDeleteCourse,
   getCategories,
   getAllInstructors,
+  getEnrollment,
   createEnrollment,
   revokeEnrollment,
   createSection,
@@ -62,6 +63,17 @@ import {
   CoursePricingInput,
 } from '@/lib/db/schema';
 import { parseAndValidateYouTubeUrl } from '@/lib/video/youtube';
+
+function revalidateCatalogPaths(slug?: string) {
+  revalidatePath('/admin');
+  revalidatePath('/admin/courses');
+  revalidatePath('/admin/enrollments');
+  revalidatePath('/courses');
+  revalidatePath('/e-learning');
+  revalidatePath('/learning');
+  revalidatePath('/learning/my-courses');
+  if (slug) revalidatePath(`/courses/${slug}`);
+}
 
 export async function createCourseAction(input: CreateCourseInput) {
   const admin = await requireRole(['admin', 'instructor']);
@@ -202,9 +214,7 @@ export async function createCourseAction(input: CreateCourseInput) {
     sellingPrice,
   });
 
-  revalidatePath('/admin');
-  revalidatePath('/admin/courses');
-  revalidatePath('/courses');
+  revalidateCatalogPaths(newCourse.slug);
 
   return { success: true, course: newCourse };
 }
@@ -363,12 +373,9 @@ export async function updateCourseAction(courseId: string, input: UpdateCourseIn
     sellingPrice: patch.sellingPrice,
   });
 
-  revalidatePath('/admin');
-  revalidatePath('/admin/courses');
   revalidatePath(`/admin/courses/${courseId}/edit`);
-  revalidatePath('/courses');
-  if (course.slug) revalidatePath(`/courses/${course.slug}`);
-  if (patch.slug) revalidatePath(`/courses/${patch.slug}`);
+  revalidateCatalogPaths(course.slug);
+  if (patch.slug && patch.slug !== course.slug) revalidatePath(`/courses/${patch.slug}`);
 
   return { success: true, course: updated };
 }
@@ -413,11 +420,8 @@ export async function updateCoursePricingAction(courseId: string, pricing: Cours
     discountPercentage,
   });
 
-  revalidatePath('/admin');
-  revalidatePath('/admin/courses');
   revalidatePath(`/admin/courses/${courseId}/edit`);
-  revalidatePath('/courses');
-  if (course.slug) revalidatePath(`/courses/${course.slug}`);
+  revalidateCatalogPaths(course.slug);
 
   return { success: true, course: updated };
 }
@@ -435,11 +439,8 @@ export async function toggleCoursePublishAction(courseId: string, targetStatus?:
     isPublished,
   });
 
-  revalidatePath('/admin');
-  revalidatePath('/admin/courses');
   revalidatePath(`/admin/courses/${courseId}/edit`);
-  revalidatePath('/courses');
-  if (course.slug) revalidatePath(`/courses/${course.slug}`);
+  revalidateCatalogPaths(course.slug);
 
   return { success: true, status: newStatus, isPublished };
 }
@@ -450,9 +451,7 @@ export async function archiveCourseAction(courseId: string) {
   const updated = await updateCourse(courseId, { status: 'archived', isPublished: false });
   logAuditAction(admin.id, 'COURSE_ARCHIVED', 'Course', courseId, { title: course.title });
 
-  revalidatePath('/admin');
-  revalidatePath('/admin/courses');
-  revalidatePath('/courses');
+  revalidateCatalogPaths(course.slug);
   return { success: true, course: updated };
 }
 
@@ -475,9 +474,7 @@ export async function duplicateCourseAction(courseId: string) {
     duplicatedSlug: duplicated.slug,
   });
 
-  revalidatePath('/admin');
-  revalidatePath('/admin/courses');
-  revalidatePath('/courses');
+  revalidateCatalogPaths(duplicated.slug);
 
   return { success: true, course: duplicated };
 }
@@ -502,14 +499,17 @@ export async function deleteCourseAction(courseId: string, force = false) {
 
   logAuditAction(admin.id, 'COURSE_DELETED', 'Course', courseId, { title: course.title });
 
-  revalidatePath('/admin');
-  revalidatePath('/admin/courses');
-  revalidatePath('/courses');
+  revalidateCatalogPaths(course.slug);
 
   return { success: true };
 }
 
-export async function manualEnrollStudentAction(studentEmail: string, courseId: string) {
+export async function manualEnrollStudentAction(
+  studentEmail: string,
+  courseId: string,
+  accessType?: 'E_LEARNING' | 'LIVE_TRAINING',
+  batchId?: string
+) {
   const admin = await requireRole(['admin']);
   const student = await findUserByEmail(studentEmail);
   if (!student) {
@@ -521,10 +521,75 @@ export async function manualEnrollStudentAction(studentEmail: string, courseId: 
     return { success: false, error: 'Target course not found.' };
   }
 
-  const enrollment = await createEnrollment(student.id, course.id, 'manual_admin');
+  const resolvedDeliveryType =
+    accessType === 'E_LEARNING'
+      ? 'RECORDED_SELF_PACED'
+      : accessType === 'LIVE_TRAINING'
+      ? 'LIVE_INSTRUCTOR_LED'
+      : course.deliveryType;
+
+  const supportsELearning =
+    course.supportsELearning ?? course.deliveryType === 'RECORDED_SELF_PACED';
+  const supportsLiveTraining =
+    course.supportsLiveTraining ?? course.deliveryType === 'LIVE_INSTRUCTOR_LED';
+
+  if (accessType === 'E_LEARNING' && !supportsELearning) {
+    return {
+      success: false,
+      error: 'Selected course does not support self-paced E-Learning enrollment.',
+    };
+  }
+  if (accessType === 'LIVE_TRAINING' && !supportsLiveTraining) {
+    return {
+      success: false,
+      error: 'Selected course does not support instructor-led Live Training enrollment.',
+    };
+  }
+
+  let validatedBatchId: string | undefined = undefined;
+  if (resolvedDeliveryType === 'LIVE_INSTRUCTOR_LED') {
+    if (accessType === 'LIVE_TRAINING' && !batchId?.trim()) {
+      return {
+        success: false,
+        error: 'Please select a live batch/cohort for Live Training enrollment.',
+      };
+    }
+    if (batchId?.trim()) {
+      const batch = await getLiveBatchById(batchId.trim());
+      if (!batch || batch.courseId !== course.id) {
+        return {
+          success: false,
+          error: 'Selected live batch does not belong to the chosen Live Training course.',
+        };
+      }
+      if (batch.status === 'cancelled' || batch.status === 'completed') {
+        return {
+          success: false,
+          error: 'Selected live batch is no longer active for enrollment.',
+        };
+      }
+      validatedBatchId = batch.id;
+    }
+  }
+
+  const existing = await getEnrollment(student.id, course.id);
+  if (existing && existing.status === 'active') {
+    return {
+      success: false,
+      error: 'Student already has an active enrollment for this course.',
+    };
+  }
+
+  const enrollment = await createEnrollment(student.id, course.id, 'manual_admin', {
+    deliveryType: resolvedDeliveryType,
+    batchId: validatedBatchId,
+    rejectDuplicateActive: true,
+  });
   logAuditAction(admin.id, 'MANUAL_ENROLLMENT_GRANTED', 'Enrollment', enrollment.id, {
     studentEmail,
     courseTitle: course.title,
+    accessType: resolvedDeliveryType,
+    batchId: validatedBatchId || null,
   });
 
   sendEnrollmentConfirmationEmail({
@@ -534,6 +599,7 @@ export async function manualEnrollStudentAction(studentEmail: string, courseId: 
   }).catch(() => {});
 
   revalidatePath('/admin');
+  revalidatePath('/admin/enrollments');
   revalidatePath('/admin/students');
   return { success: true };
 }
@@ -541,6 +607,7 @@ export async function manualEnrollStudentAction(studentEmail: string, courseId: 
 export async function revokeStudentEnrollmentAction(studentId: string, courseId: string) {
   const admin = await requireRole(['admin']);
   const res = await revokeEnrollment(studentId, courseId, admin.id);
+  revalidatePath('/admin/enrollments');
   revalidatePath('/admin/students');
   return { success: res };
 }
@@ -1207,63 +1274,55 @@ export async function deleteCouponAction(couponId: string) {
   return { success: true };
 }
 
-export async function generateCertificateAction(studentId: string, courseId: string) {
+export async function generateCertificateAction(
+  studentId: string,
+  courseId: string,
+  options?: { manualOverrideReason?: string; accreditationBadge?: string }
+) {
   const admin = await requireAdmin();
-  const pool = getPool();
-  if (!pool) return { success: false, error: 'Database pool is not configured.' };
+  const { issueCertificateService } = await import('@/lib/certificates/service');
 
-  const eligRes = await pool.query<{
-    student_name: string;
-    course_title: string;
-    progress_percentage: number;
-    is_completed: boolean;
-  }>(
-    `SELECT u.name AS student_name, c.title AS course_title, cp.progress_percentage, cp.is_completed
-     FROM public.course_progress cp
-     JOIN public.users u ON u.id = cp.student_id
-     JOIN public.courses c ON c.id = cp.course_id
-     WHERE cp.student_id = $1 AND cp.course_id = $2
-     LIMIT 1`,
-    [studentId, courseId]
-  );
-
-  if (eligRes.rows.length === 0) {
-    return { success: false, error: 'No course progress record found for this student.' };
-  }
-  const elig = eligRes.rows[0];
-  if (!elig.is_completed && Number(elig.progress_percentage) < 100) {
-    return { success: false, error: 'Student has not completed 100% of the course yet.' };
-  }
-
-  const certId = `cert_${crypto.randomBytes(8).toString('hex')}`;
-  const certNum = `YSM-CERT-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-  const verCode = crypto.randomBytes(5).toString('hex').toUpperCase();
-
-  try {
-    await pool.query(
-      `INSERT INTO public.certificates
-        (id, student_id, course_id, certificate_number, verification_code, student_name, course_title, issued_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [certId, studentId, courseId, certNum, verCode, elig.student_name, elig.course_title, admin.id]
-    );
-  } catch (err: unknown) {
-    const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
-    if (code === '42P01') {
-      return { success: false, error: 'Pending migration: apply 20261224000000_admin_certificates_and_announcements.sql first.' };
-    }
-    if (code === '23505') {
-      return { success: false, error: 'A certificate has already been issued for this student and course.' };
-    }
-    throw err;
-  }
-
-  logAuditAction(admin.id, 'CERTIFICATE_ISSUED', 'Certificate', certId, {
+  const res = await issueCertificateService({
     studentId,
     courseId,
-    certificateNumber: certNum,
+    issuanceMode: 'MANUAL',
+    actorUserId: admin.id,
+    manualOverrideReason: options?.manualOverrideReason,
+    accreditationBadge: options?.accreditationBadge,
   });
+
+  if (!res.success) {
+    return { success: false, error: res.error || 'Could not generate certificate.' };
+  }
+
   revalidatePath('/admin/certificates');
-  return { success: true, certificateNumber: certNum };
+  revalidatePath('/learning/certificates');
+  revalidatePath('/learning');
+  revalidatePath(`/admin/students/${studentId}`);
+  return { success: true, certificateNumber: res.certificate?.certificateNumber };
+}
+
+export async function reissueCertificateAction(certificateId: string, reason?: string) {
+  const admin = await requireAdmin();
+  const { reissueCertificateService } = await import('@/lib/certificates/service');
+
+  const res = await reissueCertificateService({
+    certificateId,
+    adminUserId: admin.id,
+    reason,
+  });
+
+  if (!res.success) {
+    return { success: false, error: res.error || 'Could not reissue certificate.' };
+  }
+
+  revalidatePath('/admin/certificates');
+  revalidatePath('/learning/certificates');
+  revalidatePath('/learning');
+  if (res.certificate?.studentId) {
+    revalidatePath(`/admin/students/${res.certificate.studentId}`);
+  }
+  return { success: true, certificateNumber: res.certificate?.certificateNumber };
 }
 
 export async function revokeCertificateAction(certificateId: string, reason: string) {
@@ -1277,21 +1336,24 @@ export async function revokeCertificateAction(certificateId: string, reason: str
   }
 
   try {
-    const res = await pool.query(
+    const res = await pool.query<{ certificate_number: string; student_id: string }>(
       `UPDATE public.certificates
        SET status = 'revoked', revoked_at = NOW(), revocation_reason = $2, revoked_by = $3
-       WHERE id = $1
-       RETURNING certificate_number`,
+       WHERE id = $1 AND status = 'issued'
+       RETURNING certificate_number, student_id`,
       [certificateId, cleanReason, admin.id]
     );
     if (res.rows.length === 0) {
-      return { success: false, error: 'Certificate not found.' };
+      return { success: false, error: 'Active certificate not found or already revoked.' };
     }
     logAuditAction(admin.id, 'CERTIFICATE_REVOKED', 'Certificate', certificateId, {
       certificateNumber: res.rows[0].certificate_number,
       reason: cleanReason,
     });
     revalidatePath('/admin/certificates');
+    revalidatePath('/learning/certificates');
+    revalidatePath('/learning');
+    revalidatePath(`/admin/students/${res.rows[0].student_id}`);
     return { success: true };
   } catch (err: unknown) {
     const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';

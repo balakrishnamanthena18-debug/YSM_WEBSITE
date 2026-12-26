@@ -10,6 +10,7 @@ import React from 'react';
 export function BeginnersStudentIllustration({ className = '' }: { className?: string }) {
   return (
     <div
+      role="img"
       className={`relative w-full max-w-[340px] aspect-[16/11] flex items-center justify-center select-none ${className}`}
       aria-label="Structured learning roadmap and module progress visualization"
     >
@@ -121,6 +122,7 @@ export function BeginnersStudentIllustration({ className = '' }: { className?: s
 export function BeginnerITSpecialistIllustration({ className = '' }: { className?: string }) {
   return (
     <div
+      role="img"
       className={`relative w-full max-w-[340px] aspect-[16/10] flex items-center justify-center select-none ${className}`}
       aria-label="Developer IDE and command-line terminal environment"
     >
@@ -212,6 +214,7 @@ export function BeginnerITSpecialistIllustration({ className = '' }: { className
 export function CurrentITSpecialistIllustration({ className = '' }: { className?: string }) {
   return (
     <div
+      role="img"
       className={`relative w-full max-w-[340px] aspect-[16/10] flex items-center justify-center select-none ${className}`}
       aria-label="AI telemetry and neural network convergence HUD"
     >
@@ -312,6 +315,7 @@ export function CurrentITSpecialistIllustration({ className = '' }: { className?
 export function CorporateCustomerIllustration({ className = '' }: { className?: string }) {
   return (
     <div
+      role="img"
       className={`relative w-full max-w-[340px] aspect-[16/11] flex items-center justify-center select-none ${className}`}
       aria-label="Enterprise workforce talent scorecard and governance dashboard"
     >
