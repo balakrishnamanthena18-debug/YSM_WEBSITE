@@ -103,8 +103,8 @@ export function GrantEnrollmentModal({
   }, [courses, courseSearch]);
 
   const selectedCourse = useMemo(
-    () => courses.find((c) => c.id === courseId) || filteredCourses[0] || null,
-    [courses, courseId, filteredCourses]
+    () => filteredCourses.find((c) => c.id === courseId) || filteredCourses[0] || null,
+    [courseId, filteredCourses]
   );
 
   // Resolve available learning modes for the selected course
@@ -490,6 +490,13 @@ export function GrantEnrollmentModal({
               </button>
             )}
           </div>
+          {selectedCourse && availableModes.length === 1 && (
+            <p className="text-[11px] text-[#586765]">
+              {availableModes[0] === 'E_LEARNING'
+                ? 'This course is configured for E-Learning only. Select a Live Training or dual-mode course for cohort enrollment.'
+                : 'This course is configured for instructor-led Live Training only.'}
+            </p>
+          )}
         </div>
 
         {/* Field 4: Conditional Batch / Cohort Selection */}
