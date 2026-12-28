@@ -17,6 +17,10 @@ import {
   buildRefundInitiatedTemplate,
   buildRefundCompletedTemplate,
   buildSupportRequestReceivedTemplate,
+  buildStudentInvitationTemplate,
+  buildEmailConfirmationTemplate,
+  buildELearningEnrollmentTemplate,
+  buildLiveTrainingEnrollmentTemplate,
 } from './templates';
 
 /**
@@ -601,6 +605,138 @@ export async function sendLoginMfaOtpEmail(params: {
   });
   return await sendTransactionalEmail({
     category: 'password_reset',
+    toEmail: params.toEmail,
+    ...tpl,
+  });
+}
+
+const recentEmailKeys = new Map<string, number>();
+
+async function sendEmailWithIdempotencyAndRetry(params: {
+  idempotencyKey?: string;
+  category: EmailCategory;
+  toEmail: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<SendMailResult> {
+  const now = Date.now();
+  if (params.idempotencyKey) {
+    const prev = recentEmailKeys.get(params.idempotencyKey);
+    if (prev && now - prev < 60_000) {
+      return { sent: true, configured: true, messageId: 'deduped' };
+    }
+  }
+
+  let lastResult: SendMailResult = { sent: false, configured: false };
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    lastResult = await sendTransactionalEmail({
+      category: params.category,
+      toEmail: params.toEmail,
+      subject: params.subject,
+      html: params.html,
+      text: params.text,
+    });
+    if (lastResult.sent || !lastResult.configured) {
+      break;
+    }
+  }
+
+  if (lastResult.sent && params.idempotencyKey) {
+    recentEmailKeys.set(params.idempotencyKey, Date.now());
+  }
+  return lastResult;
+}
+
+export async function sendStudentInvitationEmail(params: {
+  toEmail: string;
+  recipientName: string;
+  activationUrl: string;
+  idempotencyKey?: string;
+}): Promise<SendMailResult> {
+  const baseUrl = getAppBaseUrl();
+  if (!baseUrl) return { sent: false, configured: false, errorCode: 'APP_URL_MISSING' };
+  const tpl = buildStudentInvitationTemplate({
+    recipientName: params.recipientName,
+    activationUrl: params.activationUrl,
+    portalUrl: `${baseUrl}/login`,
+    supportEmail: process.env.SMTP_USER || 'support@ysminfotech.com',
+  });
+  return await sendEmailWithIdempotencyAndRetry({
+    idempotencyKey: params.idempotencyKey,
+    category: 'welcome',
+    toEmail: params.toEmail,
+    ...tpl,
+  });
+}
+
+export async function sendStudentEmailConfirmationEmail(params: {
+  toEmail: string;
+  recipientName: string;
+  confirmationUrl: string;
+  idempotencyKey?: string;
+}): Promise<SendMailResult> {
+  const baseUrl = getAppBaseUrl();
+  if (!baseUrl) return { sent: false, configured: false, errorCode: 'APP_URL_MISSING' };
+  const tpl = buildEmailConfirmationTemplate({
+    recipientName: params.recipientName,
+    confirmationUrl: params.confirmationUrl,
+    portalUrl: `${baseUrl}/login`,
+    supportEmail: process.env.SMTP_USER || 'support@ysminfotech.com',
+  });
+  return await sendEmailWithIdempotencyAndRetry({
+    idempotencyKey: params.idempotencyKey,
+    category: 'welcome',
+    toEmail: params.toEmail,
+    ...tpl,
+  });
+}
+
+export async function sendELearningEnrollmentEmail(params: {
+  toEmail: string;
+  recipientName: string;
+  courseTitle: string;
+  idempotencyKey?: string;
+}): Promise<SendMailResult> {
+  const baseUrl = getAppBaseUrl();
+  if (!baseUrl) return { sent: false, configured: false, errorCode: 'APP_URL_MISSING' };
+  const tpl = buildELearningEnrollmentTemplate({
+    recipientName: params.recipientName,
+    courseTitle: params.courseTitle,
+    portalUrl: `${baseUrl}/learning/my-courses`,
+  });
+  return await sendEmailWithIdempotencyAndRetry({
+    idempotencyKey: params.idempotencyKey,
+    category: 'enrollment_confirmation',
+    toEmail: params.toEmail,
+    ...tpl,
+  });
+}
+
+export async function sendLiveTrainingEnrollmentEmail(params: {
+  toEmail: string;
+  recipientName: string;
+  courseTitle: string;
+  batchCode: string;
+  batchTitle: string;
+  instructorName?: string;
+  scheduleDescription?: string;
+  idempotencyKey?: string;
+}): Promise<SendMailResult> {
+  const baseUrl = getAppBaseUrl();
+  if (!baseUrl) return { sent: false, configured: false, errorCode: 'APP_URL_MISSING' };
+  const tpl = buildLiveTrainingEnrollmentTemplate({
+    recipientName: params.recipientName,
+    courseTitle: params.courseTitle,
+    batchCode: params.batchCode,
+    batchTitle: params.batchTitle,
+    instructorName: params.instructorName,
+    scheduleDescription: params.scheduleDescription,
+    portalUrl: `${baseUrl}/learning/my-courses`,
+  });
+  return await sendEmailWithIdempotencyAndRetry({
+    idempotencyKey: params.idempotencyKey,
+    category: 'enrollment_confirmation',
     toEmail: params.toEmail,
     ...tpl,
   });

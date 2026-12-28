@@ -3,7 +3,11 @@
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { manualEnrollStudentAction } from '@/app/actions/admin';
+import { GrantEnrollmentModal } from '@/components/admin/GrantEnrollmentModal';
+import type {
+  GrantEnrollmentBatchOption,
+  GrantEnrollmentCourseOption,
+} from '@/lib/admin/enrollment-catalog';
 import { useDialog } from '@/components/ui/AppDialogProvider';
 import {
   bulkEmailStudentsAction,
@@ -25,6 +29,8 @@ interface StudentDirectoryClientProps {
   page: number;
   totalPages: number;
   courses: Array<{ id: string; title: string }>;
+  enrollmentCourses?: GrantEnrollmentCourseOption[];
+  enrollmentBatches?: GrantEnrollmentBatchOption[];
   initialFilters: {
     search: string;
     status: StudentSegmentFilter;
@@ -46,6 +52,8 @@ export function StudentDirectoryClient({
   page,
   totalPages,
   courses,
+  enrollmentCourses,
+  enrollmentBatches,
   initialFilters,
 }: StudentDirectoryClientProps) {
   const router = useRouter();
@@ -64,8 +72,17 @@ export function StudentDirectoryClient({
   const [emailMessage, setEmailMessage] = useState('');
 
   const [grantModalOpen, setGrantModalOpen] = useState(false);
-  const [grantEmail, setGrantEmail] = useState('');
-  const [grantCourseId, setGrantCourseId] = useState(courses[0]?.id || '');
+
+  const modalCourses: GrantEnrollmentCourseOption[] =
+    enrollmentCourses ||
+    courses.map((c) => ({
+      id: c.id,
+      slug: c.id,
+      title: c.title,
+      deliveryType: 'RECORDED_SELF_PACED',
+      supportsELearning: true,
+      supportsLiveTraining: false,
+    }));
 
   const [feedback, setFeedback] = useState<{
     type: 'ok' | 'err';
@@ -216,22 +233,6 @@ export function StudentDirectoryClient({
       }
       setSelectedIds([]);
       router.refresh();
-    });
-  };
-
-  const handleGrantSingle = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!grantEmail.trim() || !grantCourseId) return;
-    startTransition(async () => {
-      const res = await manualEnrollStudentAction(grantEmail.trim(), grantCourseId);
-      if (res.success) {
-        setGrantModalOpen(false);
-        setGrantEmail('');
-        setFeedback({ type: 'ok', text: `Granted enrollment to ${grantEmail.trim()}.` });
-        router.refresh();
-      } else {
-        setFeedback({ type: 'err', text: res.error || 'Could not grant enrollment.' });
-      }
     });
   };
 
@@ -559,66 +560,16 @@ export function StudentDirectoryClient({
       </div>
 
       {/* Single Grant Enrollment Modal */}
-      {grantModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleGrantSingle}
-            className="bg-white rounded-2xl border border-[#E3ECEA] p-6 w-full max-w-md space-y-4 text-xs"
-          >
-            <div className="flex items-center justify-between border-b border-[#E3ECEA] pb-3">
-              <h2 className="text-base font-bold text-[#111817]">Grant Manual Enrollment</h2>
-              <button
-                type="button"
-                onClick={() => setGrantModalOpen(false)}
-                className="font-bold text-lg text-[#586765] cursor-pointer"
-              >
-                &times;
-              </button>
-            </div>
-            <div>
-              <label className="block font-semibold text-[#111817] mb-1">Student Email *</label>
-              <input
-                type="email"
-                required
-                value={grantEmail}
-                onChange={(e) => setGrantEmail(e.target.value)}
-                placeholder="student@example.com"
-                className="w-full h-10 px-3 rounded-lg border border-[#E3ECEA]"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-[#111817] mb-1">Course *</label>
-              <select
-                value={grantCourseId}
-                onChange={(e) => setGrantCourseId(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg border border-[#E3ECEA] bg-white"
-              >
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setGrantModalOpen(false)}
-                className="px-4 py-2 rounded-lg border border-[#E3ECEA] font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isPending}
-                className="px-4 py-2 rounded-lg bg-[#176B68] text-white font-bold cursor-pointer"
-              >
-                {isPending ? 'Granting...' : 'Grant Access'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <GrantEnrollmentModal
+        open={grantModalOpen}
+        onClose={() => setGrantModalOpen(false)}
+        courses={modalCourses}
+        batches={enrollmentBatches || []}
+        onSuccess={(msg) => {
+          setFeedback({ type: 'ok', text: msg });
+          router.refresh();
+        }}
+      />
     </div>
   );
 }

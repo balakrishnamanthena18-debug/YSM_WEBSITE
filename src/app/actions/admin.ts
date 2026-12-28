@@ -2,6 +2,7 @@
 
 import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { requireRole } from '@/lib/auth/session';
 import {
   requireAdmin,
@@ -11,10 +12,20 @@ import {
 import { getPool } from '@/lib/db/postgres';
 import {
   sendCourseNotificationEmail,
-  sendEnrollmentConfirmationEmail,
   sendTransactionalEmail,
 } from '@/lib/email/mailer';
+import {
+  enqueueEmailOutboxEvent,
+  hasActiveOrSentOutboxEvent,
+  processEmailOutboxBatch,
+  resolveAuthoritativeAppBaseUrl,
+} from '@/lib/email/outbox';
 import { buildCourseNotificationTemplate } from '@/lib/email/templates';
+import { isApprovedCourse } from '@/lib/catalog/approved-courses';
+import {
+  createInvitedStudentAccount,
+  hasPendingStudentActivation,
+} from '@/lib/auth/student-activation';
 import {
   findUserByEmail,
   getAllCourses,
@@ -504,21 +515,126 @@ export async function deleteCourseAction(courseId: string, force = false) {
   return { success: true };
 }
 
+export async function lookupStudentAccountForAdminAction(rawEmail: string): Promise<{
+  status: 'invalid' | 'not_found' | 'active' | 'pending_activation' | 'suspended' | 'non_student';
+  name?: string;
+  role?: string;
+}> {
+  await requireRole(['admin']);
+  const email = (rawEmail || '').trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { status: 'invalid' };
+  }
+  const existing = await findUserByEmail(email);
+  if (!existing) {
+    return { status: 'not_found' };
+  }
+  if (existing.role !== 'student') {
+    return { status: 'non_student', name: existing.name, role: existing.role };
+  }
+  if (existing.isActive) {
+    return { status: 'active', name: existing.name, role: existing.role };
+  }
+  const pending = await hasPendingStudentActivation(existing.id);
+  return {
+    status: pending ? 'pending_activation' : 'suspended',
+    name: existing.name,
+    role: existing.role,
+  };
+}
+
+export async function resendStudentActivationAction(rawEmail: string): Promise<{
+  success: boolean;
+  error?: string;
+  emailStatus?: 'queued' | 'already_queued' | 'enqueue_failed';
+}> {
+  const admin = await requireRole(['admin']);
+  const email = (rawEmail || '').trim().toLowerCase();
+  const user = await findUserByEmail(email);
+  if (!user || user.role !== 'student') {
+    return { success: false, error: 'Student account not found.' };
+  }
+  if (user.isActive) {
+    return { success: false, error: 'Student account is already active and verified.' };
+  }
+
+  const baseUrl = resolveAuthoritativeAppBaseUrl();
+  if (!baseUrl) {
+    return {
+      success: false,
+      emailStatus: 'enqueue_failed',
+      error: 'APP_URL is not configured with a valid HTTPS URL for production.',
+    };
+  }
+
+  const enq = await enqueueEmailOutboxEvent({
+    eventKey: `confirm:${user.id}:${Math.floor(Date.now() / 10_000)}`,
+    category: 'welcome',
+    templateKey: 'student_email_confirmation',
+    payload: {
+      userId: user.id,
+      recipientName: user.name,
+    },
+    toEmail: user.email,
+    subject: 'Confirm Your Email — YSM INFOTECH',
+  });
+
+  const emailStatus: 'queued' | 'already_queued' | 'enqueue_failed' = enq.enqueued
+    ? 'queued'
+    : enq.alreadyExists
+    ? 'already_queued'
+    : 'enqueue_failed';
+
+  if (enq.enqueued) {
+    after(async () => {
+      await processEmailOutboxBatch(`after_resend_${admin.id}`, 5).catch(() => {});
+    });
+  }
+
+  logAuditAction(admin.id, 'STUDENT_ACTIVATION_RESENT', 'User', user.id, {
+    email: user.email,
+    emailStatus,
+  });
+
+  if (emailStatus === 'enqueue_failed') {
+    return {
+      success: false,
+      emailStatus,
+      error: 'Activation token refreshed, but queueing the email failed. Please retry.',
+    };
+  }
+  return { success: true, emailStatus };
+}
+
 export async function manualEnrollStudentAction(
   studentEmail: string,
   courseId: string,
   accessType?: 'E_LEARNING' | 'LIVE_TRAINING',
-  batchId?: string
-) {
+  batchId?: string,
+  studentName?: string
+): Promise<{
+  success: boolean;
+  error?: string;
+  invitedNewAccount?: boolean;
+  pendingActivation?: boolean;
+  emailSent?: boolean;
+  emailStatus?: 'queued' | 'already_queued' | 'enqueue_failed';
+}> {
   const admin = await requireRole(['admin']);
-  const student = await findUserByEmail(studentEmail);
-  if (!student) {
-    return { success: false, error: 'Student with this email address was not found.' };
+  const cleanEmail = (studentEmail || '').trim().toLowerCase();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return { success: false, error: 'Please enter a valid student email address.' };
   }
 
   const course = await getCourseById(courseId);
   if (!course) {
     return { success: false, error: 'Target course not found.' };
+  }
+  if (!isApprovedCourse(course) || !course.isPublished || course.status === 'archived') {
+    return {
+      success: false,
+      error: 'Selected course is not eligible or published for manual enrollment.',
+    };
   }
 
   const resolvedDeliveryType =
@@ -533,42 +649,89 @@ export async function manualEnrollStudentAction(
   const supportsLiveTraining =
     course.supportsLiveTraining ?? course.deliveryType === 'LIVE_INSTRUCTOR_LED';
 
-  if (accessType === 'E_LEARNING' && !supportsELearning) {
+  if (resolvedDeliveryType === 'RECORDED_SELF_PACED' && !supportsELearning) {
     return {
       success: false,
       error: 'Selected course does not support self-paced E-Learning enrollment.',
     };
   }
-  if (accessType === 'LIVE_TRAINING' && !supportsLiveTraining) {
+  if (resolvedDeliveryType === 'LIVE_INSTRUCTOR_LED' && !supportsLiveTraining) {
     return {
       success: false,
       error: 'Selected course does not support instructor-led Live Training enrollment.',
     };
   }
 
-  let validatedBatchId: string | undefined = undefined;
+  let validatedBatch:
+    | {
+        id: string;
+        batchCode: string;
+        title: string;
+        instructorName: string;
+        scheduleDescription: string;
+      }
+    | undefined;
+
   if (resolvedDeliveryType === 'LIVE_INSTRUCTOR_LED') {
-    if (accessType === 'LIVE_TRAINING' && !batchId?.trim()) {
+    if (!batchId?.trim()) {
       return {
         success: false,
         error: 'Please select a live batch/cohort for Live Training enrollment.',
       };
     }
-    if (batchId?.trim()) {
-      const batch = await getLiveBatchById(batchId.trim());
-      if (!batch || batch.courseId !== course.id) {
+    const batch = await getLiveBatchById(batchId.trim());
+    if (!batch || batch.courseId !== course.id) {
+      return {
+        success: false,
+        error: 'Selected live batch does not belong to the chosen Live Training course.',
+      };
+    }
+    if (!batch.isPublished || batch.status === 'cancelled' || batch.status === 'completed') {
+      return {
+        success: false,
+        error: 'Selected live batch is no longer active for enrollment.',
+      };
+    }
+    validatedBatch = {
+      id: batch.id,
+      batchCode: batch.batchCode,
+      title: batch.title,
+      instructorName: batch.instructorName,
+      scheduleDescription: batch.scheduleDescription,
+    };
+  }
+
+  let student = await findUserByEmail(cleanEmail);
+  let invitedNewAccount = false;
+  let pendingActivation = false;
+
+  if (!student) {
+    const invited = await createInvitedStudentAccount({
+      email: cleanEmail,
+      name: studentName,
+    });
+    student = invited.user;
+    invitedNewAccount = true;
+    pendingActivation = true;
+    logAuditAction(admin.id, 'STUDENT_INVITED', 'User', student.id, {
+      email: cleanEmail,
+    });
+  } else {
+    if (student.role !== 'student') {
+      return {
+        success: false,
+        error: `This email belongs to a ${student.role} account. Student enrollment is only permitted for student accounts.`,
+      };
+    }
+    if (!student.isActive) {
+      const hasInvite = await hasPendingStudentActivation(student.id);
+      if (!hasInvite) {
         return {
           success: false,
-          error: 'Selected live batch does not belong to the chosen Live Training course.',
+          error: 'This student account is suspended. Reactivate the account before granting enrollment.',
         };
       }
-      if (batch.status === 'cancelled' || batch.status === 'completed') {
-        return {
-          success: false,
-          error: 'Selected live batch is no longer active for enrollment.',
-        };
-      }
-      validatedBatchId = batch.id;
+      pendingActivation = true;
     }
   }
 
@@ -580,28 +743,144 @@ export async function manualEnrollStudentAction(
     };
   }
 
-  const enrollment = await createEnrollment(student.id, course.id, 'manual_admin', {
-    deliveryType: resolvedDeliveryType,
-    batchId: validatedBatchId,
-    rejectDuplicateActive: true,
-  });
+  let enrollment;
+  try {
+    enrollment = await createEnrollment(student.id, course.id, 'manual_admin', {
+      deliveryType: resolvedDeliveryType,
+      batchId: validatedBatch?.id,
+      rejectDuplicateActive: true,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Failed to grant enrollment.';
+    logAuditAction(admin.id, 'MANUAL_ENROLLMENT_FAILED', 'Course', course.id, {
+      studentEmail: cleanEmail,
+      error: msg,
+      invitedNewAccount,
+    });
+    if (msg.startsWith('DUPLICATE_ENROLLMENT:')) {
+      return { success: false, error: 'Student already has an active enrollment for this course.' };
+    }
+    if (msg.startsWith('BATCH_FULL:')) {
+      return {
+        success: false,
+        error: 'Selected live batch has reached maximum capacity. Please choose another batch.',
+      };
+    }
+    return {
+      success: false,
+      error: invitedNewAccount
+        ? `Student account was created, but enrollment failed: ${msg} You can safely retry enrollment.`
+        : msg,
+    };
+  }
+
   logAuditAction(admin.id, 'MANUAL_ENROLLMENT_GRANTED', 'Enrollment', enrollment.id, {
-    studentEmail,
+    studentEmail: cleanEmail,
     courseTitle: course.title,
     accessType: resolvedDeliveryType,
-    batchId: validatedBatchId || null,
+    batchId: validatedBatch?.id || null,
+    invitedNewAccount,
   });
 
-  sendEnrollmentConfirmationEmail({
-    toEmail: student.email,
-    recipientName: student.name,
-    courseTitle: course.title,
-  }).catch(() => {});
+  // Enqueue structured durable outbox emails post-commit; never store raw tokens in outbox
+  let queuedCount = 0;
+  let alreadyQueuedCount = 0;
+  let enqueueFailedCount = 0;
+
+  const baseUrl = resolveAuthoritativeAppBaseUrl();
+  if (!baseUrl) {
+    enqueueFailedCount += 1;
+  } else {
+    let shouldEnqueueInvite = invitedNewAccount;
+    if (!invitedNewAccount && pendingActivation) {
+      const hasExistingInviteEmail = await hasActiveOrSentOutboxEvent(`invite:${student.id}:`);
+      if (!hasExistingInviteEmail) {
+        shouldEnqueueInvite = true;
+      }
+    }
+
+    if (shouldEnqueueInvite) {
+      const enq = await enqueueEmailOutboxEvent({
+        eventKey: `invite:${student.id}:${enrollment.id}`,
+        category: 'welcome',
+        templateKey: 'student_invitation',
+        payload: {
+          userId: student.id,
+          recipientName: student.name,
+          courseId: course.id,
+          courseTitle: course.title,
+          enrollmentId: enrollment.id,
+        },
+        toEmail: student.email,
+        subject: 'Welcome to YSM INFOTECH — Activate Your Student Account',
+      });
+      if (enq.enqueued) queuedCount += 1;
+      else if (enq.alreadyExists) alreadyQueuedCount += 1;
+      else enqueueFailedCount += 1;
+    }
+
+    const isLive = resolvedDeliveryType === 'LIVE_INSTRUCTOR_LED' && Boolean(validatedBatch);
+    const enqEnroll = await enqueueEmailOutboxEvent({
+      eventKey: isLive ? `enroll_live:${enrollment.id}` : `enroll_el:${enrollment.id}`,
+      category: 'enrollment_confirmation',
+      templateKey: isLive ? 'live_training_enrollment' : 'elearning_enrollment',
+      payload: isLive && validatedBatch
+        ? {
+            userId: student.id,
+            recipientName: student.name,
+            courseId: course.id,
+            courseTitle: course.title,
+            enrollmentId: enrollment.id,
+            batchCode: validatedBatch.batchCode,
+            batchTitle: validatedBatch.title,
+            instructorName: validatedBatch.instructorName,
+            scheduleDescription: validatedBatch.scheduleDescription,
+          }
+        : {
+            userId: student.id,
+            recipientName: student.name,
+            courseId: course.id,
+            courseTitle: course.title,
+            enrollmentId: enrollment.id,
+          },
+      toEmail: student.email,
+      subject: isLive
+        ? `Your Live Training Enrollment Is Confirmed — ${course.title}`
+        : `Your E-Learning Enrollment Is Confirmed — ${course.title}`,
+    });
+    if (enqEnroll.enqueued) queuedCount += 1;
+    else if (enqEnroll.alreadyExists) alreadyQueuedCount += 1;
+    else enqueueFailedCount += 1;
+  }
+
+  if (queuedCount > 0) {
+    after(async () => {
+      await processEmailOutboxBatch(`after_enroll_${admin.id}`, 5).catch(() => {});
+    });
+  }
+
+  const emailStatus: 'queued' | 'already_queued' | 'enqueue_failed' =
+    enqueueFailedCount > 0 && queuedCount === 0 && alreadyQueuedCount === 0
+      ? 'enqueue_failed'
+      : queuedCount > 0
+      ? 'queued'
+      : 'already_queued';
 
   revalidatePath('/admin');
   revalidatePath('/admin/enrollments');
   revalidatePath('/admin/students');
-  return { success: true };
+  revalidatePath(`/admin/students/${student.id}`);
+  revalidatePath(`/admin/courses/${course.id}/batches`);
+  revalidatePath('/learning');
+  revalidatePath('/learning/my-courses');
+
+  return {
+    success: true,
+    invitedNewAccount,
+    pendingActivation,
+    emailSent: emailStatus === 'queued' || emailStatus === 'already_queued',
+    emailStatus,
+  };
 }
 
 export async function revokeStudentEnrollmentAction(studentId: string, courseId: string) {

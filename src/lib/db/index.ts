@@ -66,6 +66,7 @@ import {
   pgUpsertBatchEnrollment,
   pgUpsertAttendanceRecord,
   pgUpsertEnrollment,
+  pgCreateEnrollmentAtomic,
   pgUpsertCourseProgress,
   pgUpsertLessonProgress,
   pgUpsertOrder,
@@ -1089,6 +1090,31 @@ export async function createEnrollment(
     rejectDuplicateActive?: boolean;
   }
 ): Promise<Enrollment> {
+  if (shouldUsePostgres() && options?.rejectDuplicateActive) {
+    const course = await getCourseById(courseId);
+    const deliveryType: CourseDeliveryType =
+      options?.deliveryType || course?.deliveryType || 'LIVE_INSTRUCTOR_LED';
+    let expiresAt: string | undefined = undefined;
+    if (course && course.validityType === 'fixed_duration' && course.validityDuration) {
+      const durationDays =
+        course.validityDurationUnit === 'Years'
+          ? course.validityDuration * 365
+          : course.validityDurationUnit === 'Months'
+          ? course.validityDuration * 30
+          : course.validityDuration;
+      expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+    }
+    const { enrollment } = await pgCreateEnrollmentAtomic({
+      studentId,
+      courseId,
+      deliveryType,
+      batchId: options.batchId,
+      source,
+      expiresAt,
+    });
+    return enrollment;
+  }
+
   const existing = await getEnrollment(studentId, courseId);
   if (existing) {
     if (existing.status === 'active' && options?.rejectDuplicateActive) {

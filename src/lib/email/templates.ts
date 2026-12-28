@@ -1012,3 +1012,219 @@ export function buildSupportRequestReceivedTemplate(params: {
 
   return { subject, html, text };
 }
+
+export function buildStudentInvitationTemplate(params: {
+  recipientName: string;
+  activationUrl: string;
+  portalUrl: string;
+  supportEmail?: string;
+  expiresInHours?: number;
+  logoSrc?: string;
+}): EmailTemplateOutput {
+  const name = params.recipientName?.trim() || 'Student';
+  const safeName = escapeHtml(name);
+  const activationUrl = sanitizeUrl(params.activationUrl);
+  const portalUrl = sanitizeUrl(params.portalUrl);
+  const supportEmail = params.supportEmail?.trim() || 'support@ysminfotech.com';
+  const expiresHours = params.expiresInHours ?? 24;
+  const subject = 'Welcome to YSM INFOTECH — Activate Your Student Account';
+
+  const bodyHtml = `
+    <p style="margin:0 0 14px;color:#111817;">Hello ${safeName},</p>
+    <p style="margin:0 0 14px;">Welcome to <strong style="color:#111817;">YSM INFOTECH</strong>. An administrator has created your student account so you can access your enrolled training programs.</p>
+    <p style="margin:0 0 14px;">To activate your account, confirm your email address, and set your password securely, use the button below within <strong>${expiresHours} hours</strong>.</p>
+    ${renderPrimaryButton('Activate Your Student Account', activationUrl)}
+    ${renderKeyValueTable([
+      { label: 'Student Portal', value: portalUrl },
+      { label: 'Link Validity', value: `${expiresHours} hours (single-use)` },
+      { label: 'Support Contact', value: supportEmail },
+    ])}
+    ${renderNotice(
+      'For your security, YSM INFOTECH never sends passwords by email. After activating your account, you will complete two-factor authentication setup on your first sign-in.'
+    )}
+  `;
+
+  const html = wrapBrandLayout({
+    title: subject,
+    preheader: 'Activate your YSM INFOTECH student account and set your password.',
+    categoryLabel: 'Account Activation',
+    heading: 'Welcome to YSM INFOTECH',
+    bodyHtml,
+    logoSrc: params.logoSrc,
+  });
+
+  const text = [
+    'YSM INFOTECH — Student Learning Portal',
+    '',
+    `Hello ${name},`,
+    '',
+    'Welcome to YSM INFOTECH. Your student account has been created.',
+    `Activate your account and set your password (valid for ${expiresHours} hours, single-use):`,
+    activationUrl,
+    '',
+    `Student Portal: ${portalUrl}`,
+    `Support: ${supportEmail}`,
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+export function buildEmailConfirmationTemplate(params: {
+  recipientName: string;
+  confirmationUrl: string;
+  portalUrl: string;
+  supportEmail?: string;
+  expiresInHours?: number;
+  logoSrc?: string;
+}): EmailTemplateOutput {
+  const name = params.recipientName?.trim() || 'Student';
+  const safeName = escapeHtml(name);
+  const confirmationUrl = sanitizeUrl(params.confirmationUrl);
+  const portalUrl = sanitizeUrl(params.portalUrl);
+  const supportEmail = params.supportEmail?.trim() || 'support@ysminfotech.com';
+  const expiresHours = params.expiresInHours ?? 24;
+  const subject = 'Confirm Your Email — YSM INFOTECH';
+
+  const bodyHtml = `
+    <p style="margin:0 0 14px;color:#111817;">Hello ${safeName},</p>
+    <p style="margin:0 0 14px;">Please confirm your email address to activate your YSM INFOTECH Student Learning Portal account and set your password.</p>
+    ${renderPrimaryButton('Confirm Email & Activate Account', confirmationUrl)}
+    ${renderKeyValueTable([
+      { label: 'Link Expiry', value: `${expiresHours} hours (single-use)` },
+      { label: 'Student Portal', value: portalUrl },
+      { label: 'Support', value: supportEmail },
+    ])}
+    ${renderNotice(
+      `If this link expires, contact ${supportEmail} or ask your administrator to resend a fresh confirmation link.`
+    )}
+  `;
+
+  const html = wrapBrandLayout({
+    title: subject,
+    preheader: 'Confirm your email address to activate your YSM INFOTECH account.',
+    categoryLabel: 'Email Verification',
+    heading: 'Confirm Your Email Address',
+    bodyHtml,
+    logoSrc: params.logoSrc,
+  });
+
+  const text = [
+    'YSM INFOTECH — Email Verification',
+    '',
+    `Hello ${name},`,
+    '',
+    `Confirm your email and activate your account (single-use, expires in ${expiresHours} hours):`,
+    confirmationUrl,
+    '',
+    `If the link expires, ask your administrator to resend confirmation or contact ${supportEmail}.`,
+    `Student Portal: ${portalUrl}`,
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+export function buildELearningEnrollmentTemplate(params: {
+  recipientName: string;
+  courseTitle: string;
+  portalUrl: string;
+  logoSrc?: string;
+}): EmailTemplateOutput {
+  const name = params.recipientName?.trim() || 'Learner';
+  const course = params.courseTitle?.trim() || 'Selected Program';
+  const portalUrl = sanitizeUrl(params.portalUrl);
+  const subject = 'Your E-Learning Enrollment Is Confirmed — YSM INFOTECH';
+
+  const bodyHtml = `
+    <p style="margin:0 0 14px;color:#111817;">Hello ${escapeHtml(name)},</p>
+    <p style="margin:0 0 14px;">Your self-paced E-Learning enrollment for <strong style="color:#111817;">${escapeHtml(course)}</strong> is confirmed.</p>
+    ${renderKeyValueTable([
+      { label: 'Course', value: course },
+      { label: 'Learning Mode', value: 'E-Learning (Self-Paced)' },
+      { label: 'Enrollment Status', value: 'Active' },
+    ])}
+    ${renderPrimaryButton('Start Learning in Student Portal', portalUrl)}
+    ${renderNotice(
+      'Sign in to your Student Portal, open My Courses, and select the Recorded E-Learning tab to watch lessons, download resources, and track your completion progress.'
+    )}
+  `;
+
+  const html = wrapBrandLayout({
+    title: subject,
+    preheader: `E-Learning access confirmed for ${course}.`,
+    categoryLabel: 'E-Learning Enrollment',
+    heading: 'E-Learning Enrollment Confirmed',
+    bodyHtml,
+    logoSrc: params.logoSrc,
+  });
+
+  const text = [
+    'YSM INFOTECH — E-Learning Confirmation',
+    '',
+    `Hello ${name},`,
+    '',
+    `Your E-Learning enrollment for "${course}" is confirmed.`,
+    'Learning Mode: E-Learning (Self-Paced)',
+    `Open Student Portal: ${portalUrl}`,
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+export function buildLiveTrainingEnrollmentTemplate(params: {
+  recipientName: string;
+  courseTitle: string;
+  batchCode: string;
+  batchTitle: string;
+  instructorName?: string;
+  scheduleDescription?: string;
+  portalUrl: string;
+  logoSrc?: string;
+}): EmailTemplateOutput {
+  const name = params.recipientName?.trim() || 'Learner';
+  const course = params.courseTitle?.trim() || 'Selected Program';
+  const batchLabel = `${params.batchCode} — ${params.batchTitle}`;
+  const instructor = params.instructorName?.trim() || 'Assigned YSM Faculty';
+  const schedule = params.scheduleDescription?.trim() || 'Available inside your Student Portal';
+  const portalUrl = sanitizeUrl(params.portalUrl);
+  const subject = 'Your Live Training Enrollment Is Confirmed — YSM INFOTECH';
+
+  const bodyHtml = `
+    <p style="margin:0 0 14px;color:#111817;">Hello ${escapeHtml(name)},</p>
+    <p style="margin:0 0 14px;">Your Live Training enrollment for <strong style="color:#111817;">${escapeHtml(course)}</strong> is confirmed and linked to your cohort batch.</p>
+    ${renderKeyValueTable([
+      { label: 'Course', value: course },
+      { label: 'Learning Mode', value: 'Live Training (Instructor-Led Cohort)' },
+      { label: 'Batch / Cohort', value: batchLabel },
+      { label: 'Instructor', value: instructor },
+      { label: 'Schedule', value: schedule },
+    ])}
+    ${renderPrimaryButton('Open Live Training Portal', portalUrl)}
+    ${renderNotice(
+      'Sign in to your Student Portal, open My Courses → Live Training, and view upcoming live session links, cohort announcements, and recorded replays.'
+    )}
+  `;
+
+  const html = wrapBrandLayout({
+    title: subject,
+    preheader: `Live Training cohort confirmed for ${course} (${params.batchCode}).`,
+    categoryLabel: 'Live Training Enrollment',
+    heading: 'Live Training Enrollment Confirmed',
+    bodyHtml,
+    logoSrc: params.logoSrc,
+  });
+
+  const text = [
+    'YSM INFOTECH — Live Training Confirmation',
+    '',
+    `Hello ${name},`,
+    '',
+    `Your Live Training enrollment for "${course}" is confirmed.`,
+    'Learning Mode: Live Training (Instructor-Led Cohort)',
+    `Batch / Cohort: ${batchLabel}`,
+    `Instructor: ${instructor}`,
+    `Schedule: ${schedule}`,
+    `Student Portal: ${portalUrl}`,
+  ].join('\n');
+
+  return { subject, html, text };
+}

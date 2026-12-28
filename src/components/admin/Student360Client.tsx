@@ -3,7 +3,11 @@
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { manualEnrollStudentAction } from '@/app/actions/admin';
+import { GrantEnrollmentModal } from '@/components/admin/GrantEnrollmentModal';
+import type {
+  GrantEnrollmentBatchOption,
+  GrantEnrollmentCourseOption,
+} from '@/lib/admin/enrollment-catalog';
 import { useDialog } from '@/components/ui/AppDialogProvider';
 import {
   addStudentNoteAction,
@@ -130,10 +134,14 @@ export function Student360Client({
   data,
   engagement,
   securitySummary,
+  enrollmentCourses,
+  enrollmentBatches,
 }: {
   data: Student360Data;
   engagement?: Student360EngagementSummary | null;
   securitySummary?: StudentSecuritySummary | null;
+  enrollmentCourses?: GrantEnrollmentCourseOption[];
+  enrollmentBatches?: GrantEnrollmentBatchOption[];
 }) {
   const router = useRouter();
   const dialog = useDialog();
@@ -141,7 +149,17 @@ export function Student360Client({
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const [newCourseId, setNewCourseId] = useState(data.courses[0]?.id || '');
+  const [grantModalOpen, setGrantModalOpen] = useState(false);
+  const modalCourses: GrantEnrollmentCourseOption[] =
+    enrollmentCourses ||
+    data.courses.map((c) => ({
+      id: c.id,
+      slug: c.id,
+      title: c.title,
+      deliveryType: 'RECORDED_SELF_PACED',
+      supportsELearning: true,
+      supportsLiveTraining: false,
+    }));
   const [transferTarget, setTransferTarget] = useState<Record<string, string>>({});
   const [expiryMap, setExpiryMap] = useState<Record<string, string>>({});
 
@@ -176,21 +194,6 @@ export function Student360Client({
         router.refresh();
       } else {
         setFeedback({ type: 'err', text: res.error || 'Failed to update account.' });
-      }
-    });
-  };
-
-  const handleGrantCourse = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCourseId) return;
-    startTransition(async () => {
-      setFeedback(null);
-      const res = await manualEnrollStudentAction(student.email, newCourseId);
-      if (res.success) {
-        setFeedback({ type: 'ok', text: 'Course enrollment granted.' });
-        router.refresh();
-      } else {
-        setFeedback({ type: 'err', text: res.error || 'Failed to grant enrollment.' });
       }
     });
   };
@@ -662,29 +665,33 @@ export function Student360Client({
       {/* TAB 2: Enrollments */}
       {activeTab === 'enrollments' && (
         <div className="space-y-4">
-          <form
-            onSubmit={handleGrantCourse}
-            className="rounded-2xl bg-white border border-[#E3ECEA] p-4 flex flex-col sm:flex-row gap-3 items-center"
-          >
-            <select
-              value={newCourseId}
-              onChange={(e) => setNewCourseId(e.target.value)}
-              className="flex-1 h-10 px-3 rounded-lg border border-[#E3ECEA] text-xs bg-white w-full"
-            >
-              {data.courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}
-                </option>
-              ))}
-            </select>
+          <div className="rounded-2xl bg-white border border-[#E3ECEA] p-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-[#111817]">Course &amp; Batch Enrollments</h3>
+              <p className="text-xs text-[#586765]">
+                Grant E-Learning or Live Training cohort access for {student.name}.
+              </p>
+            </div>
             <button
-              type="submit"
-              disabled={isPending}
-              className="h-10 px-5 rounded-lg bg-[#176B68] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+              type="button"
+              onClick={() => setGrantModalOpen(true)}
+              className="h-10 px-5 rounded-xl bg-[#176B68] hover:bg-[#104E4D] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
             >
-              + Grant Course Access
+              + Grant Enrollment
             </button>
-          </form>
+          </div>
+          <GrantEnrollmentModal
+            open={grantModalOpen}
+            onClose={() => setGrantModalOpen(false)}
+            courses={modalCourses}
+            batches={enrollmentBatches || []}
+            presetEmail={student.email}
+            presetStudentName={student.name}
+            onSuccess={(msg) => {
+              setFeedback({ type: 'ok', text: msg });
+              router.refresh();
+            }}
+          />
 
           <div className="space-y-3">
             {data.enrollments.length === 0 ? (

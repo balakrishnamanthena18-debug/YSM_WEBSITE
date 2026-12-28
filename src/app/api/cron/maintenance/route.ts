@@ -4,6 +4,7 @@ import { getSession } from '@/lib/auth/session';
 import { requirePool } from '@/lib/db/postgres';
 import { processStorageCleanupQueue } from '@/lib/db/learning-workspace';
 import { sendAdminLifecycleAlertEmail } from '@/lib/email/mailer';
+import { processEmailOutboxBatch } from '@/lib/email/outbox';
 import {
   acquireMaintenanceLease,
   releaseMaintenanceLease,
@@ -148,6 +149,14 @@ async function runMaintenanceHandler(req: NextRequest) {
     // 5. Retryable storage cleanup queue processing (bounded batch of 25)
     const storageCleanup = await processStorageCleanupQueue(`cron_${auth.actor}`, 25);
 
+    // 6. Process pending/retryable transactional email outbox (bounded batch of 20)
+    const outboxTblCheck = await pool.query<{ tbl: string | null }>(
+      `SELECT to_regclass('public.email_outbox')::text AS tbl;`
+    );
+    const emailOutbox = outboxTblCheck.rows[0]?.tbl
+      ? await processEmailOutboxBatch(`cron_${auth.actor}`, 20)
+      : { claimed: 0, sent: 0, retried: 0, failed: 0 };
+
     const summary = {
       expiredResetTokensDeleted: resetDel.rowCount || 0,
       expiredRateLimitsDeleted: rateDel.rowCount || 0,
@@ -156,6 +165,7 @@ async function runMaintenanceHandler(req: NextRequest) {
       expiredEmailOtpsDeleted,
       revokedSessionsDeleted,
       storageCleanup,
+      emailOutbox,
     };
 
     if (storageCleanup.deadLettered > 0) {

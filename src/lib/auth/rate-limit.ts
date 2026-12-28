@@ -99,8 +99,24 @@ export async function checkMfaEmailOtpSendRateLimit(
   return await evaluateBuckets('mfa_email_send', userId, clientIp, 5, 15);
 }
 
+export async function checkActivationRateLimit(
+  clientIp: string
+): Promise<{ allowed: boolean; unavailable?: boolean }> {
+  // IP-based throttling for student account activation attempts (10 per 15 min per IP)
+  return await evaluateBuckets('activation', `ip:${clientIp || 'unknown'}`, clientIp, 10, 10);
+}
+
 async function evaluateBuckets(
-  prefix: 'login' | 'register' | 'pwreset' | 'otpverify' | 'contact' | 'mfa_verify' | 'mfa_recovery' | 'mfa_email_send',
+  prefix:
+    | 'login'
+    | 'register'
+    | 'pwreset'
+    | 'otpverify'
+    | 'contact'
+    | 'mfa_verify'
+    | 'mfa_recovery'
+    | 'mfa_email_send'
+    | 'activation',
   normalizedEmail: string,
   clientIp: string,
   maxEmail: number,

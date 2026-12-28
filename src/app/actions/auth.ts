@@ -11,7 +11,9 @@ import {
   getMfaChallengeCookie,
   setMfaChallengeCookie,
 } from '@/lib/auth/session';
+import { activateStudentAccountWithToken } from '@/lib/auth/student-activation';
 import {
+  checkActivationRateLimit,
   checkLoginRateLimit,
   checkMfaEmailOtpSendRateLimit,
   checkMfaRecoveryRateLimit,
@@ -698,4 +700,46 @@ export async function demoLoginAction(role: UserRole): Promise<void> {
 
   const dest = role === 'admin' ? '/admin' : '/learning';
   redirect(dest);
+}
+
+export async function activateStudentAccountPageAction(
+  prevState: AuthActionResult | null,
+  formData: FormData
+): Promise<AuthActionResult> {
+  void prevState;
+  const clientIp = await getActionClientIp();
+  const rl = await checkActivationRateLimit(clientIp);
+  if (!rl.allowed) {
+    return {
+      success: false,
+      error: rl.unavailable
+        ? 'Account activation is temporarily unavailable. Please try again shortly.'
+        : 'Too many activation attempts. Please wait 15 minutes and try again.',
+    };
+  }
+
+  const token = formData.get('token')?.toString().trim() || '';
+  const password = formData.get('password')?.toString() || '';
+  const confirmPassword = formData.get('confirmPassword')?.toString() || '';
+
+  if (password.length < 8) {
+    return { success: false, error: 'Password must be at least 8 characters long.' };
+  }
+  if (password !== confirmPassword) {
+    return { success: false, error: 'Passwords do not match.' };
+  }
+
+  const res = await activateStudentAccountWithToken({
+    rawToken: token,
+    newPassword: password,
+  });
+  if (!res.success || !res.userId) {
+    return { success: false, error: res.error || 'Unable to activate account.' };
+  }
+
+  await safeLogAudit(res.userId, 'STUDENT_ACCOUNT_ACTIVATED', 'User', res.userId, {
+    email: res.email,
+  });
+
+  redirect('/login?activated=1');
 }

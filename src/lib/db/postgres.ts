@@ -9,6 +9,7 @@ import {
   InstructorViewRecord,
   CourseCategory,
   Course,
+  CourseDeliveryType,
   CourseSection,
   Lesson,
   LiveBatch,
@@ -2419,7 +2420,7 @@ export async function pgGetCertificatesByStudentId(studentId: string): Promise<C
 export async function pgCreatePasswordResetToken(token: PasswordResetToken): Promise<void> {
   await withTransaction(async (client) => {
     await client.query(
-      `UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL;`,
+      `UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL AND id NOT LIKE 'inv_%';`,
       [token.userId]
     );
     await client.query(
@@ -2438,7 +2439,7 @@ export async function pgFindValidPasswordResetToken(
 ): Promise<PasswordResetToken | undefined> {
   const rows = await query<any>(
     `SELECT * FROM password_reset_tokens
-     WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW()
+     WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW() AND id NOT LIKE 'inv_%'
      LIMIT 1;`,
     [tokenHash]
   );
@@ -2467,7 +2468,7 @@ export async function pgResetUserPasswordWithToken(
     const tokenRes = await client.query(
       `UPDATE password_reset_tokens
        SET used_at = NOW()
-       WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW()
+       WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW() AND id NOT LIKE 'inv_%'
        RETURNING user_id;`,
       [tokenHash]
     );
@@ -2493,7 +2494,7 @@ export async function pgResetUserPasswordWithToken(
     await client.query(
       `UPDATE password_reset_tokens
        SET used_at = NOW()
-       WHERE user_id = $1 AND used_at IS NULL;`,
+       WHERE user_id = $1 AND used_at IS NULL AND id NOT LIKE 'inv_%';`,
       [userId]
     );
 
@@ -2607,7 +2608,7 @@ export async function pgVerifyAndResetPasswordWithOtp(
     await client.query(
       `UPDATE password_reset_tokens
        SET used_at = NOW()
-       WHERE user_id = $1 AND used_at IS NULL;`,
+       WHERE user_id = $1 AND used_at IS NULL AND id NOT LIKE 'inv_%';`,
       [userId]
     );
 
@@ -2649,6 +2650,166 @@ export async function pgConsumeRateLimitBucket(
 
   const count = rows[0]?.hit_count ?? maxRequests + 1;
   return { allowed: count <= maxRequests, count };
+}
+
+export async function pgCreateEnrollmentAtomic(params: {
+  studentId: string;
+  courseId: string;
+  deliveryType: CourseDeliveryType;
+  batchId?: string;
+  source: Enrollment['source'];
+  expiresAt?: string;
+}): Promise<{
+  enrollment: Enrollment;
+  batch?: {
+    id: string;
+    batchCode: string;
+    title: string;
+    instructorName: string;
+    scheduleDescription: string;
+  };
+}> {
+  return await withTransaction(async (client) => {
+    const existingRes = await client.query<{
+      id: string;
+      status: Enrollment['status'];
+    }>(
+      `SELECT id, status::text AS status
+       FROM public.enrollments
+       WHERE student_id = $1 AND course_id = $2
+       FOR UPDATE;`,
+      [params.studentId, params.courseId]
+    );
+
+    if (existingRes.rows.length > 0 && existingRes.rows[0].status === 'active') {
+      throw new Error('DUPLICATE_ENROLLMENT: Student already has an active enrollment for this course.');
+    }
+
+    let resolvedBatch:
+      | {
+          id: string;
+          batchCode: string;
+          title: string;
+          instructorName: string;
+          scheduleDescription: string;
+        }
+      | undefined;
+
+    if (params.deliveryType === 'LIVE_INSTRUCTOR_LED') {
+      if (!params.batchId) {
+        throw new Error('BATCH_REQUIRED: Please select a valid live batch/cohort.');
+      }
+      const batchRes = await client.query<{
+        id: string;
+        course_id: string;
+        batch_code: string;
+        title: string;
+        instructor_name: string | null;
+        schedule_description: string | null;
+        max_capacity: number | null;
+        status: string;
+        is_published: boolean;
+      }>(
+        `SELECT id, course_id, batch_code, title, instructor_name, schedule_description,
+                max_capacity, status::text AS status, is_published
+         FROM public.live_batches
+         WHERE id = $1
+         FOR UPDATE;`,
+        [params.batchId]
+      );
+      if (batchRes.rows.length === 0) {
+        throw new Error('BATCH_NOT_FOUND: Selected live batch does not exist.');
+      }
+      const b = batchRes.rows[0];
+      if (b.course_id !== params.courseId) {
+        throw new Error('BATCH_COURSE_MISMATCH: Selected batch does not belong to the chosen course.');
+      }
+      if (!b.is_published || (b.status !== 'upcoming' && b.status !== 'ongoing')) {
+        throw new Error('BATCH_UNAVAILABLE: Selected live batch is no longer active for enrollment.');
+      }
+      const capRes = await client.query<{ cnt: number }>(
+        `SELECT COUNT(*)::int AS cnt
+         FROM public.batch_enrollments
+         WHERE batch_id = $1 AND status = 'active' AND student_id != $2;`,
+        [b.id, params.studentId]
+      );
+      const maxCap = Number(b.max_capacity || 0);
+      if (maxCap > 0 && Number(capRes.rows[0]?.cnt || 0) >= maxCap) {
+        throw new Error('BATCH_FULL: Selected live batch has reached maximum capacity.');
+      }
+      resolvedBatch = {
+        id: b.id,
+        batchCode: b.batch_code,
+        title: b.title,
+        instructorName: b.instructor_name || 'YSM Faculty',
+        scheduleDescription: b.schedule_description || 'Schedule TBA',
+      };
+    }
+
+    const now = new Date().toISOString();
+    const enrollmentId =
+      existingRes.rows[0]?.id ||
+      `enr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+
+    const batchIdValue =
+      params.deliveryType === 'LIVE_INSTRUCTOR_LED' && resolvedBatch
+        ? resolvedBatch.id
+        : null;
+
+    await client.query(
+      `INSERT INTO public.enrollments (
+         id, student_id, course_id, delivery_type, batch_id, source, status,
+         enrolled_at, expires_at, completion_percentage, last_accessed_at
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, 'active', NOW(), $7, 0, NOW())
+       ON CONFLICT (student_id, course_id) DO UPDATE SET
+         delivery_type = EXCLUDED.delivery_type,
+         batch_id = EXCLUDED.batch_id,
+         source = EXCLUDED.source,
+         status = 'active',
+         enrolled_at = NOW(),
+         expires_at = EXCLUDED.expires_at,
+         last_accessed_at = NOW();`,
+      [
+        enrollmentId,
+        params.studentId,
+        params.courseId,
+        params.deliveryType,
+        batchIdValue,
+        params.source,
+        params.expiresAt || null,
+      ]
+    );
+
+    if (params.deliveryType === 'LIVE_INSTRUCTOR_LED' && resolvedBatch) {
+      await client.query(
+        `INSERT INTO public.batch_enrollments (id, batch_id, student_id, course_id, enrolled_at, status, attendance_rate)
+         VALUES ($1, $2, $3, $4, NOW(), 'active', 100)
+         ON CONFLICT (batch_id, student_id) DO UPDATE SET
+           status = 'active',
+           course_id = EXCLUDED.course_id,
+           enrolled_at = NOW();`,
+        [`benr_${resolvedBatch.id}_${params.studentId}`, resolvedBatch.id, params.studentId, params.courseId]
+      );
+    }
+
+    return {
+      enrollment: {
+        id: enrollmentId,
+        studentId: params.studentId,
+        courseId: params.courseId,
+        deliveryType: params.deliveryType,
+        batchId: batchIdValue || undefined,
+        source: params.source,
+        status: 'active',
+        enrolledAt: now,
+        expiresAt: params.expiresAt,
+        completionPercentage: 0,
+        lastAccessedAt: now,
+      },
+      batch: resolvedBatch,
+    };
+  });
 }
 
 

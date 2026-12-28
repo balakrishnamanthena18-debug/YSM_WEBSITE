@@ -6,6 +6,7 @@ import {
   type StudentSegmentFilter,
   type StudentSortField,
 } from '@/lib/admin/student-queries';
+import { getGrantEnrollmentCatalogData } from '@/lib/admin/enrollment-catalog';
 import { StudentDirectoryClient } from '@/components/admin/StudentDirectoryClient';
 
 export const dynamic = 'force-dynamic';
@@ -42,14 +43,17 @@ export default async function AdminStudentsPage({ searchParams }: PageProps) {
     : 'created_at') as StudentSortField;
   const page = Math.max(1, Number.parseInt(sp.page || '1', 10) || 1);
 
-  const data = await getStudentDirectoryData({
-    search: sp.q || '',
-    status,
-    courseId: sp.courseId || '',
-    sort,
-    page,
-    pageSize: 15,
-  });
+  const [data, enrollmentCatalog] = await Promise.all([
+    getStudentDirectoryData({
+      search: sp.q || '',
+      status,
+      courseId: sp.courseId || '',
+      sort,
+      page,
+      pageSize: 15,
+    }),
+    getGrantEnrollmentCatalogData(),
+  ]);
 
   return (
     <StudentDirectoryClient
@@ -59,6 +63,8 @@ export default async function AdminStudentsPage({ searchParams }: PageProps) {
       page={data.page}
       totalPages={data.totalPages}
       courses={data.courses}
+      enrollmentCourses={enrollmentCatalog.courses}
+      enrollmentBatches={enrollmentCatalog.batches}
       initialFilters={{
         search: sp.q || '',
         status,
