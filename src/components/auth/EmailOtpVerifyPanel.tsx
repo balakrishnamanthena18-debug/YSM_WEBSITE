@@ -56,6 +56,7 @@ export function EmailOtpVerifyPanel({
 
   const handleVerify = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading || otpCode.length !== 6) return;
     onError(null);
     setLoading(true);
     const formData = new FormData();
@@ -109,19 +110,28 @@ export function EmailOtpVerifyPanel({
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={6}
               required
               value={otpCode}
               onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onPaste={(e) => {
+                e.preventDefault();
+                const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                setOtpCode(pasted);
+              }}
               placeholder="000000"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-center font-mono text-lg tracking-[0.35em] text-[#111817] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
             />
+            {otpCode.length > 0 && otpCode.length < 6 && (
+              <p className="mt-1.5 text-[11px] text-[#586765] text-center" aria-live="polite">
+                Enter all 6 digits to verify ({otpCode.length}/6).
+              </p>
+            )}
           </div>
 
           <button
             type="submit"
             disabled={loading || otpCode.length !== 6}
-            className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-sm disabled:opacity-60 cursor-pointer"
+            className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? 'Verifying...' : 'Verify Email Code & Sign In'}
           </button>
