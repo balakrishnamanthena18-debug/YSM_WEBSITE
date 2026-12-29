@@ -99,6 +99,34 @@ async function runDirectOutboxIntegrationTests() {
     const { activateStudentAccountWithToken, validateStudentActivationToken } = await import(
       '../src/lib/auth/student-activation.ts'
     );
+    const { formatEnrollmentOutcomeMessage, formatResendActivationMessage } = await import(
+      '../src/lib/admin/enrollment-feedback.ts'
+    );
+
+    // 0. Verify enrollment feedback messages never claim "sent" or "dispatched" when queued/failed
+    assert.equal(
+      formatEnrollmentOutcomeMessage({ emailStatus: 'queued' }),
+      'Course access granted successfully. Email notification queued.'
+    );
+    assert.equal(
+      formatEnrollmentOutcomeMessage({ emailStatus: 'enqueue_failed' }),
+      'Course access granted successfully, but the email could not be queued. Please retry from Student Management.'
+    );
+    assert.equal(
+      formatEnrollmentOutcomeMessage({ emailStatus: 'already_queued' }),
+      'Course access granted successfully. An email notification is already queued.'
+    );
+    assert.equal(
+      formatEnrollmentOutcomeMessage({ emailStatus: 'sent' }),
+      'Course access granted successfully. Email notification sent.'
+    );
+    assert.ok(!formatEnrollmentOutcomeMessage({ emailStatus: 'queued' }).toLowerCase().includes('sent'));
+    assert.ok(!formatEnrollmentOutcomeMessage({ emailStatus: 'queued' }).toLowerCase().includes('dispatched'));
+    assert.ok(!formatResendActivationMessage({ emailStatus: 'queued' }).toLowerCase().includes('sent'));
+    assert.equal(
+      formatResendActivationMessage({ emailStatus: 'already_queued' }),
+      'A confirmation email is already queued for delivery.'
+    );
 
     // 1. Verify RLS is enabled and DB CHECK constraint rejects credential bodies
     const rlsRes = await pool.query(`

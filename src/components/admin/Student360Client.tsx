@@ -158,7 +158,7 @@ export function Student360Client({
       title: c.title,
       deliveryType: 'RECORDED_SELF_PACED',
       supportsELearning: true,
-      supportsLiveTraining: false,
+      supportsLiveTraining: true,
     }));
   const [transferTarget, setTransferTarget] = useState<Record<string, string>>({});
   const [expiryMap, setExpiryMap] = useState<Record<string, string>>({});

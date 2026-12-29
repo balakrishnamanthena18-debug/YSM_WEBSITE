@@ -20,6 +20,7 @@ import {
   processEmailOutboxBatch,
   resolveAuthoritativeAppBaseUrl,
 } from '@/lib/email/outbox';
+import type { EnrollmentEmailStatus } from '@/lib/admin/enrollment-feedback';
 import { buildCourseNotificationTemplate } from '@/lib/email/templates';
 import { isApprovedCourse } from '@/lib/catalog/approved-courses';
 import {
@@ -546,7 +547,8 @@ export async function lookupStudentAccountForAdminAction(rawEmail: string): Prom
 export async function resendStudentActivationAction(rawEmail: string): Promise<{
   success: boolean;
   error?: string;
-  emailStatus?: 'queued' | 'already_queued' | 'enqueue_failed';
+  emailSent?: boolean;
+  emailStatus?: EnrollmentEmailStatus;
 }> {
   const admin = await requireRole(['admin']);
   const email = (rawEmail || '').trim().toLowerCase();
@@ -599,11 +601,12 @@ export async function resendStudentActivationAction(rawEmail: string): Promise<{
   if (emailStatus === 'enqueue_failed') {
     return {
       success: false,
+      emailSent: false,
       emailStatus,
-      error: 'Activation token refreshed, but queueing the email failed. Please retry.',
+      error: 'Activation email could not be queued. Please retry.',
     };
   }
-  return { success: true, emailStatus };
+  return { success: true, emailSent: false, emailStatus };
 }
 
 export async function manualEnrollStudentAction(
@@ -614,11 +617,12 @@ export async function manualEnrollStudentAction(
   studentName?: string
 ): Promise<{
   success: boolean;
+  enrollmentGranted?: boolean;
   error?: string;
   invitedNewAccount?: boolean;
   pendingActivation?: boolean;
   emailSent?: boolean;
-  emailStatus?: 'queued' | 'already_queued' | 'enqueue_failed';
+  emailStatus?: EnrollmentEmailStatus;
 }> {
   const admin = await requireRole(['admin']);
   const cleanEmail = (studentEmail || '').trim().toLowerCase();
@@ -784,7 +788,6 @@ export async function manualEnrollStudentAction(
 
   // Enqueue structured durable outbox emails post-commit; never store raw tokens in outbox
   let queuedCount = 0;
-  let alreadyQueuedCount = 0;
   let enqueueFailedCount = 0;
 
   const baseUrl = resolveAuthoritativeAppBaseUrl();
@@ -815,8 +818,7 @@ export async function manualEnrollStudentAction(
         subject: 'Welcome to YSM INFOTECH — Activate Your Student Account',
       });
       if (enq.enqueued) queuedCount += 1;
-      else if (enq.alreadyExists) alreadyQueuedCount += 1;
-      else enqueueFailedCount += 1;
+      else if (!enq.alreadyExists) enqueueFailedCount += 1;
     }
 
     const isLive = resolvedDeliveryType === 'LIVE_INSTRUCTOR_LED' && Boolean(validatedBatch);
@@ -849,8 +851,7 @@ export async function manualEnrollStudentAction(
         : `Your E-Learning Enrollment Is Confirmed — ${course.title}`,
     });
     if (enqEnroll.enqueued) queuedCount += 1;
-    else if (enqEnroll.alreadyExists) alreadyQueuedCount += 1;
-    else enqueueFailedCount += 1;
+    else if (!enqEnroll.alreadyExists) enqueueFailedCount += 1;
   }
 
   if (queuedCount > 0) {
@@ -859,8 +860,8 @@ export async function manualEnrollStudentAction(
     });
   }
 
-  const emailStatus: 'queued' | 'already_queued' | 'enqueue_failed' =
-    enqueueFailedCount > 0 && queuedCount === 0 && alreadyQueuedCount === 0
+  const emailStatus: EnrollmentEmailStatus =
+    enqueueFailedCount > 0
       ? 'enqueue_failed'
       : queuedCount > 0
       ? 'queued'
@@ -876,9 +877,10 @@ export async function manualEnrollStudentAction(
 
   return {
     success: true,
+    enrollmentGranted: true,
     invitedNewAccount,
     pendingActivation,
-    emailSent: emailStatus === 'queued' || emailStatus === 'already_queued',
+    emailSent: false,
     emailStatus,
   };
 }

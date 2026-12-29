@@ -81,7 +81,7 @@ export function StudentDirectoryClient({
       title: c.title,
       deliveryType: 'RECORDED_SELF_PACED',
       supportsELearning: true,
-      supportsLiveTraining: false,
+      supportsLiveTraining: true,
     }));
 
   const [feedback, setFeedback] = useState<{

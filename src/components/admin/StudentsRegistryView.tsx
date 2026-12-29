@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { User, Enrollment, Course } from '@/lib/db/schema';
 import { manualEnrollStudentAction, revokeStudentEnrollmentAction } from '@/app/actions/admin';
+import { formatEnrollmentOutcomeMessage } from '@/lib/admin/enrollment-feedback';
 import { useDialog } from '@/components/ui/AppDialogProvider';
 
 interface StudentsRegistryViewProps {
@@ -37,7 +38,7 @@ export function StudentsRegistryView({
     try {
       const res = await manualEnrollStudentAction(studentEmail.trim(), selectedCourseId);
       if (res.success) {
-        setSuccessMsg(`Successfully granted enrollment to ${studentEmail}`);
+        setSuccessMsg(formatEnrollmentOutcomeMessage({ emailStatus: res.emailStatus }));
         // Optimistically update local view
         const targetStudent = users.find(
           (u) => u.email.toLowerCase() === studentEmail.trim().toLowerCase()

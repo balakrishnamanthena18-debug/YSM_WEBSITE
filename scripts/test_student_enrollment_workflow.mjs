@@ -72,6 +72,23 @@ async function runPostgresIntegrationTests() {
       ON CONFLICT (id) DO NOTHING;
     `);
     await pool.query(fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/20261226000002_add_missing_approved_courses.sql'), 'utf8'));
+    await pool.query(fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/20261229000000_enable_dual_mode_approved_courses.sql'), 'utf8'));
+
+    // Verify all seeded approved courses now support BOTH modes while archived course stays untouched
+    const dualCheck = await pool.query(`
+      SELECT id, supports_e_learning, supports_live_training
+      FROM public.courses
+      ORDER BY id ASC;
+    `);
+    for (const r of dualCheck.rows) {
+      if (r.id === 'crs_business_analyst_ai') {
+        assert.equal(r.supports_e_learning, false, 'Archived course must stay untouched');
+        assert.equal(r.supports_live_training, true, 'Archived course must stay untouched');
+      } else {
+        assert.equal(r.supports_e_learning, true, `${r.id} must support E-Learning`);
+        assert.equal(r.supports_live_training, true, `${r.id} must support Live Training`);
+      }
+    }
 
     // Create a 1-seat batch for Databricks to test concurrency + capacity enforcement
     await pool.query(`

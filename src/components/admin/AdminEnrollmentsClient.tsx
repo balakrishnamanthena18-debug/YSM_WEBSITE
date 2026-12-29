@@ -6,6 +6,7 @@ import {
   manualEnrollStudentAction,
   revokeStudentEnrollmentAction,
 } from '@/app/actions/admin';
+import { formatEnrollmentOutcomeMessage } from '@/lib/admin/enrollment-feedback';
 import type { AdminEnrollmentRow } from '@/lib/admin/admin-queries';
 
 type AccessTypeOption = 'E_LEARNING' | 'LIVE_TRAINING';
@@ -87,7 +88,7 @@ export function AdminEnrollmentsClient({
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'warn' | 'err'; text: string } | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -141,11 +142,8 @@ export function AdminEnrollmentsClient({
       );
       if (res.success) {
         setFeedback({
-          type: 'ok',
-          text:
-            accessType === 'LIVE_TRAINING'
-              ? 'Live Training cohort enrollment granted successfully.'
-              : 'E-Learning course access granted successfully.',
+          type: res.emailStatus === 'enqueue_failed' ? 'warn' : 'ok',
+          text: formatEnrollmentOutcomeMessage({ emailStatus: res.emailStatus }),
         });
         setStudentEmail('');
         router.refresh();
@@ -298,7 +296,11 @@ export function AdminEnrollmentsClient({
         {feedback && (
           <p
             className={`text-xs font-medium ${
-              feedback.type === 'ok' ? 'text-emerald-700' : 'text-red-600'
+              feedback.type === 'ok'
+                ? 'text-emerald-700'
+                : feedback.type === 'warn'
+                ? 'text-amber-700'
+                : 'text-red-600'
             }`}
           >
             {feedback.text}

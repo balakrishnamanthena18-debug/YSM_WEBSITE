@@ -11,6 +11,10 @@ import type {
   GrantEnrollmentBatchOption,
   GrantEnrollmentCourseOption,
 } from '@/lib/admin/enrollment-catalog';
+import {
+  formatEnrollmentOutcomeMessage,
+  formatResendActivationMessage,
+} from '@/lib/admin/enrollment-feedback';
 
 type LearningMode = 'E_LEARNING' | 'LIVE_TRAINING';
 
@@ -179,9 +183,9 @@ export function GrantEnrollmentModal({
     try {
       const res = await resendStudentActivationAction(email.trim());
       if (res.success) {
-        setInfoMsg('Confirmation & activation email resent successfully.');
+        setInfoMsg(formatResendActivationMessage({ emailStatus: res.emailStatus }));
       } else {
-        setErrorMsg(res.error || 'Unable to resend confirmation email.');
+        setErrorMsg(res.error || 'Unable to queue confirmation email.');
       }
     } finally {
       setResending(false);
@@ -222,13 +226,7 @@ export function GrantEnrollmentModal({
       );
 
       if (res.success) {
-        const modeLabel = effectiveMode === 'LIVE_TRAINING' ? 'Live Training' : 'E-Learning';
-        const suffix = res.invitedNewAccount
-          ? ' New student account created and activation email dispatched.'
-          : res.pendingActivation
-          ? ' Account is awaiting student email activation.'
-          : ' Confirmation email dispatched.';
-        const msg = `Granted ${modeLabel} access to "${selectedCourse.title}" for ${cleanEmail}.${suffix}`;
+        const msg = formatEnrollmentOutcomeMessage({ emailStatus: res.emailStatus });
         onSuccess?.(msg);
         onClose();
       } else {
@@ -508,7 +506,7 @@ export function GrantEnrollmentModal({
             {eligibleBatches.length === 0 ? (
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1.5">
                 <p className="font-semibold">
-                  No open live batches with available seats for {selectedCourse.title}.
+                  No published batches available. Please create a batch in Batch Management.
                 </p>
                 <Link
                   href={`/admin/courses/${selectedCourse.id}/batches`}
