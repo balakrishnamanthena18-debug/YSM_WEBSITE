@@ -58,35 +58,35 @@ function StatItem({
 
   const config = {
     'hands-on-hours': {
-      text: 'text-[#176B68]',
+      text: 'text-[#094860]',
       badgeBg: 'bg-white',
-      badgeText: 'text-[#176B68]',
-      badgeBorder: 'border-[#E3ECEA]',
-      dotBg: 'bg-[#16B6B8]',
+      badgeText: 'text-[#094860]',
+      badgeBorder: 'border-[#D7E7ED]',
+      dotBg: 'bg-[#0EA5B7]',
       subtext: 'Enterprise Lab Rigor',
     },
     'competitions-placed': {
-      text: 'text-[#104E4D]',
+      text: 'text-[#073649]',
       badgeBg: 'bg-white',
-      badgeText: 'text-[#104E4D]',
-      badgeBorder: 'border-[#E3ECEA]',
-      dotBg: 'bg-[#5BC4CC]',
+      badgeText: 'text-[#073649]',
+      badgeBorder: 'border-[#D7E7ED]',
+      dotBg: 'bg-[#38BDF8]',
       subtext: 'Industry Placements',
     },
     'completion-rate': {
-      text: 'text-[#176B68]',
+      text: 'text-[#094860]',
       badgeBg: 'bg-white',
-      badgeText: 'text-[#176B68]',
-      badgeBorder: 'border-[#E3ECEA]',
-      dotBg: 'bg-[#16B6B8]',
+      badgeText: 'text-[#094860]',
+      badgeBorder: 'border-[#D7E7ED]',
+      dotBg: 'bg-[#0EA5B7]',
       subtext: 'Academic Retention',
     },
   }[metric.id] || {
-    text: 'text-[#176B68]',
+    text: 'text-[#094860]',
     badgeBg: 'bg-white',
-    badgeText: 'text-[#176B68]',
-    badgeBorder: 'border-[#E3ECEA]',
-    dotBg: 'bg-[#16B6B8]',
+    badgeText: 'text-[#094860]',
+    badgeBorder: 'border-[#D7E7ED]',
+    dotBg: 'bg-[#0EA5B7]',
     subtext: 'Verified Outcome',
   };
 
@@ -100,13 +100,13 @@ function StatItem({
           <span className={`w-1.5 h-1.5 rounded-full ${config.dotBg}`} />
           <span>{metric.categoryLabel}</span>
         </span>
-        <span className="text-[11px] font-mono text-[#586765] uppercase tracking-wider">
+        <span className="text-[11px] font-mono text-[#4C6670] uppercase tracking-wider">
           {config.subtext}
         </span>
       </div>
 
       {/* Large Refined Typography */}
-      <div className="flex items-baseline tracking-tight text-[#111817] my-2">
+      <div className="flex items-baseline tracking-tight text-[#082734] my-2">
         <span className="text-5xl sm:text-6xl lg:text-[62px] leading-none tabular-nums font-bold">
           {isVisible ? animatedValue : metric.value}
         </span>
@@ -116,7 +116,7 @@ function StatItem({
       </div>
 
       {/* Description */}
-      <p className="text-[13.5px] sm:text-[14px] leading-relaxed text-[#586765] font-normal max-w-xs mt-2">
+      <p className="text-[13.5px] sm:text-[14px] leading-relaxed text-[#4C6670] font-normal max-w-xs mt-2">
         {metric.description}
       </p>
     </div>
@@ -149,7 +149,7 @@ export function CareerDestinationsSection() {
     <section
       ref={sectionRef}
       id="career-destinations"
-      className="relative py-24 sm:py-28 md:py-32 bg-white border-t border-[#E3ECEA] overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-24 bg-white border-t border-[#D7E7ED] overflow-hidden"
       aria-labelledby="career-destinations-heading"
     >
       {/* Secondary anchor for #graduates */}
@@ -163,11 +163,11 @@ export function CareerDestinationsSection() {
 
       {/* Depth Glow Accents */}
       <div
-        className="pointer-events-none absolute top-1/4 -right-[10%] w-[500px] h-[500px] rounded-full bg-[#16B6B8]/5 blur-[120px]"
+        className="pointer-events-none absolute top-1/4 -right-[10%] w-[500px] h-[500px] rounded-full bg-[#0EA5B7]/5 blur-[120px]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-1/4 -left-[10%] w-[480px] h-[480px] rounded-full bg-[#176B68]/4 blur-[120px]"
+        className="pointer-events-none absolute bottom-1/4 -left-[10%] w-[480px] h-[480px] rounded-full bg-[#094860]/4 blur-[120px]"
         aria-hidden="true"
       />
 
@@ -177,8 +177,8 @@ export function CareerDestinationsSection() {
             ========================================================================= */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F5F9F8] border border-[#E3ECEA] text-[#176B68] mb-4 shadow-2xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F2F8FA] border border-[#D7E7ED] text-[#094860] mb-4 shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
             <span className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.2em]">
               CAREER DESTINATIONS
             </span>
@@ -187,13 +187,13 @@ export function CareerDestinationsSection() {
           {/* Main Exact Heading */}
           <h2
             id="career-destinations-heading"
-            className="text-[32px] sm:text-[40px] md:text-[46px] font-bold tracking-tight text-[#111817] leading-[1.14] mb-4"
+            className="text-[32px] sm:text-[40px] md:text-[46px] font-bold tracking-tight text-[#082734] leading-[1.14] mb-4"
           >
             Where Our Graduates Work
           </h2>
 
           {/* Supporting Exact Text */}
-          <p className="text-[15px] sm:text-[16px] leading-[1.7] text-[#586765] font-normal max-w-2xl mx-auto">
+          <p className="text-[15px] sm:text-[16px] leading-[1.7] text-[#4C6670] font-normal max-w-2xl mx-auto">
             Explore the companies shaping India&apos;s technology landscape — from leading IT services providers to global enterprises with a strong presence in Hyderabad.
           </p>
         </div>
@@ -206,8 +206,8 @@ export function CareerDestinationsSection() {
         {/* =========================================================================
             3. STATISTICS SECTION (Elevated Enterprise Architecture Panel)
             ========================================================================= */}
-        <div className="mt-14 sm:mt-18 max-w-6xl mx-auto rounded-xl bg-[#F5F9F8] border border-[#E3ECEA] shadow-[0_2px_16px_rgba(17,24,23,0.03)] p-4 sm:p-6 md:p-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E3ECEA]">
+        <div className="mt-14 sm:mt-18 max-w-6xl mx-auto rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] shadow-[0_2px_16px_rgba(17,24,23,0.03)] p-4 sm:p-6 md:p-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#D7E7ED]">
             {CAREER_METRICS.map((metric) => (
               <StatItem
                 key={metric.id}
@@ -218,14 +218,14 @@ export function CareerDestinationsSection() {
           </div>
 
           {/* Minimalist Ecosystem & Verification Footnote */}
-          <div className="mt-6 pt-5 border-t border-[#E3ECEA] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs text-[#586765] px-3">
+          <div className="mt-6 pt-5 border-t border-[#D7E7ED] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs text-[#4C6670] px-3">
             <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#176B68]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#094860]" />
               <span>
-                <strong className="text-[#111817]">Enterprise Ecosystem:</strong> Corporate logos represent prominent technology services firms and Hyderabad global hubs across Data, Cloud, and Software domains.
+                <strong className="text-[#082734]">Enterprise Ecosystem:</strong> Corporate logos represent prominent technology services firms and Hyderabad global hubs across Data, Cloud, and Software domains.
               </span>
             </div>
-            <div className="text-[11px] font-mono text-[#586765] tracking-wide">
+            <div className="text-[11px] font-mono text-[#4C6670] tracking-wide">
               ISO 9001:2015 Verified • Batch Evaluations
             </div>
           </div>

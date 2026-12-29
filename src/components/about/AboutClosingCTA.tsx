@@ -9,7 +9,7 @@ export function AboutClosingCTA() {
   const { closing } = ABOUT_PAGE_DATA;
 
   return (
-    <section className="relative py-24 sm:py-28 md:py-32 bg-[#102E2D] text-white border-t border-white/10 overflow-hidden">
+    <section className="relative py-24 sm:py-28 md:py-32 bg-[#062C3C] text-white border-t border-white/10 overflow-hidden">
       {/* Background Architectural Patterns */}
       <div
         className="pointer-events-none absolute inset-0 opacity-15 [background-image:linear-gradient(to_right,rgba(22,182,184,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(22,182,184,0.15)_1px,transparent_1px)] [background-size:48px_48px]"
@@ -17,18 +17,18 @@ export function AboutClosingCTA() {
       />
 
       <div
-        className="pointer-events-none absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#16B6B8]/20 blur-3xl"
+        className="pointer-events-none absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#0EA5B7]/20 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#5BC4CC]/15 blur-3xl"
+        className="pointer-events-none absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#38BDF8]/15 blur-3xl"
         aria-hidden="true"
       />
 
       <Container className="relative z-10 text-center max-w-3xl mx-auto">
         {/* Monospace Editorial Indicator */}
         <div className="flex items-center justify-center gap-3 font-mono text-[11px] sm:text-xs text-white/60 uppercase tracking-widest mb-6">
-          <span className="text-[#5BC4CC] font-bold">06 //</span>
+          <span className="text-[#38BDF8] font-bold">06 //</span>
           <span>ADMISSIONS &amp; ENROLLMENT</span>
           <span>•</span>
           <span>START YOUR CAREER</span>
@@ -48,7 +48,7 @@ export function AboutClosingCTA() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href={closing.ctaPrimary.href}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-lg bg-[#176B68] hover:bg-[#104E4D] text-white font-semibold text-sm transition-all duration-200 transform hover:-translate-y-0.5"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-lg bg-[#094860] hover:bg-[#073649] text-white font-semibold text-sm transition-all duration-200 transform hover:-translate-y-0.5"
           >
             <span>{closing.ctaPrimary.label}</span>
             <svg
@@ -69,7 +69,7 @@ export function AboutClosingCTA() {
             rel="noopener noreferrer"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition-all duration-200"
           >
-            <span className="w-2 h-2 rounded-full bg-[#5BC4CC]" />
+            <span className="w-2 h-2 rounded-full bg-[#38BDF8]" />
             <span>{closing.ctaWhatsApp.label}</span>
           </a>
         </div>

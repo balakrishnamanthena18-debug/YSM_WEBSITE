@@ -51,28 +51,28 @@ export default async function MyCoursesPage() {
   ];
 
   return (
-    <div className="py-8 sm:py-12 bg-[#F8FAFA] min-h-[85vh]">
+    <div className="py-8 sm:py-12 bg-[#F2F8FA] min-h-[85vh]">
       <Container>
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-[#E3ECEA] text-left">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-[#D7E7ED] text-left">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-[#16B6B8]" />
-              <span className="font-mono text-[11px] font-bold text-[#176B68] uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-[#0EA5B7]" />
+              <span className="font-mono text-[11px] font-bold text-[#094860] uppercase tracking-wider">
                 STUDENT LEARNING VAULT
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111817]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#082734]">
               My Enrolled Programs ({items.length})
             </h1>
-            <p className="text-xs sm:text-sm text-[#586765] mt-1">
+            <p className="text-xs sm:text-sm text-[#4C6670] mt-1">
               Manage your active live training batches, virtual classroom links, and recorded on-demand video courses.
             </p>
           </div>
 
           <Link
             href="/courses"
-            className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-xs"
           >
             <span>Explore More Courses</span>
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">

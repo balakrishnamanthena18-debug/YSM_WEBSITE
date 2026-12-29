@@ -12,11 +12,11 @@ export function AboutHero() {
   return (
     <div className="relative w-full">
       {/* =========================================================================
-          PART 1: CINEMATIC DARK TEAL HERO STAGE (#102E2D)
+          PART 1: CINEMATIC DARK TEAL HERO STAGE (#062C3C)
           Matches reference design: deep emerald canvas, white headline, pill CTA,
           and signature central image card with floating glass rating badge
           ========================================================================= */}
-      <section className="relative pt-28 sm:pt-32 md:pt-36 pb-20 sm:pb-28 lg:pb-36 bg-[#102E2D] text-white overflow-hidden">
+      <section className="relative pt-28 sm:pt-32 md:pt-36 pb-20 sm:pb-28 lg:pb-36 bg-[#062C3C] text-white overflow-hidden">
         {/* Subtle Background Architectural Coordinate Grid */}
         <div
           className="pointer-events-none absolute inset-0 opacity-15 [background-image:linear-gradient(to_right,rgba(22,182,184,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(22,182,184,0.15)_1px,transparent_1px)] [background-size:64px_64px]"
@@ -25,19 +25,19 @@ export function AboutHero() {
 
         {/* Ambient Radial Teal Lighting Blooms */}
         <div
-          className="pointer-events-none absolute -top-20 right-1/4 w-[600px] h-[600px] rounded-full bg-[#16B6B8]/15 blur-[140px]"
+          className="pointer-events-none absolute -top-20 right-1/4 w-[600px] h-[600px] rounded-full bg-[#0EA5B7]/15 blur-[140px]"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute top-1/3 -right-24 w-[500px] h-[500px] rounded-full bg-[#5BC4CC]/10 blur-[130px]"
+          className="pointer-events-none absolute top-1/3 -right-24 w-[500px] h-[500px] rounded-full bg-[#38BDF8]/10 blur-[130px]"
           aria-hidden="true"
         />
 
         <Container className="relative z-10">
           {/* Top Editorial Eyebrow Tag */}
           <div className="mb-6 sm:mb-8">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#5BC4CC] text-xs font-semibold tracking-wider uppercase">
-              <span className="w-2 h-2 rounded-full bg-[#16B6B8] animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#38BDF8] text-xs font-semibold tracking-wider uppercase">
+              <span className="w-2 h-2 rounded-full bg-[#0EA5B7] animate-pulse" />
               <span>01 // WHO WE ARE • ISO 9001:2015 ACCREDITED</span>
             </div>
           </div>
@@ -58,7 +58,7 @@ export function AboutHero() {
               <div className="pt-1 flex items-center gap-4">
                 <Link
                   href="/#programs"
-                  className="group inline-flex items-center justify-center gap-2.5 h-11 sm:h-12 px-7 rounded-full bg-[#176B68] hover:bg-[#104E4D] text-white font-semibold text-sm tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#176B68]/30 transition-all duration-200 active:scale-[0.98]"
+                  className="group inline-flex items-center justify-center gap-2.5 h-11 sm:h-12 px-7 rounded-full bg-[#094860] hover:bg-[#073649] text-white font-semibold text-sm tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#094860]/30 transition-all duration-200 active:scale-[0.98]"
                 >
                   <span>Explore Courses</span>
                   <svg
@@ -105,22 +105,22 @@ export function AboutHero() {
 
             {/* Subtle Gradient Vignette to ground the photo */}
             <div
-              className="absolute inset-0 bg-gradient-to-t from-[#102E2D]/70 via-transparent to-transparent pointer-events-none"
+              className="absolute inset-0 bg-gradient-to-t from-[#062C3C]/70 via-transparent to-transparent pointer-events-none"
               aria-hidden="true"
             />
 
             {/* FLOATING GLASS RATING BADGE (Matches reference `( 4.8 )` pill exactly) */}
-            <div className="absolute top-4 left-4 sm:top-7 sm:left-7 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-[#102E2D]/85 sm:bg-white/15 backdrop-blur-md border border-white/30 text-white shadow-2xl flex items-center gap-3 sm:gap-4 select-none">
+            <div className="absolute top-4 left-4 sm:top-7 sm:left-7 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-[#062C3C]/85 sm:bg-white/15 backdrop-blur-md border border-white/30 text-white shadow-2xl flex items-center gap-3 sm:gap-4 select-none">
               <div className="flex items-center gap-1 font-bold text-xl sm:text-2xl tracking-tight text-white">
-                <span className="text-[#5BC4CC] font-serif font-normal text-lg sm:text-xl">(</span>
+                <span className="text-[#38BDF8] font-serif font-normal text-lg sm:text-xl">(</span>
                 <span>4.8</span>
-                <span className="text-[#5BC4CC] font-serif font-normal text-lg sm:text-xl">)</span>
+                <span className="text-[#38BDF8] font-serif font-normal text-lg sm:text-xl">)</span>
               </div>
 
               <div className="h-7 w-px bg-white/25" />
 
               <div>
-                <div className="flex items-center gap-1 text-[#5BC4CC] text-xs sm:text-sm">
+                <div className="flex items-center gap-1 text-[#38BDF8] text-xs sm:text-sm">
                   <span>★</span>
                   <span>★</span>
                   <span>★</span>
@@ -145,10 +145,10 @@ export function AboutHero() {
       </section>
 
       {/* =========================================================================
-          PART 2: SIX-CARD BENTO GRID ON SOFT CANVAS (#F5F9F8)
+          PART 2: SIX-CARD BENTO GRID ON SOFT CANVAS (#F2F8FA)
           Directly matches the 3x2 bento card layout shown below the photo in the reference
           ========================================================================= */}
-      <section id="bento-features" className="relative py-20 sm:py-24 md:py-28 bg-[#F5F9F8] border-b border-[#E3ECEA] overflow-hidden">
+      <section id="bento-features" className="relative py-20 sm:py-24 md:py-28 bg-[#F2F8FA] border-b border-[#D7E7ED] overflow-hidden">
         {/* Subtle Background Pattern */}
         <div
           className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,rgba(22,182,184,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(22,182,184,0.035)_1px,transparent_1px)] [background-size:48px_48px]"
@@ -160,33 +160,33 @@ export function AboutHero() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
             
             {/* --- CARD 1 (Top-Left): ISO Certified Quality --- */}
-            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#E3ECEA] shadow-xs flex flex-col justify-between group hover:border-[#16B6B8] hover:shadow-md transition-all duration-200">
+            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#D7E7ED] shadow-xs flex flex-col justify-between group hover:border-[#0EA5B7] hover:shadow-md transition-all duration-200">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-[#F5F9F8] border border-[#E3ECEA] text-[#176B68] flex items-center justify-center mb-6 shadow-2xs group-hover:bg-[#176B68] group-hover:text-white transition-all duration-200">
+                <div className="w-12 h-12 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] text-[#094860] flex items-center justify-center mb-6 shadow-2xs group-hover:bg-[#094860] group-hover:text-white transition-all duration-200">
                   <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="8" r="6" />
                     <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold tracking-tight text-[#111817] mb-2.5 group-hover:text-[#176B68] transition-colors">
+                <h3 className="text-xl font-bold tracking-tight text-[#082734] mb-2.5 group-hover:text-[#094860] transition-colors">
                   ISO Certified IT Training
                 </h3>
-                <p className="text-[14.5px] leading-relaxed text-[#586765] font-normal">
+                <p className="text-[14.5px] leading-relaxed text-[#4C6670] font-normal">
                   {introduction.paragraphs[0]}
                 </p>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-[#E3ECEA] flex items-center gap-2 text-xs font-semibold text-[#176B68]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+              <div className="mt-6 pt-5 border-t border-[#D7E7ED] flex items-center gap-2 text-xs font-semibold text-[#094860]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
                 <span>ISO 9001:2015 Accredited</span>
               </div>
             </div>
 
             {/* --- CARD 2 (Top-Center): Center Asymmetric Highlight Card --- */}
-            <div className="p-7 sm:p-8 rounded-2xl bg-gradient-to-br from-[#102E2D] to-[#176B68] text-white shadow-md flex flex-col justify-between group hover:shadow-xl transition-all duration-200">
+            <div className="p-7 sm:p-8 rounded-2xl bg-gradient-to-br from-[#062C3C] to-[#094860] text-white shadow-md flex flex-col justify-between group hover:shadow-xl transition-all duration-200">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#5BC4CC] text-[10.5px] font-bold uppercase tracking-wider mb-6">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#38BDF8] text-[10.5px] font-bold uppercase tracking-wider mb-6">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
                   <span>CHOOSE THE BEST</span>
                 </div>
                 <h3 className="text-2xl sm:text-[26px] font-bold tracking-tight text-white mb-3 leading-snug">
@@ -200,7 +200,7 @@ export function AboutHero() {
               <div className="mt-7 pt-5 border-t border-white/15">
                 <Link
                   href="/#programs"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#104E4D] hover:bg-[#F5F9F8] text-xs font-bold tracking-wide transition-all shadow-sm active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#073649] hover:bg-[#F2F8FA] text-xs font-bold tracking-wide transition-all shadow-sm active:scale-[0.98]"
                 >
                   <span>Explore Courses</span>
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -212,9 +212,9 @@ export function AboutHero() {
             </div>
 
             {/* --- CARD 3 (Top-Right): Expert Team / Instructors --- */}
-            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#E3ECEA] shadow-xs flex flex-col justify-between group hover:border-[#16B6B8] hover:shadow-md transition-all duration-200">
+            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#D7E7ED] shadow-xs flex flex-col justify-between group hover:border-[#0EA5B7] hover:shadow-md transition-all duration-200">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-[#F5F9F8] border border-[#E3ECEA] text-[#176B68] flex items-center justify-center mb-6 shadow-2xs group-hover:bg-[#176B68] group-hover:text-white transition-all duration-200">
+                <div className="w-12 h-12 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] text-[#094860] flex items-center justify-center mb-6 shadow-2xs group-hover:bg-[#094860] group-hover:text-white transition-all duration-200">
                   <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                     <circle cx="9" cy="7" r="4" />
@@ -222,67 +222,67 @@ export function AboutHero() {
                     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold tracking-tight text-[#111817] mb-2.5 group-hover:text-[#176B68] transition-colors">
+                <h3 className="text-xl font-bold tracking-tight text-[#082734] mb-2.5 group-hover:text-[#094860] transition-colors">
                   {pillars[0].title}
                 </h3>
-                <p className="text-[14.5px] leading-relaxed text-[#586765] font-normal">
+                <p className="text-[14.5px] leading-relaxed text-[#4C6670] font-normal">
                   {pillars[0].description}
                 </p>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-[#E3ECEA] flex items-center gap-2 text-xs font-semibold text-[#176B68]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+              <div className="mt-6 pt-5 border-t border-[#D7E7ED] flex items-center gap-2 text-xs font-semibold text-[#094860]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
                 <span>Senior Industry Practitioners</span>
               </div>
             </div>
 
             {/* --- CARD 4 (Bottom-Left): Dedicated Career Mentorship --- */}
-            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#E3ECEA] shadow-xs flex flex-col justify-between group hover:border-[#16B6B8] hover:shadow-md transition-all duration-200">
+            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#D7E7ED] shadow-xs flex flex-col justify-between group hover:border-[#0EA5B7] hover:shadow-md transition-all duration-200">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-[#F5F9F8] border border-[#E3ECEA] text-[#176B68] flex items-center justify-center mb-6 shadow-2xs group-hover:bg-[#176B68] group-hover:text-white transition-all duration-200">
+                <div className="w-12 h-12 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] text-[#094860] flex items-center justify-center mb-6 shadow-2xs group-hover:bg-[#094860] group-hover:text-white transition-all duration-200">
                   <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold tracking-tight text-[#111817] mb-2.5 group-hover:text-[#176B68] transition-colors">
+                <h3 className="text-xl font-bold tracking-tight text-[#082734] mb-2.5 group-hover:text-[#094860] transition-colors">
                   {pillars[2].title}
                 </h3>
-                <p className="text-[14.5px] leading-relaxed text-[#586765] font-normal">
+                <p className="text-[14.5px] leading-relaxed text-[#4C6670] font-normal">
                   {pillars[2].description}
                 </p>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-[#E3ECEA] flex items-center gap-2 text-xs font-semibold text-[#176B68]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+              <div className="mt-6 pt-5 border-t border-[#D7E7ED] flex items-center gap-2 text-xs font-semibold text-[#094860]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
                 <span>1-on-1 Guidance &amp; Mock Interviews</span>
               </div>
             </div>
 
             {/* --- CARD 5 (Bottom-Center): Practical Enterprise Labs --- */}
-            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#E3ECEA] shadow-xs flex flex-col justify-between group hover:border-[#16B6B8] hover:shadow-md transition-all duration-200">
+            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#D7E7ED] shadow-xs flex flex-col justify-between group hover:border-[#0EA5B7] hover:shadow-md transition-all duration-200">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-[#F5F9F8] border border-[#E3ECEA] text-[#176B68] flex items-center justify-center mb-6 shadow-2xs group-hover:bg-[#176B68] group-hover:text-white transition-all duration-200">
+                <div className="w-12 h-12 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] text-[#094860] flex items-center justify-center mb-6 shadow-2xs group-hover:bg-[#094860] group-hover:text-white transition-all duration-200">
                   <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="16 18 22 12 16 6" />
                     <polyline points="8 6 2 12 8 18" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold tracking-tight text-[#111817] mb-2.5 group-hover:text-[#176B68] transition-colors">
+                <h3 className="text-xl font-bold tracking-tight text-[#082734] mb-2.5 group-hover:text-[#094860] transition-colors">
                   {pillars[1].title}
                 </h3>
-                <p className="text-[14.5px] leading-relaxed text-[#586765] font-normal">
+                <p className="text-[14.5px] leading-relaxed text-[#4C6670] font-normal">
                   {pillars[1].description}
                 </p>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-[#E3ECEA] flex items-center gap-2 text-xs font-semibold text-[#176B68]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+              <div className="mt-6 pt-5 border-t border-[#D7E7ED] flex items-center gap-2 text-xs font-semibold text-[#094860]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
                 <span>500+ Hours Hands-On Learning</span>
               </div>
             </div>
 
             {/* --- CARD 6 (Bottom-Right): Photographic Verified Outcome Card --- */}
-            <div className="relative rounded-2xl overflow-hidden border border-[#E3ECEA] shadow-xs flex flex-col justify-end p-7 sm:p-8 min-h-[280px] group">
+            <div className="relative rounded-2xl overflow-hidden border border-[#D7E7ED] shadow-xs flex flex-col justify-end p-7 sm:p-8 min-h-[280px] group">
               <Image
                 src="/images/hero/ysm-hero.webp"
                 alt="YSM Infotech graduate mastering cloud and data engineering"
@@ -291,12 +291,12 @@ export function AboutHero() {
                 className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
               />
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#102E2D] via-[#102E2D]/80 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-[#062C3C] via-[#062C3C]/80 to-transparent"
                 aria-hidden="true"
               />
 
               <div className="relative z-10 text-white space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/20 text-[#5BC4CC] text-[10.5px] font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/20 text-[#38BDF8] text-[10.5px] font-bold uppercase tracking-wider">
                   <span>OUTCOME VERIFIED</span>
                 </div>
                 <div className="text-3xl font-extrabold tracking-tight text-white flex items-baseline gap-1">
@@ -315,54 +315,54 @@ export function AboutHero() {
               PART 3: NUMBERS & FACTS STRIP (Matches the top-right in reference)
               "Numbers and facts that define performance."
               ========================================================================= */}
-          <div className="mt-16 sm:mt-20 pt-12 border-t border-[#E3ECEA]">
+          <div className="mt-16 sm:mt-20 pt-12 border-t border-[#D7E7ED]">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-5 space-y-2">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#176B68]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#094860]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
                   <span>KEY METRICS</span>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111817]">
+                <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#082734]">
                   Numbers and facts that define performance.
                 </h3>
-                <p className="text-sm text-[#586765] max-w-md">
+                <p className="text-sm text-[#4C6670] max-w-md">
                   Verifiable academic metrics from our ISO 9001:2015 accredited technology training cohorts.
                 </p>
               </div>
 
               <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-                <div className="p-5 rounded-xl bg-white border border-[#E3ECEA] shadow-2xs">
-                  <div className="text-xs font-mono font-semibold uppercase text-[#586765] tracking-wider mb-1">
+                <div className="p-5 rounded-xl bg-white border border-[#D7E7ED] shadow-2xs">
+                  <div className="text-xs font-mono font-semibold uppercase text-[#4C6670] tracking-wider mb-1">
                     BATCH COMPLETION
                   </div>
-                  <div className="text-3xl font-bold text-[#176B68]">
-                    95<span className="text-[#16B6B8]">%</span>
+                  <div className="text-3xl font-bold text-[#094860]">
+                    95<span className="text-[#0EA5B7]">%</span>
                   </div>
-                  <div className="text-xs text-[#586765] mt-1">
+                  <div className="text-xs text-[#4C6670] mt-1">
                     Course completion from every batch
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-white border border-[#E3ECEA] shadow-2xs">
-                  <div className="text-xs font-mono font-semibold uppercase text-[#586765] tracking-wider mb-1">
+                <div className="p-5 rounded-xl bg-white border border-[#D7E7ED] shadow-2xs">
+                  <div className="text-xs font-mono font-semibold uppercase text-[#4C6670] tracking-wider mb-1">
                     APPLIED LABS
                   </div>
-                  <div className="text-3xl font-bold text-[#104E4D]">
-                    500<span className="text-[#5BC4CC]">+</span>
+                  <div className="text-3xl font-bold text-[#073649]">
+                    500<span className="text-[#38BDF8]">+</span>
                   </div>
-                  <div className="text-xs text-[#586765] mt-1">
+                  <div className="text-xs text-[#4C6670] mt-1">
                     Hours of hands-on learning in courses
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-white border border-[#E3ECEA] shadow-2xs">
-                  <div className="text-xs font-mono font-semibold uppercase text-[#586765] tracking-wider mb-1">
+                <div className="p-5 rounded-xl bg-white border border-[#D7E7ED] shadow-2xs">
+                  <div className="text-xs font-mono font-semibold uppercase text-[#4C6670] tracking-wider mb-1">
                     CAREER OUTCOMES
                   </div>
-                  <div className="text-3xl font-bold text-[#176B68]">
-                    350<span className="text-[#16B6B8]">+</span>
+                  <div className="text-3xl font-bold text-[#094860]">
+                    350<span className="text-[#0EA5B7]">+</span>
                   </div>
-                  <div className="text-xs text-[#586765] mt-1">
+                  <div className="text-xs text-[#4C6670] mt-1">
                     Students passed competitions &amp; got a job
                   </div>
                 </div>

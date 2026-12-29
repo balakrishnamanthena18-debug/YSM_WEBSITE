@@ -4,18 +4,18 @@ import React from 'react';
 
 export function CourseExplorerIllustration() {
   return (
-    <div className="relative w-full h-[340px] sm:h-[390px] lg:h-[415px] rounded-3xl overflow-hidden border border-[#12AFA8]/20 bg-gradient-to-br from-[#021d20]/95 via-[#03282c]/95 to-[#011215] shadow-[0_20px_50px_rgba(0,107,104,0.18)] flex items-center justify-center select-none">
+    <div className="relative w-full h-[340px] sm:h-[390px] lg:h-[415px] rounded-3xl overflow-hidden border border-[#0EA5B7]/20 bg-gradient-to-br from-[#062C3C]/95 via-[#073649]/95 to-[#051F2B] shadow-[0_20px_50px_rgba(0,107,104,0.18)] flex items-center justify-center select-none">
       {/* 1. Ambient multi-colored luminous lighting sweeps */}
       <div
-        className="absolute -top-14 -right-14 w-80 h-80 rounded-full bg-[#12AFA8]/25 blur-[90px] animate-ambient-sweep pointer-events-none"
+        className="absolute -top-14 -right-14 w-80 h-80 rounded-full bg-[#0EA5B7]/25 blur-[90px] animate-ambient-sweep pointer-events-none"
         aria-hidden="true"
       />
       <div
-        className="absolute -bottom-14 -left-14 w-72 h-72 rounded-full bg-[#38C6C3]/20 blur-[90px] pointer-events-none"
+        className="absolute -bottom-14 -left-14 w-72 h-72 rounded-full bg-[#22D3EE]/20 blur-[90px] pointer-events-none"
         aria-hidden="true"
       />
       <div
-        className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-[#5BC4CC]/10 blur-[100px] pointer-events-none"
+        className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-[#38BDF8]/10 blur-[100px] pointer-events-none"
         aria-hidden="true"
       />
       <div
@@ -43,10 +43,10 @@ export function CourseExplorerIllustration() {
             <feDropShadow dx="0" dy="5" stdDeviation="5" floodColor="#000000" floodOpacity="0.45" />
           </filter>
           <filter id="laptopGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#12AFA8" floodOpacity="0.25" />
+            <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#0EA5B7" floodOpacity="0.25" />
           </filter>
           <filter id="aiGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#5BC4CC" floodOpacity="0.55" />
+            <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#38BDF8" floodOpacity="0.55" />
           </filter>
 
           {/* Screen and Laptop Gradients */}
@@ -64,8 +64,8 @@ export function CourseExplorerIllustration() {
             <stop offset="100%" stopColor="#0F172A" />
           </linearGradient>
           <linearGradient id="chartArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#12AFA8" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#12AFA8" stopOpacity="0" />
+            <stop offset="0%" stopColor="#0EA5B7" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#0EA5B7" stopOpacity="0" />
           </linearGradient>
 
           {/* Technology Tile Gradients */}
@@ -140,7 +140,7 @@ export function CourseExplorerIllustration() {
           {/* AI Core (Top) to Laptop */}
           <path
             d="M 310 75 L 310 160"
-            stroke="#5BC4CC"
+            stroke="#38BDF8"
             strokeWidth="2.5"
             strokeDasharray="3 3"
             className="animate-dash-flow"
@@ -162,21 +162,21 @@ export function CourseExplorerIllustration() {
           {/* Window Control Dots */}
           <circle cx="18" cy="17" r="2.8" fill="#EF4444" />
           <circle cx="26" cy="17" r="2.8" fill="#F59E0B" />
-          <circle cx="34" cy="17" r="2.8" fill="#10B981" />
+          <circle cx="34" cy="17" r="2.8" fill="#0EA5B7" />
           {/* Header Title */}
           <text x="50" y="20" fill="#94A3B8" fontSize="7.5" fontWeight="600" fontFamily="system-ui, sans-serif" letterSpacing="0.08em">
             YSM ANALYTICS CLOUD • REAL-TIME AI
           </text>
           {/* Live indicator badge */}
-          <rect x="205" y="12" width="30" height="10" rx="3" fill="#12AFA8" fillOpacity="0.25" stroke="#12AFA8" strokeWidth="0.8" />
-          <circle cx="211" cy="17" r="1.8" fill="#5BC4CC" className="animate-node-pulse" />
-          <text x="222" y="19" fill="#38C6C3" fontSize="6" fontWeight="bold" textAnchor="middle" fontFamily="system-ui, sans-serif">
+          <rect x="205" y="12" width="30" height="10" rx="3" fill="#0EA5B7" fillOpacity="0.25" stroke="#0EA5B7" strokeWidth="0.8" />
+          <circle cx="211" cy="17" r="1.8" fill="#38BDF8" className="animate-node-pulse" />
+          <text x="222" y="19" fill="#22D3EE" fontSize="6" fontWeight="bold" textAnchor="middle" fontFamily="system-ui, sans-serif">
             LIVE
           </text>
 
           {/* Dashboard Sidebar */}
           <rect x="8" y="26" width="34" height="121" fill="#090E17" />
-          <rect x="13" y="34" width="24" height="6" rx="2" fill="#12AFA8" fillOpacity="0.4" />
+          <rect x="13" y="34" width="24" height="6" rx="2" fill="#0EA5B7" fillOpacity="0.4" />
           <rect x="13" y="45" width="24" height="5" rx="2" fill="#334155" />
           <rect x="13" y="55" width="24" height="5" rx="2" fill="#334155" />
           <rect x="13" y="65" width="24" height="5" rx="2" fill="#334155" />
@@ -186,33 +186,33 @@ export function CourseExplorerIllustration() {
           {/* KPI Widget 1: Revenue / Growth */}
           <rect x="48" y="32" width="60" height="24" rx="4" fill="#0F1E2E" stroke="#1E293B" strokeWidth="0.8" />
           <text x="54" y="41" fill="#94A3B8" fontSize="5.5" fontWeight="600" fontFamily="system-ui, sans-serif">MODELS DEPLOYED</text>
-          <text x="54" y="51" fill="#38C6C3" fontSize="9" fontWeight="bold" fontFamily="system-ui, sans-serif">12 ACTIVE</text>
+          <text x="54" y="51" fill="#22D3EE" fontSize="9" fontWeight="bold" fontFamily="system-ui, sans-serif">12 ACTIVE</text>
 
           {/* KPI Widget 2: Accuracy */}
           <rect x="114" y="32" width="60" height="24" rx="4" fill="#0F1E2E" stroke="#1E293B" strokeWidth="0.8" />
           <text x="120" y="41" fill="#94A3B8" fontSize="5.5" fontWeight="600" fontFamily="system-ui, sans-serif">ACCURACY INDEX</text>
-          <text x="120" y="51" fill="#5BC4CC" fontSize="9" fontWeight="bold" fontFamily="system-ui, sans-serif">99.4%</text>
+          <text x="120" y="51" fill="#38BDF8" fontSize="9" fontWeight="bold" fontFamily="system-ui, sans-serif">99.4%</text>
 
           {/* KPI Widget 3: Live Throughput */}
           <rect x="180" y="32" width="56" height="24" rx="4" fill="#0F1E2E" stroke="#1E293B" strokeWidth="0.8" />
           <text x="186" y="41" fill="#94A3B8" fontSize="5.5" fontWeight="600" fontFamily="system-ui, sans-serif">LATENCY</text>
-          <text x="186" y="51" fill="#10B981" fontSize="9" fontWeight="bold" fontFamily="system-ui, sans-serif">14ms</text>
+          <text x="186" y="51" fill="#0EA5B7" fontSize="9" fontWeight="bold" fontFamily="system-ui, sans-serif">14ms</text>
 
           {/* Main Area Chart Widget */}
           <rect x="48" y="61" width="126" height="80" rx="4" fill="#081420" stroke="#1E293B" strokeWidth="0.8" />
           {/* Area fill */}
           <path d="M 52 125 Q 75 105 100 115 T 145 85 T 170 75 L 170 135 L 52 135 Z" fill="url(#chartArea)" />
           {/* Primary Trendline (Turquoise) */}
-          <path d="M 52 125 Q 75 105 100 115 T 145 85 T 170 75" stroke="#38C6C3" strokeWidth="2" fill="none" />
+          <path d="M 52 125 Q 75 105 100 115 T 145 85 T 170 75" stroke="#22D3EE" strokeWidth="2" fill="none" />
           {/* Secondary Trendline */}
-          <path d="M 52 132 C 80 125 110 110 140 100 C 155 95 165 88 170 82" stroke="#5BC4CC" strokeWidth="1.4" strokeDasharray="2 2" fill="none" />
+          <path d="M 52 132 C 80 125 110 110 140 100 C 155 95 165 88 170 82" stroke="#38BDF8" strokeWidth="1.4" strokeDasharray="2 2" fill="none" />
 
           {/* Right Histogram Chart Widget */}
           <rect x="180" y="61" width="56" height="80" rx="4" fill="#081420" stroke="#1E293B" strokeWidth="0.8" />
-          <rect x="186" y="105" width="7" height="30" rx="1.5" fill="#006B68" />
-          <rect x="196" y="90" width="7" height="45" rx="1.5" fill="#12AFA8" />
-          <rect x="206" y="78" width="7" height="57" rx="1.5" fill="#38C6C3" />
-          <rect x="216" y="70" width="7" height="65" rx="1.5" fill="#5BC4CC" />
+          <rect x="186" y="105" width="7" height="30" rx="1.5" fill="#094860" />
+          <rect x="196" y="90" width="7" height="45" rx="1.5" fill="#0EA5B7" />
+          <rect x="206" y="78" width="7" height="57" rx="1.5" fill="#22D3EE" />
+          <rect x="216" y="70" width="7" height="65" rx="1.5" fill="#38BDF8" />
 
           {/* Laptop Base / Keyboard Deck in Perspective */}
           <polygon points="-25,155 275,155 250,172 0,172" fill="url(#laptopBase)" stroke="#64748B" strokeWidth="1.5" />
@@ -231,7 +231,7 @@ export function CourseExplorerIllustration() {
         <g transform="translate(60, 60)" filter="url(#tileShadow)" className="animate-float-1">
           <rect x="0" y="0" width="68" height="68" rx="18" fill="#0B3822" fillOpacity="0.85" />
           <image href="/logos/tools/excel.svg" x="14" y="14" width="40" height="40" preserveAspectRatio="xMidYMid meet" />
-          <circle cx="56" cy="14" r="2.5" fill="#5BC4CC" className="animate-node-pulse" />
+          <circle cx="56" cy="14" r="2.5" fill="#38BDF8" className="animate-node-pulse" />
         </g>
 
         {/* --- 2. SQL (POSTGRESQL) REAL LOGO (Top-Center-Left) --- */}
@@ -242,16 +242,16 @@ export function CourseExplorerIllustration() {
 
         {/* --- 3. CENTRAL AI & AGENTIC BRAIN CORE (Top-Center) --- */}
         <g transform="translate(280, 20)" filter="url(#aiGlow)" className="animate-node-pulse">
-          <circle cx="30" cy="30" r="26" fill="#102E2D" fillOpacity="0.9" />
+          <circle cx="30" cy="30" r="26" fill="#062C3C" fillOpacity="0.9" />
           {/* Pulsing Synapses */}
-          <circle cx="30" cy="30" r="16" fill="#104E4D" />
-          <circle cx="30" cy="30" r="6" fill="#5BC4CC" />
-          <line x1="16" y1="20" x2="24" y2="26" stroke="#5BC4CC" strokeWidth="2" />
-          <line x1="44" y1="20" x2="36" y2="26" stroke="#5BC4CC" strokeWidth="2" />
-          <line x1="20" y1="40" x2="26" y2="34" stroke="#38C6C3" strokeWidth="2" />
-          <line x1="40" y1="40" x2="34" y2="34" stroke="#38C6C3" strokeWidth="2" />
-          <circle cx="16" cy="20" r="3" fill="#38C6C3" />
-          <circle cx="44" cy="20" r="3" fill="#38C6C3" />
+          <circle cx="30" cy="30" r="16" fill="#073649" />
+          <circle cx="30" cy="30" r="6" fill="#38BDF8" />
+          <line x1="16" y1="20" x2="24" y2="26" stroke="#38BDF8" strokeWidth="2" />
+          <line x1="44" y1="20" x2="36" y2="26" stroke="#38BDF8" strokeWidth="2" />
+          <line x1="20" y1="40" x2="26" y2="34" stroke="#22D3EE" strokeWidth="2" />
+          <line x1="40" y1="40" x2="34" y2="34" stroke="#22D3EE" strokeWidth="2" />
+          <circle cx="16" cy="20" r="3" fill="#22D3EE" />
+          <circle cx="44" cy="20" r="3" fill="#22D3EE" />
           <circle cx="20" cy="40" r="3" fill="#A855F7" />
           <circle cx="40" cy="40" r="3" fill="#A855F7" />
         </g>
@@ -282,8 +282,8 @@ export function CourseExplorerIllustration() {
 
         {/* --- Floating Status Badge (Bottom Center) --- */}
         <g transform="translate(230, 375)">
-          <rect x="0" y="0" width="160" height="28" rx="14" fill="#002D30" stroke="#12AFA8" strokeWidth="1.2" />
-          <circle cx="16" cy="14" r="4" fill="#5BC4CC" className="animate-node-pulse" />
+          <rect x="0" y="0" width="160" height="28" rx="14" fill="#002D30" stroke="#0EA5B7" strokeWidth="1.2" />
+          <circle cx="16" cy="14" r="4" fill="#38BDF8" className="animate-node-pulse" />
           <text x="28" y="18" fill="#FFFFFF" fontSize="10" fontWeight="bold" letterSpacing="0.08em" fontFamily="system-ui, sans-serif">
             ENTERPRISE LABS ACTIVE
           </text>

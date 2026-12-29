@@ -35,7 +35,7 @@ export function WhyYSMSection() {
     <section
       ref={sectionRef}
       id="why-ysm"
-      className="relative py-20 sm:py-24 md:py-28 lg:py-32 bg-[#F5F9F8] border-t border-[#E3ECEA] overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-24 bg-[#F2F8FA] border-t border-[#D7E7ED] overflow-hidden"
       aria-labelledby="who-we-are-heading"
     >
       {/* Subtle Background Architectural Grid Pattern */}
@@ -46,11 +46,11 @@ export function WhyYSMSection() {
 
       {/* Ambient Depth Lighting */}
       <div
-        className="pointer-events-none absolute top-1/4 -right-[8%] w-[520px] h-[520px] rounded-full bg-[#16B6B8]/6 blur-[130px] animate-bg-breathe"
+        className="pointer-events-none absolute top-1/4 -right-[8%] w-[520px] h-[520px] rounded-full bg-[#0EA5B7]/6 blur-[130px] animate-bg-breathe"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-1/4 -left-[6%] w-[480px] h-[480px] rounded-full bg-[#176B68]/5 blur-[120px]"
+        className="pointer-events-none absolute bottom-1/4 -left-[6%] w-[480px] h-[480px] rounded-full bg-[#094860]/5 blur-[120px]"
         aria-hidden="true"
       />
 
@@ -63,8 +63,8 @@ export function WhyYSMSection() {
           <div className="lg:col-span-7 flex flex-col justify-start text-left">
             
             {/* 1. ABOUT US Eyebrow */}
-            <div className="animate-hero-fade inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E3ECEA] text-[#176B68] w-fit mb-4 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+            <div className="animate-hero-fade inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#D7E7ED] text-[#094860] w-fit mb-4 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
               <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em]">
                 {ABOUT_US_CONTENT.eyebrow}
               </span>
@@ -73,14 +73,14 @@ export function WhyYSMSection() {
             {/* 2. Main Heading: "Who We Are" */}
             <h2
               id="who-we-are-heading"
-              className="animate-hero-fade delay-1 text-[34px] sm:text-[42px] md:text-[48px] font-bold tracking-tight text-[#111817] leading-[1.12] mb-5"
+              className="animate-hero-fade delay-1 text-[34px] sm:text-[42px] md:text-[48px] font-bold tracking-tight text-[#082734] leading-[1.12] mb-5"
             >
-              <span className="text-[#111817]">{ABOUT_US_CONTENT.headingPrefix}</span>
-              <span className="text-[#176B68]">{ABOUT_US_CONTENT.headingSuffix}</span>
+              <span className="text-[#082734]">{ABOUT_US_CONTENT.headingPrefix}</span>
+              <span className="text-[#094860]">{ABOUT_US_CONTENT.headingSuffix}</span>
             </h2>
 
             {/* 3. Original Company Description (EXACT text preserved) */}
-            <p className="animate-hero-fade delay-2 text-[15.5px] sm:text-[16.5px] leading-[1.72] text-[#586765] font-normal max-w-2xl mb-7">
+            <p className="animate-hero-fade delay-2 text-[15.5px] sm:text-[16.5px] leading-[1.72] text-[#4C6670] font-normal max-w-2xl mb-7">
               {ABOUT_US_CONTENT.description}
             </p>
 
@@ -90,7 +90,7 @@ export function WhyYSMSection() {
                 href={ABOUT_US_CONTENT.cta.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center justify-center gap-3 px-8 sm:px-9 py-3.5 sm:py-4 rounded-lg bg-[#176B68] hover:bg-[#104E4D] text-white font-semibold text-sm sm:text-[14.5px] tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#176B68]/20 transition-all duration-200 active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-3 px-8 sm:px-9 py-3.5 sm:py-4 rounded-lg bg-[#094860] hover:bg-[#073649] text-white font-semibold text-sm sm:text-[14.5px] tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#094860]/20 transition-all duration-200 active:scale-[0.98]"
               >
                 <span>{ABOUT_US_CONTENT.cta.label}</span>
                 <span className="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-200 group-hover:translate-x-1 group-hover:bg-white/25">
@@ -117,9 +117,9 @@ export function WhyYSMSection() {
             </div>
 
             {/* 5. Secondary Heading: "Why Choose Us" */}
-            <div className="flex items-center gap-3 mb-6 pt-6 border-t border-[#E3ECEA]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#16B6B8]" />
-              <h3 className="text-[24px] sm:text-[28px] md:text-[32px] font-bold tracking-tight text-[#111817] leading-snug">
+            <div className="flex items-center gap-3 mb-6 pt-6 border-t border-[#D7E7ED]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0EA5B7]" />
+              <h3 className="text-[24px] sm:text-[28px] md:text-[32px] font-bold tracking-tight text-[#082734] leading-snug">
                 {ABOUT_US_CONTENT.secondaryHeading}
               </h3>
             </div>
@@ -134,17 +134,17 @@ export function WhyYSMSection() {
                 <div
                   key={benefit.id}
                   style={{ animationDelay: `${idx * 60}ms` }}
-                  className="group relative flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl bg-white border border-[#E3ECEA] shadow-xs hover:border-[#16B6B8]/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+                  className="group relative flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl bg-white border border-[#D7E7ED] shadow-xs hover:border-[#0EA5B7]/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
                 >
                   {/* Distinctive Multicolor Icon Container */}
                   <BenefitIcon type={benefit.icon} />
 
                   {/* Benefit Label & Micro Tag */}
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] sm:text-[10.5px] uppercase font-semibold text-[#176B68] tracking-wider block mb-0.5">
+                    <span className="text-[10px] sm:text-[10.5px] uppercase font-semibold text-[#094860] tracking-wider block mb-0.5">
                       {benefit.shortTag}
                     </span>
-                    <h4 className="text-[13.5px] sm:text-[14.5px] font-bold text-[#111817] leading-snug group-hover:text-[#176B68] transition-colors truncate sm:whitespace-normal">
+                    <h4 className="text-[13.5px] sm:text-[14.5px] font-bold text-[#082734] leading-snug group-hover:text-[#094860] transition-colors truncate sm:whitespace-normal">
                       {benefit.title}
                     </h4>
                   </div>

@@ -14,23 +14,23 @@ export function RelatedCourses({ courses }: RelatedCoursesProps) {
   if (!courses || courses.length === 0) return null;
 
   return (
-    <section className="py-16 sm:py-20 bg-white border-t border-[#E3ECEA]">
+    <section className="py-16 sm:py-20 bg-white border-t border-[#D7E7ED]">
       <Container>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-[#F5F9F8] text-[#176B68] border border-[#E3ECEA] mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-[#F2F8FA] text-[#094860] border border-[#D7E7ED] mb-3">
               <span>EXPLORE MORE</span>
               <span>&bull;</span>
               <span>RELATED PROGRAMS</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111817]">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#082734]">
               Related Specialized Tracks
             </h2>
           </div>
 
           <Link
             href="/#programs"
-            className="text-xs font-bold uppercase tracking-wider text-[#176B68] hover:text-[#104E4D] transition-colors flex items-center gap-1.5 self-start sm:self-auto"
+            className="text-xs font-bold uppercase tracking-wider text-[#094860] hover:text-[#073649] transition-colors flex items-center gap-1.5 self-start sm:self-auto"
           >
             <span>View All Programs</span>
             <svg
@@ -53,20 +53,20 @@ export function RelatedCourses({ courses }: RelatedCoursesProps) {
             <Link
               key={rel.slug}
               href={`/courses/${rel.slug}`}
-              className="bg-[#F8FAFA] rounded-xl border border-[#E3ECEA] p-6 hover:bg-white hover:border-[#176B68] transition-colors flex flex-col justify-between"
+              className="bg-[#F2F8FA] rounded-xl border border-[#D7E7ED] p-6 hover:bg-white hover:border-[#094860] transition-colors flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-white text-[#176B68] border border-[#E3ECEA]">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-white text-[#094860] border border-[#D7E7ED]">
                     {rel.level}
                   </span>
-                  <span className="text-[11px] font-semibold text-[#586765]">
+                  <span className="text-[11px] font-semibold text-[#4C6670]">
                     {rel.duration} &bull; ★ {rel.rating}
                   </span>
                 </div>
 
                 <div className="flex items-start justify-between gap-3 mb-3">
-                  <h3 className="text-base font-bold text-[#111817] leading-snug">
+                  <h3 className="text-base font-bold text-[#082734] leading-snug">
                     {rel.title}
                   </h3>
                   <CourseTechIcon
@@ -78,14 +78,14 @@ export function RelatedCourses({ courses }: RelatedCoursesProps) {
                   />
                 </div>
 
-                <p className="text-xs sm:text-[13px] text-[#4A5755] line-clamp-2 leading-relaxed mb-4">
+                <p className="text-xs sm:text-[13px] text-[#4C6670] line-clamp-2 leading-relaxed mb-4">
                   {rel.overviewParagraphs && rel.overviewParagraphs[0]
                     ? rel.overviewParagraphs[0]
                     : `Comprehensive professional curriculum in ${rel.title}.`}
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#E3ECEA] flex items-center justify-between text-xs font-semibold text-[#176B68]">
+              <div className="pt-4 border-t border-[#D7E7ED] flex items-center justify-between text-xs font-semibold text-[#094860]">
                 <span>Explore Track &amp; Syllabus</span>
                 <span>&rarr;</span>
               </div>

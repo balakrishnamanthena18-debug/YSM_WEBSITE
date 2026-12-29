@@ -22,7 +22,7 @@ export default async function ActivateAccountPage({
   const check = await validateStudentActivationToken(token);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFA]">
+    <div className="min-h-screen flex flex-col bg-[#F2F8FA]">
       <Navbar />
       <main className="flex-1 flex items-center justify-center py-12 px-4">
         <Container className="max-w-md w-full">

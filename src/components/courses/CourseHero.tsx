@@ -110,12 +110,12 @@ export function CourseHero({ course }: CourseHeroProps) {
   )}`;
 
   return (
-    <section className="relative bg-[#0B201F] text-white pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24 border-b border-[#163635]">
+    <section className="relative bg-[#062C3C] text-white pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24 border-b border-[#094860]/60">
       <Container>
         {/* Editorial Breadcrumb Navigation */}
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs sm:text-[13px] text-[#9CBDBA] mb-8 font-sans"
+          className="flex items-center gap-2 text-xs sm:text-[13px] text-[#9CC7D4] mb-8 font-sans"
         >
           <Link
             href="/"
@@ -144,23 +144,23 @@ export function CourseHero({ course }: CourseHeroProps) {
             
             {/* Quiet Academic Credential Header */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-[#5BC4CC] bg-white/5 px-2.5 py-1 rounded border border-white/10">
+              <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-[#38BDF8] bg-white/5 px-2.5 py-1 rounded border border-white/10">
                 ISO 9001:2015 ACCREDITED
               </span>
               <span className="text-white/30 hidden sm:inline">&bull;</span>
               {isLiveCourse ? (
-                <span className="font-mono text-[10.5px] font-bold tracking-wider uppercase text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded border border-emerald-500/30 inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="font-mono text-[10.5px] font-bold tracking-wider uppercase text-[#22D3EE] bg-[#0EA5B7]/15 px-2.5 py-1 rounded border border-[#22D3EE]/30 inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#22D3EE] animate-pulse" />
                   Live Instructor-Led Cohort
                 </span>
               ) : (
-                <span className="font-mono text-[10.5px] font-bold tracking-wider uppercase text-indigo-300 bg-indigo-500/20 px-2.5 py-1 rounded border border-indigo-500/30 inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                <span className="font-mono text-[10.5px] font-bold tracking-wider uppercase text-[#38BDF8] bg-[#38BDF8]/15 px-2.5 py-1 rounded border border-[#38BDF8]/30 inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />
                   On-Demand E-Learning Track
                 </span>
               )}
               <span className="text-white/30 hidden sm:inline">&bull;</span>
-              <span className="text-xs font-medium text-[#D8E6E4] hidden sm:inline">
+              <span className="text-xs font-medium text-[#D7E7ED] hidden sm:inline">
                 Alumni Rating ★ {course.rating} / 5.0
               </span>
             </div>
@@ -174,7 +174,7 @@ export function CourseHero({ course }: CourseHeroProps) {
 
             {/* Lead Narrative Paragraph */}
             {course.overviewParagraphs.length > 0 && (
-              <p className="text-base sm:text-[17px] text-[#D8E6E4] leading-[1.75] font-normal max-w-2xl">
+              <p className="text-base sm:text-[17px] text-[#D7E7ED] leading-[1.75] font-normal max-w-2xl">
                 {course.overviewParagraphs[0]}
               </p>
             )}
@@ -183,8 +183,8 @@ export function CourseHero({ course }: CourseHeroProps) {
             <div className="pt-2 pb-1 border-y border-white/10">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-2 text-xs">
                 {course.featureBadges.map((badge, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-[#D8E6E4]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8] shrink-0" />
+                  <div key={idx} className="flex items-center gap-2 text-[#D7E7ED]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7] shrink-0" />
                     <span className="font-medium text-[12px] leading-snug">{badge}</span>
                   </div>
                 ))}
@@ -196,7 +196,7 @@ export function CourseHero({ course }: CourseHeroProps) {
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg font-bold text-sm bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors shadow-sm cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg font-bold text-sm bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors shadow-sm cursor-pointer"
               >
                 <span>Enroll Online &bull; ₹{pricing.discountPrice.toLocaleString('en-IN')}</span>
               </button>
@@ -206,7 +206,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                 onClick={() => addToCart(courseForCart)}
                 className={`inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg font-bold text-sm transition-colors cursor-pointer ${
                   isInCart(courseId)
-                    ? 'bg-white/20 text-[#5BC4CC] border border-[#5BC4CC]'
+                    ? 'bg-white/20 text-[#38BDF8] border border-[#38BDF8]'
                     : 'bg-white/10 hover:bg-white/15 text-white border border-white/20'
                 }`}
               >
@@ -217,7 +217,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-3.5 text-xs font-semibold text-[#D8E6E4] hover:text-white transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-3.5 text-xs font-semibold text-[#D7E7ED] hover:text-white transition-colors"
               >
                 <svg
                   className="w-3.5 h-3.5 fill-current shrink-0 text-[#25D366]"
@@ -231,11 +231,11 @@ export function CourseHero({ course }: CourseHeroProps) {
 
               <a
                 href="#curriculum"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-3.5 text-sm font-semibold text-[#D8E6E4] hover:text-white transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-3.5 text-sm font-semibold text-[#D7E7ED] hover:text-white transition-colors"
               >
                 <span>View All {course.modules.length} Modules</span>
                 <svg
-                  className="w-4 h-4 text-[#5BC4CC]"
+                  className="w-4 h-4 text-[#38BDF8]"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -251,10 +251,10 @@ export function CourseHero({ course }: CourseHeroProps) {
 
           {/* Right Column (5 cols): Prominent Educational Photography & Architectural Specifications Dossier */}
           <div className="lg:col-span-5">
-            <div className="rounded-xl overflow-hidden border border-white/15 bg-[#081B1A] shadow-xl">
+            <div className="rounded-xl overflow-hidden border border-white/15 bg-[#082734] shadow-xl">
               
               {/* Natural Full-Width Architectural Photograph */}
-              <div className="relative aspect-[16/11] w-full bg-[#081B1A]">
+              <div className="relative aspect-[16/11] w-full bg-[#082734]">
                 <Image
                   src="/images/courses/python-workspace.png"
                   alt="Senior software engineer programming in Python with data science tools in modern development laboratory"
@@ -266,9 +266,9 @@ export function CourseHero({ course }: CourseHeroProps) {
               </div>
 
               {/* Architectural Course Specification Dossier */}
-              <div className="p-5 sm:p-6 bg-[#081B1A] border-t border-white/10">
+              <div className="p-5 sm:p-6 bg-[#082734] border-t border-white/10">
                 <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-white/10">
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#5BC4CC] font-bold">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#38BDF8] font-bold">
                     PROGRAM SPECIFICATIONS
                   </span>
                   <span className="text-xs font-semibold text-white/70">
@@ -291,7 +291,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                       </span>
                     </div>
                   </div>
-                  <span className="text-xs font-bold text-[#0A201F] bg-[#5BC4CC] px-2.5 py-1 rounded-md">
+                  <span className="text-xs font-bold text-[#062C3C] bg-[#38BDF8] px-2.5 py-1 rounded-md">
                     {Math.round(((pricing.price - pricing.discountPrice) / pricing.price) * 100)}% OFF
                   </span>
                 </div>
@@ -325,7 +325,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                     <span className="text-white/50 block font-mono text-[10.5px] uppercase tracking-wider mb-0.5">
                       Curriculum Scope
                     </span>
-                    <span className="font-semibold text-[#5BC4CC] text-[12px] leading-snug">
+                    <span className="font-semibold text-[#38BDF8] text-[12px] leading-snug">
                       {course.modules.length} Modules
                     </span>
                   </div>
@@ -354,7 +354,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                   <button
                     type="button"
                     onClick={handleBuyNow}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors shadow-md cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors shadow-md cursor-pointer"
                   >
                     <span>Instant Online Enrollment &bull; ₹{pricing.discountPrice.toLocaleString('en-IN')}</span>
                   </button>
@@ -364,7 +364,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                     onClick={() => setPreviewModalOpen(true)}
                     className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-xs font-semibold text-white/80 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
                   >
-                    <svg className="w-3.5 h-3.5 text-[#5BC4CC]" viewBox="0 0 24 24" fill="currentColor">
+                    <svg className="w-3.5 h-3.5 text-[#38BDF8]" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
                     </svg>
                     <span>Watch Free Preview Lecture</span>
@@ -373,7 +373,7 @@ export function CourseHero({ course }: CourseHeroProps) {
 
                 {/* Admissions Footnote */}
                 <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-[#5BC4CC]">
+                  <div className="flex items-center gap-2 text-[#38BDF8]">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     <span className="font-semibold text-[11.5px]">Admissions Open for Live Batches</span>
                   </div>
@@ -387,10 +387,10 @@ export function CourseHero({ course }: CourseHeroProps) {
         {/* Free Preview Video Modal */}
         {previewModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-            <div className="bg-[#0B201F] text-white rounded-2xl border border-white/15 max-w-3xl w-full p-6 relative shadow-2xl">
+            <div className="bg-[#062C3C] text-white rounded-2xl border border-white/15 max-w-3xl w-full p-6 relative shadow-2xl">
               <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
                 <div>
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#5BC4CC] font-bold">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#38BDF8] font-bold">
                     FREE PREVIEW LECTURE
                   </span>
                   <h3 className="text-lg font-bold text-white mt-0.5">{course.title}</h3>
@@ -421,7 +421,7 @@ export function CourseHero({ course }: CourseHeroProps) {
               </div>
 
               <div className="flex items-center justify-between">
-                <p className="text-xs text-[#D8E6E4]">
+                <p className="text-xs text-[#D7E7ED]">
                   Ready to unlock the full 12 modules, practical code labs, and mentoring?
                 </p>
                 <button
@@ -430,7 +430,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                     setPreviewModalOpen(false);
                     handleBuyNow();
                   }}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors"
                 >
                   Enroll Now &bull; ₹{pricing.discountPrice.toLocaleString('en-IN')}
                 </button>

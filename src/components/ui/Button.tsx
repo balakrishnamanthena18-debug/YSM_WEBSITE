@@ -15,19 +15,19 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    'inline-flex items-center justify-center font-semibold rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B68]/40 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none';
+    'inline-flex items-center justify-center font-semibold rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#094860]/40 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none';
 
   const variants = {
     primary:
-      'bg-[#176B68] text-white hover:bg-[#104E4D] active:scale-[0.98] shadow-sm hover:shadow-md hover:shadow-[#176B68]/15',
+      'bg-[#094860] text-white hover:bg-[#073649] active:scale-[0.98] shadow-sm hover:shadow-md hover:shadow-[#094860]/15',
     secondary:
-      'bg-[#102E2D] text-white hover:bg-[#104E4D] active:scale-[0.98] shadow-sm',
+      'bg-[#062C3C] text-white hover:bg-[#073649] active:scale-[0.98] shadow-sm',
     outline:
-      'border border-[#176B68]/30 text-[#176B68] hover:border-[#176B68] hover:bg-[#F5F9F8] active:scale-[0.98]',
+      'border border-[#094860]/30 text-[#094860] hover:border-[#094860] hover:bg-[#F2F8FA] active:scale-[0.98]',
     ghost:
-      'text-[#111817] hover:text-[#176B68] hover:bg-[#F5F9F8] active:scale-[0.98]',
+      'text-[#082734] hover:text-[#094860] hover:bg-[#F2F8FA] active:scale-[0.98]',
     accent:
-      'bg-[#16B6B8] text-white hover:bg-[#176B68] active:scale-[0.98] font-semibold shadow-sm',
+      'bg-[#0EA5B7] text-white hover:bg-[#094860] active:scale-[0.98] font-semibold shadow-sm',
   };
 
   const sizes = {

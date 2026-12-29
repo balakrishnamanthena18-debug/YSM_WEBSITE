@@ -16,14 +16,14 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
       value: kpis.totalEnrolled,
       hint: 'Eligible active & completed',
       href: '/learning/my-courses',
-      accent: 'text-[#111817]',
+      accent: 'text-[#082734]',
     },
     {
       label: 'Currently Learning',
       value: kpis.currentlyLearning,
       hint: 'In-progress programs',
       href: '#continue-learning',
-      accent: 'text-[#176B68]',
+      accent: 'text-[#094860]',
     },
     {
       label: 'Completed',
@@ -44,39 +44,39 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
       value: kpis.eLearningCoursesCount,
       hint: 'Self-paced video tracks',
       href: '#continue-learning',
-      accent: 'text-[#102E2D]',
+      accent: 'text-[#062C3C]',
     },
     {
       label: 'Certificates',
       value: kpis.certificatesCount,
       hint: 'Verified credentials',
       href: '/learning/certificates',
-      accent: 'text-[#176B68]',
+      accent: 'text-[#094860]',
     },
   ];
 
   return (
-    <div className="py-8 sm:py-10 bg-[#F8FAFA]">
+    <div className="py-8 sm:py-10 bg-[#F2F8FA]">
       <Container>
         {/* Role-Aware Masthead */}
-        <div className="bg-white rounded-2xl border border-[#E3ECEA] p-6 sm:p-8 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="bg-white rounded-2xl border border-[#D7E7ED] p-6 sm:p-8 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] font-bold text-[#176B68] uppercase tracking-wider">
+              <span className="font-mono text-[11px] font-bold text-[#094860] uppercase tracking-wider">
                 {isAdmin
                   ? 'Administrator Portal View'
                   : isInstructor
                   ? 'Faculty & Instructor Portal'
                   : 'YSM Infotech Learning Portal'}
               </span>
-              <span className="px-2 py-0.5 rounded bg-[#F5F9F8] border border-[#E3ECEA] font-mono text-[10px] font-bold uppercase text-[#102E2D]">
+              <span className="px-2 py-0.5 rounded bg-[#F2F8FA] border border-[#D7E7ED] font-mono text-[10px] font-bold uppercase text-[#062C3C]">
                 {user.role}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111817]">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#082734]">
               Welcome back, {user.name}
             </h1>
-            <p className="text-xs sm:text-sm text-[#586765] max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4C6670] max-w-2xl leading-relaxed">
               {isAdmin
                 ? 'Signed in as an LMS administrator. Access operations, student engagement, and course management below, or review your personal learning if enrolled.'
                 : isInstructor
@@ -90,13 +90,13 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
               <>
                 <Link
                   href="/admin"
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0B201F] text-white hover:bg-[#102E2D]"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#062C3C] text-white hover:bg-[#062C3C]"
                 >
                   Open Admin Dashboard &rarr;
                 </Link>
                 <Link
                   href="/admin/student-engagement"
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D]"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649]"
                 >
                   Student Engagement
                 </Link>
@@ -105,7 +105,7 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
             {isInstructor && (
               <Link
                 href="/admin/courses"
-                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D]"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649]"
               >
                 Manage Assigned Courses &rarr;
               </Link>
@@ -114,13 +114,13 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
               <>
                 <Link
                   href="/learning/my-courses"
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D]"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649]"
                 >
                   My Courses &rarr;
                 </Link>
                 <Link
                   href="/courses"
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#111817] bg-[#F8FAFA] border border-[#E3ECEA] hover:bg-[#F1F5F4]"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#082734] bg-[#F2F8FA] border border-[#D7E7ED] hover:bg-[#EBF6F9]"
                 >
                   Explore Catalog
                 </Link>
@@ -131,13 +131,13 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
 
         {/* Admin Overview Strip (Admin Only) */}
         {isAdmin && data.adminOverview && (
-          <div className="bg-[#0B201F] text-white rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-[#062C3C] text-white rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[#5BC4CC]">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#38BDF8]">
                 Administration Snapshot
               </span>
               <h2 className="text-base font-bold">LMS Operations &amp; Governance</h2>
-              <p className="text-xs text-[#D8E6E4]">
+              <p className="text-xs text-[#D7E7ED]">
                 {data.adminOverview.publishedCourses} published courses &bull;{' '}
                 {data.adminOverview.activeStudents} active students &bull;{' '}
                 {data.adminOverview.publishedAnnouncements} published announcements
@@ -168,34 +168,34 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
 
         {/* Instructor Assigned Courses Strip (Instructor Only) */}
         {isInstructor && (
-          <div className="bg-white rounded-2xl border border-[#E3ECEA] p-6 mb-6 space-y-4">
+          <div className="bg-white rounded-2xl border border-[#D7E7ED] p-6 mb-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-[#111817]">
+                <h2 className="text-base font-bold text-[#082734]">
                   Assigned Teaching Courses ({data.instructorCourses.length})
                 </h2>
-                <p className="text-xs text-[#586765]">
+                <p className="text-xs text-[#4C6670]">
                   Courses assigned to your faculty profile in PostgreSQL.
                 </p>
               </div>
-              <Link href="/admin/courses" className="text-xs font-bold text-[#176B68] hover:underline">
+              <Link href="/admin/courses" className="text-xs font-bold text-[#094860] hover:underline">
                 Course Studio &rarr;
               </Link>
             </div>
             {data.instructorCourses.length === 0 ? (
-              <p className="text-xs text-[#586765]">No courses are currently assigned to your account.</p>
+              <p className="text-xs text-[#4C6670]">No courses are currently assigned to your account.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {data.instructorCourses.map((c) => (
                   <Link
                     key={c.id}
                     href={`/admin/courses/${c.id}/curriculum`}
-                    className="p-4 rounded-xl border border-[#E3ECEA] hover:border-[#176B68] bg-[#F8FAFA] transition-colors space-y-1"
+                    className="p-4 rounded-xl border border-[#D7E7ED] hover:border-[#094860] bg-[#F2F8FA] transition-colors space-y-1"
                   >
-                    <div className="text-[10px] font-mono uppercase font-bold text-[#176B68]">
+                    <div className="text-[10px] font-mono uppercase font-bold text-[#094860]">
                       {c.categoryName} &bull; {c.isPublished ? 'Published' : 'Draft'}
                     </div>
-                    <div className="text-sm font-bold text-[#111817]">{c.title}</div>
+                    <div className="text-sm font-bold text-[#082734]">{c.title}</div>
                   </Link>
                 ))}
               </div>
@@ -206,32 +206,32 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
         {/* Pre-Purchase Student Onboarding Experience */}
         {isPrePurchaseStudent && (
           <div className="space-y-8 mb-8">
-            <div className="bg-white rounded-2xl border border-[#E3ECEA] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="bg-white rounded-2xl border border-[#D7E7ED] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#176B68] block">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#094860] block">
                   Getting Started
                 </span>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#111817]">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#082734]">
                   Welcome to YSM Infotech. Your learning journey starts here.
                 </h2>
-                <p className="text-xs sm:text-sm text-[#586765] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#4C6670] leading-relaxed">
                   Explore our industry-focused Data, AI, and Cloud programs, complete checkout
                   securely, and unlock live instructor-led cohorts, hands-on labs, and certificates.
                 </p>
               </div>
 
-              <div className="w-full lg:w-64 rounded-xl border border-[#E3ECEA] bg-[#F8FAFA] p-4 space-y-2 shrink-0">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#111817]">
+              <div className="w-full lg:w-64 rounded-xl border border-[#D7E7ED] bg-[#F2F8FA] p-4 space-y-2 shrink-0">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#082734]">
                   <span>Profile Completion</span>
-                  <span className="font-mono text-[#176B68]">{data.profileCompletionPct}%</span>
+                  <span className="font-mono text-[#094860]">{data.profileCompletionPct}%</span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#E3ECEA] overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[#D7E7ED] overflow-hidden">
                   <div
-                    className="h-full bg-[#176B68] rounded-full"
+                    className="h-full bg-[#094860] rounded-full"
                     style={{ width: `${data.profileCompletionPct}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-[#586765]">
+                <p className="text-[11px] text-[#4C6670]">
                   Registered account active &bull; Ready to enroll
                 </p>
               </div>
@@ -248,13 +248,13 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                 <Link
                   key={c.label}
                   href={c.href}
-                  className="p-4 rounded-2xl bg-white border border-[#E3ECEA] hover:border-[#176B68]/50 transition-colors block"
+                  className="p-4 rounded-2xl bg-white border border-[#D7E7ED] hover:border-[#094860]/50 transition-colors block"
                 >
-                  <span className="text-[10px] font-mono uppercase font-bold text-[#586765] block">
+                  <span className="text-[10px] font-mono uppercase font-bold text-[#4C6670] block">
                     {c.label}
                   </span>
-                  <span className="text-2xl font-bold text-[#111817] mt-1 block">{c.value}</span>
-                  <span className="text-[11px] text-[#586765] mt-1 block">{c.empty}</span>
+                  <span className="text-2xl font-bold text-[#082734] mt-1 block">{c.value}</span>
+                  <span className="text-[11px] text-[#4C6670] mt-1 block">{c.empty}</span>
                 </Link>
               ))}
             </div>
@@ -266,10 +266,10 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                 { step: '02', title: 'Complete Secure Checkout', desc: 'Review syllabus and enroll securely using Razorpay checkout.' },
                 { step: '03', title: 'Start Learning & Labs', desc: 'Access structured lessons, live sessions, and completion certificates.' },
               ].map((s) => (
-                <div key={s.step} className="rounded-2xl bg-white border border-[#E3ECEA] p-5 space-y-1.5">
-                  <span className="font-mono text-[11px] font-bold text-[#176B68]">{s.step}</span>
-                  <h3 className="text-sm font-bold text-[#111817]">{s.title}</h3>
-                  <p className="text-xs text-[#586765] leading-relaxed">{s.desc}</p>
+                <div key={s.step} className="rounded-2xl bg-white border border-[#D7E7ED] p-5 space-y-1.5">
+                  <span className="font-mono text-[11px] font-bold text-[#094860]">{s.step}</span>
+                  <h3 className="text-sm font-bold text-[#082734]">{s.title}</h3>
+                  <p className="text-xs text-[#4C6670] leading-relaxed">{s.desc}</p>
                 </div>
               ))}
             </div>
@@ -277,11 +277,11 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
             {/* Recommended Published Programs */}
             {data.recommendedCourses.length > 0 && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-[#E3ECEA]">
-                  <h2 className="text-base sm:text-lg font-bold text-[#111817]">
+                <div className="flex items-center justify-between pb-2 border-b border-[#D7E7ED]">
+                  <h2 className="text-base sm:text-lg font-bold text-[#082734]">
                     Recommended Programs
                   </h2>
-                  <Link href="/courses" className="text-xs font-semibold text-[#176B68] hover:underline">
+                  <Link href="/courses" className="text-xs font-semibold text-[#094860] hover:underline">
                     Browse Full Catalog &rarr;
                   </Link>
                 </div>
@@ -290,20 +290,20 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                     <Link
                       key={c.id}
                       href={`/courses/${c.slug}`}
-                      className="rounded-2xl bg-white border border-[#E3ECEA] hover:border-[#176B68] p-5 flex flex-col justify-between gap-3 transition-colors"
+                      className="rounded-2xl bg-white border border-[#D7E7ED] hover:border-[#094860] p-5 flex flex-col justify-between gap-3 transition-colors"
                     >
                       <div>
-                        <span className="text-[10px] font-mono uppercase font-bold text-[#176B68] block">
+                        <span className="text-[10px] font-mono uppercase font-bold text-[#094860] block">
                           {c.categoryName}
                         </span>
-                        <h3 className="text-sm font-bold text-[#111817] mt-1">{c.title}</h3>
-                        <p className="text-xs text-[#586765] mt-1">{c.duration}</p>
+                        <h3 className="text-sm font-bold text-[#082734] mt-1">{c.title}</h3>
+                        <p className="text-xs text-[#4C6670] mt-1">{c.duration}</p>
                       </div>
-                      <div className="pt-2 border-t border-[#F0F4F3] flex items-center justify-between text-xs">
-                        <span className="font-bold text-[#102B46]">
+                      <div className="pt-2 border-t border-[#F2F8FA] flex items-center justify-between text-xs">
+                        <span className="font-bold text-[#082734]">
                           &#8377;{c.discountPrice.toLocaleString('en-IN')}
                         </span>
-                        <span className="font-semibold text-[#176B68]">View Program &rarr;</span>
+                        <span className="font-semibold text-[#094860]">View Program &rarr;</span>
                       </div>
                     </Link>
                   ))}
@@ -312,23 +312,23 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
             )}
 
             {/* Support & Orders Quick Strip */}
-            <div className="rounded-2xl bg-white border border-[#E3ECEA] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl bg-white border border-[#D7E7ED] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-bold text-[#111817]">Need help choosing a program or checking a payment?</h3>
-                <p className="text-xs text-[#586765] mt-0.5">
+                <h3 className="text-sm font-bold text-[#082734]">Need help choosing a program or checking a payment?</h3>
+                <p className="text-xs text-[#4C6670] mt-0.5">
                   Review your order &amp; payment attempts or contact YSM Infotech admissions support.
                 </p>
               </div>
               <div className="flex items-center gap-2.5 shrink-0">
                 <Link
                   href="/learning/orders"
-                  className="px-4 py-2 rounded-xl border border-[#E3ECEA] text-xs font-semibold text-[#102B46] hover:bg-[#F8FAFA]"
+                  className="px-4 py-2 rounded-xl border border-[#D7E7ED] text-xs font-semibold text-[#082734] hover:bg-[#F2F8FA]"
                 >
                   Orders &amp; Payments
                 </Link>
                 <Link
                   href="/contact"
-                  className="px-4 py-2 rounded-xl bg-[#102B46] text-white text-xs font-semibold hover:bg-[#176B68]"
+                  className="px-4 py-2 rounded-xl bg-[#082734] text-white text-xs font-semibold hover:bg-[#094860]"
                 >
                   Contact Support
                 </Link>
@@ -344,13 +344,13 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
               <Link
                 key={card.label}
                 href={card.href}
-                className="p-4 rounded-2xl bg-white border border-[#E3ECEA] hover:border-[#176B68]/50 transition-colors block"
+                className="p-4 rounded-2xl bg-white border border-[#D7E7ED] hover:border-[#094860]/50 transition-colors block"
               >
-                <span className="text-[10px] font-mono uppercase font-bold text-[#586765] block mb-1">
+                <span className="text-[10px] font-mono uppercase font-bold text-[#4C6670] block mb-1">
                   {card.label}
                 </span>
                 <span className={`text-2xl font-bold block ${card.accent}`}>{card.value}</span>
-                <span className="text-[10.5px] text-[#586765] mt-1 block">{card.hint}</span>
+                <span className="text-[10.5px] text-[#4C6670] mt-1 block">{card.hint}</span>
               </Link>
             ))}
           </div>
@@ -370,26 +370,26 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
               <>
                 {/* Continue Learning */}
                 <section id="continue-learning" className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E3ECEA]">
-                    <h2 className="text-base sm:text-lg font-bold text-[#111817]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#D7E7ED]">
+                    <h2 className="text-base sm:text-lg font-bold text-[#082734]">
                       Continue Learning ({continueLearning.length})
                     </h2>
                     <Link
                       href="/learning/my-courses"
-                      className="text-xs font-semibold text-[#176B68] hover:underline"
+                      className="text-xs font-semibold text-[#094860] hover:underline"
                     >
                       All Programs &rarr;
                     </Link>
                   </div>
 
                   {continueLearning.length === 0 ? (
-                    <div className="bg-white rounded-2xl border border-[#E3ECEA] p-7 text-center space-y-2">
-                      <p className="text-xs text-[#586765]">
+                    <div className="bg-white rounded-2xl border border-[#D7E7ED] p-7 text-center space-y-2">
+                      <p className="text-xs text-[#4C6670]">
                         You do not have any active or completed course enrollments yet.
                       </p>
                       <Link
                         href="/courses"
-                        className="inline-block text-xs font-bold text-[#176B68] hover:underline"
+                        className="inline-block text-xs font-bold text-[#094860] hover:underline"
                       >
                         Browse Course Catalog &rarr;
                       </Link>
@@ -399,10 +399,10 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                       {continueLearning.map((item) => (
                         <div
                           key={item.enrollmentId}
-                          className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E3ECEA] flex flex-col sm:flex-row gap-4 sm:items-center justify-between"
+                          className="p-4 sm:p-5 rounded-2xl bg-white border border-[#D7E7ED] flex flex-col sm:flex-row gap-4 sm:items-center justify-between"
                         >
                           <div className="flex items-start gap-4 min-w-0 flex-1">
-                            <div className="w-20 h-14 rounded-xl bg-[#F5F9F8] border border-[#E3ECEA] overflow-hidden shrink-0 flex items-center justify-center">
+                            <div className="w-20 h-14 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] overflow-hidden shrink-0 flex items-center justify-center">
                               {item.thumbnailUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
@@ -411,7 +411,7 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <span className="text-[10px] font-mono font-bold text-[#176B68]">
+                                <span className="text-[10px] font-mono font-bold text-[#094860]">
                                   YSM
                                 </span>
                               )}
@@ -419,7 +419,7 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
 
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2 mb-1">
-                                <span className="font-mono text-[10px] font-bold uppercase text-[#176B68] bg-[#F5F9F8] px-2 py-0.5 rounded border border-[#E3ECEA]">
+                                <span className="font-mono text-[10px] font-bold uppercase text-[#094860] bg-[#F2F8FA] px-2 py-0.5 rounded border border-[#D7E7ED]">
                                   {item.categoryName}
                                 </span>
                                 {item.isCompleted ? (
@@ -427,7 +427,7 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                                     Completed
                                   </span>
                                 ) : (
-                                  <span className="text-[10px] font-semibold text-[#586765]">
+                                  <span className="text-[10px] font-semibold text-[#4C6670]">
                                     {item.deliveryType === 'LIVE_INSTRUCTOR_LED'
                                       ? 'Live Cohort'
                                       : 'Self-Paced'}
@@ -435,29 +435,29 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                                 )}
                               </div>
 
-                              <h3 className="text-sm sm:text-base font-bold text-[#111817] truncate">
+                              <h3 className="text-sm sm:text-base font-bold text-[#082734] truncate">
                                 {item.title}
                               </h3>
 
                               {item.lastLessonTitle && !item.isCompleted && (
-                                <p className="text-[11px] text-[#586765] truncate mt-0.5">
+                                <p className="text-[11px] text-[#4C6670] truncate mt-0.5">
                                   Last lesson: <span className="font-medium">{item.lastLessonTitle}</span>
                                 </p>
                               )}
 
                               <div className="mt-2.5 max-w-md">
-                                <div className="flex items-center justify-between text-[11px] text-[#586765] mb-1">
+                                <div className="flex items-center justify-between text-[11px] text-[#4C6670] mb-1">
                                   <span>
                                     {item.completedLessons}/{item.totalLessons} lessons completed
                                   </span>
-                                  <span className="font-bold text-[#111817]">
+                                  <span className="font-bold text-[#082734]">
                                     {item.progressPercentage}%
                                   </span>
                                 </div>
-                                <div className="w-full h-1.5 rounded-full bg-[#E3ECEA] overflow-hidden">
+                                <div className="w-full h-1.5 rounded-full bg-[#D7E7ED] overflow-hidden">
                                   <div
                                     className={`h-full rounded-full ${
-                                      item.isCompleted ? 'bg-emerald-600' : 'bg-[#176B68]'
+                                      item.isCompleted ? 'bg-emerald-600' : 'bg-[#094860]'
                                     }`}
                                     style={{ width: `${item.progressPercentage}%` }}
                                   />
@@ -469,7 +469,7 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                           <div className="shrink-0">
                             <Link
                               href={`/learning/courses/${item.courseId}`}
-                              className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D] w-full sm:w-auto"
+                              className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649] w-full sm:w-auto"
                             >
                               {item.isCompleted
                                 ? 'View Completed Course'
@@ -486,23 +486,23 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
 
                 {/* Live Training */}
                 <section id="live-training" className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E3ECEA]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#D7E7ED]">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                      <h2 className="text-base sm:text-lg font-bold text-[#111817]">
+                      <h2 className="text-base sm:text-lg font-bold text-[#082734]">
                         Live Training Batches ({liveTraining.length})
                       </h2>
                     </div>
                     <Link
                       href="/courses"
-                      className="text-xs font-semibold text-[#176B68] hover:underline"
+                      className="text-xs font-semibold text-[#094860] hover:underline"
                     >
                       Browse Live Batches &rarr;
                     </Link>
                   </div>
 
                   {liveTraining.length === 0 ? (
-                    <div className="bg-white rounded-2xl border border-[#E3ECEA] p-6 text-xs text-[#586765]">
+                    <div className="bg-white rounded-2xl border border-[#D7E7ED] p-6 text-xs text-[#4C6670]">
                       No active live instructor-led cohort enrollments on your account.
                     </div>
                   ) : (
@@ -510,17 +510,17 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                       {liveTraining.map((lt) => (
                         <div
                           key={lt.enrollmentId}
-                          className="p-5 rounded-2xl bg-white border border-[#E3ECEA] space-y-3"
+                          className="p-5 rounded-2xl bg-white border border-[#D7E7ED] space-y-3"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                               <span className="font-mono text-[10px] font-bold uppercase text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                                 {lt.categoryName}
                               </span>
-                              <h3 className="text-base font-bold text-[#111817] mt-1">
+                              <h3 className="text-base font-bold text-[#082734] mt-1">
                                 {lt.courseTitle}
                               </h3>
-                              <p className="text-xs text-[#586765]">
+                              <p className="text-xs text-[#4C6670]">
                                 Instructor: {lt.instructorName} &bull; {lt.duration}
                               </p>
                             </div>
@@ -535,23 +535,23 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                                 Join Live Classroom &rarr;
                               </a>
                             ) : (
-                              <span className="text-[11px] px-3 py-1.5 rounded-lg bg-[#F5F9F8] border border-[#E3ECEA] text-[#586765] shrink-0">
+                              <span className="text-[11px] px-3 py-1.5 rounded-lg bg-[#F2F8FA] border border-[#D7E7ED] text-[#4C6670] shrink-0">
                                 Meeting link not configured
                               </span>
                             )}
                           </div>
 
                           {lt.batch ? (
-                            <div className="p-3 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA] flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="p-3 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] flex flex-wrap items-center justify-between gap-2 text-xs">
                               <div>
-                                <span className="font-bold text-[#111817]">{lt.batch.title}</span>{' '}
-                                <span className="text-[#586765]">
+                                <span className="font-bold text-[#082734]">{lt.batch.title}</span>{' '}
+                                <span className="text-[#4C6670]">
                                   &bull; {lt.batch.scheduleDescription}
                                 </span>
                               </div>
                               <div className="flex items-center gap-2 font-mono text-[11px]">
-                                <span className="text-[#586765]">{lt.batch.batchCode}</span>
-                                <span className="px-2 py-0.5 rounded bg-white border border-[#E3ECEA] capitalize">
+                                <span className="text-[#4C6670]">{lt.batch.batchCode}</span>
+                                <span className="px-2 py-0.5 rounded bg-white border border-[#D7E7ED] capitalize">
                                   {lt.batch.status}
                                 </span>
                                 {lt.attendanceRate !== null && (
@@ -562,7 +562,7 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                               </div>
                             </div>
                           ) : (
-                            <p className="text-xs text-[#586765]">
+                            <p className="text-xs text-[#4C6670]">
                               Batch assignment pending. Contact admissions for cohort schedule.
                             </p>
                           )}
@@ -578,21 +578,21 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
           {/* Right Column: Faculty Announcements & Certificates (4 cols) */}
           <div className="lg:col-span-4 space-y-6">
             {/* Faculty Announcements */}
-            <section className="bg-white rounded-2xl border border-[#E3ECEA] p-6 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E3ECEA]">
+            <section className="bg-white rounded-2xl border border-[#D7E7ED] p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#D7E7ED]">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#16B6B8]" />
-                  <h2 className="text-sm font-bold text-[#111817]">Faculty Announcements</h2>
+                  <span className="w-2 h-2 rounded-full bg-[#0EA5B7]" />
+                  <h2 className="text-sm font-bold text-[#082734]">Faculty Announcements</h2>
                 </div>
-                <span className="text-[10px] font-mono uppercase text-[#586765]">Published</span>
+                <span className="text-[10px] font-mono uppercase text-[#4C6670]">Published</span>
               </div>
 
               {!data.announcementsAvailable ? (
-                <p className="text-xs text-[#586765]">
+                <p className="text-xs text-[#4C6670]">
                   Announcements storage is not yet provisioned in this environment.
                 </p>
               ) : announcements.length === 0 ? (
-                <p className="text-xs text-[#586765]">
+                <p className="text-xs text-[#4C6670]">
                   No published announcements for your role or enrolled courses.
                 </p>
               ) : (
@@ -600,13 +600,13 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                   {announcements.map((ann) => (
                     <div
                       key={ann.id}
-                      className="text-xs space-y-1 pb-3 border-b border-[#E3ECEA]/70 last:border-b-0 last:pb-0"
+                      className="text-xs space-y-1 pb-3 border-b border-[#D7E7ED]/70 last:border-b-0 last:pb-0"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-[#111817] leading-snug">{ann.title}</span>
+                        <span className="font-bold text-[#082734] leading-snug">{ann.title}</span>
                       </div>
-                      <p className="text-[#586765] leading-relaxed">{ann.message}</p>
-                      <div className="text-[10px] text-[#586765] flex items-center justify-between pt-0.5">
+                      <p className="text-[#4C6670] leading-relaxed">{ann.message}</p>
+                      <div className="text-[10px] text-[#4C6670] flex items-center justify-between pt-0.5">
                         <span>{ann.courseTitle || ann.authorName}</span>
                         <span>{new Date(ann.publishedAt).toLocaleDateString('en-IN')}</span>
                       </div>
@@ -617,21 +617,21 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
             </section>
 
             {/* Certificates */}
-            <section className="bg-white rounded-2xl border border-[#E3ECEA] p-6 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E3ECEA]">
-                <h2 className="text-sm font-bold text-[#111817]">
+            <section className="bg-white rounded-2xl border border-[#D7E7ED] p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#D7E7ED]">
+                <h2 className="text-sm font-bold text-[#082734]">
                   Accredited Credentials ({certificates.length})
                 </h2>
                 <Link
                   href="/learning/certificates"
-                  className="text-[11px] font-bold text-[#176B68] hover:underline"
+                  className="text-[11px] font-bold text-[#094860] hover:underline"
                 >
                   View All &rarr;
                 </Link>
               </div>
 
               {certificates.length === 0 ? (
-                <p className="text-xs text-[#586765] leading-relaxed">
+                <p className="text-xs text-[#4C6670] leading-relaxed">
                   No issued certificates on your account yet. Complete 100% of an eligible program to qualify for an ISO 9001:2015 completion certificate.
                 </p>
               ) : (
@@ -639,20 +639,20 @@ export function LearningDashboardView({ data }: { data: LearningDashboardPayload
                   {certificates.map((cert) => (
                     <div
                       key={cert.id}
-                      className="p-3.5 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA] space-y-1.5 text-xs"
+                      className="p-3.5 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] space-y-1.5 text-xs"
                     >
-                      <div className="font-bold text-[#111817]">{cert.courseTitle}</div>
-                      <div className="text-[11px] text-[#586765]">{cert.accreditationBadge}</div>
-                      <div className="font-mono text-[11px] text-[#176B68] font-semibold">
+                      <div className="font-bold text-[#082734]">{cert.courseTitle}</div>
+                      <div className="text-[11px] text-[#4C6670]">{cert.accreditationBadge}</div>
+                      <div className="font-mono text-[11px] text-[#094860] font-semibold">
                         ID: {cert.certificateNumber} &bull; Code: {cert.verificationCode}
                       </div>
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-[10px] text-[#586765]">
+                        <span className="text-[10px] text-[#4C6670]">
                           Issued {new Date(cert.issuedAt).toLocaleDateString('en-IN')}
                         </span>
                         <Link
                           href="/learning/certificates"
-                          className="text-[11px] font-bold text-[#176B68] hover:underline"
+                          className="text-[11px] font-bold text-[#094860] hover:underline"
                         >
                           Verify Credential &rarr;
                         </Link>

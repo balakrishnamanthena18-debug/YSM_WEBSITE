@@ -135,7 +135,7 @@ export function StudentOrdersClient({
           description: `Retry Order ${o.orderNumber}`,
           order_id: res.razorpayOrderId,
           prefill: { name: studentName, email: studentEmail },
-          theme: { color: '#176B68' },
+          theme: { color: '#094860' },
           handler: async (resp: {
             razorpay_payment_id: string;
             razorpay_order_id: string;
@@ -207,15 +207,15 @@ export function StudentOrdersClient({
   };
 
   return (
-    <div className="py-8 sm:py-10 bg-[#F8FAFA] min-h-[75vh]">
+    <div className="py-8 sm:py-10 bg-[#F2F8FA] min-h-[75vh]">
       <Container>
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E3ECEA]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#D7E7ED]">
             <div>
-              <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#176B68]">
+              <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#094860]">
                 Billing &amp; Transaction History
               </p>
-              <h1 className="text-2xl font-bold text-[#111817] mt-1">My Orders &amp; Payments</h1>
+              <h1 className="text-2xl font-bold text-[#082734] mt-1">My Orders &amp; Payments</h1>
             </div>
 
             <div className="flex flex-wrap gap-2 text-xs">
@@ -234,8 +234,8 @@ export function StudentOrdersClient({
                   onClick={() => setFilter(key)}
                   className={`px-3.5 py-1.5 rounded-full font-semibold border cursor-pointer ${
                     filter === key
-                      ? 'bg-[#176B68] text-white border-[#176B68]'
-                      : 'bg-white text-[#586765] border-[#E3ECEA]'
+                      ? 'bg-[#094860] text-white border-[#094860]'
+                      : 'bg-white text-[#4C6670] border-[#D7E7ED]'
                   }`}
                 >
                   {label}
@@ -269,7 +269,7 @@ export function StudentOrdersClient({
           )}
 
           {filtered.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E3ECEA] p-8 text-center text-xs text-[#586765]">
+            <div className="bg-white rounded-2xl border border-[#D7E7ED] p-8 text-center text-xs text-[#4C6670]">
               No orders found for this filter.
             </div>
           ) : (
@@ -283,12 +283,12 @@ export function StudentOrdersClient({
                 return (
                   <div
                     key={o.id}
-                    className="rounded-2xl bg-white border border-[#E3ECEA] p-5 sm:p-6 space-y-4 text-xs"
+                    className="rounded-2xl bg-white border border-[#D7E7ED] p-5 sm:p-6 space-y-4 text-xs"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono font-bold text-[#176B68]">
+                          <span className="font-mono font-bold text-[#094860]">
                             {o.orderNumber}
                           </span>
                           <span
@@ -305,12 +305,12 @@ export function StudentOrdersClient({
                             {o.status}
                           </span>
                         </div>
-                        <h2 className="text-base font-bold text-[#111817] mt-1">
+                        <h2 className="text-base font-bold text-[#082734] mt-1">
                           {o.courseTitle}
                         </h2>
-                        <div className="text-[#586765] mt-0.5">
+                        <div className="text-[#4C6670] mt-0.5">
                           Placed {new Date(o.createdAt).toLocaleString('en-IN')} &bull; Total:{' '}
-                          <strong className="text-[#111817]">
+                          <strong className="text-[#082734]">
                             ₹{o.totalAmount.toLocaleString('en-IN')}
                           </strong>
                         </div>
@@ -321,7 +321,7 @@ export function StudentOrdersClient({
                           <button
                             type="button"
                             onClick={() => handleDownloadReceipt(o)}
-                            className="px-3.5 py-2 rounded-lg bg-[#176B68] text-white font-bold cursor-pointer"
+                            className="px-3.5 py-2 rounded-lg bg-[#094860] text-white font-bold cursor-pointer"
                           >
                             Download Receipt
                           </button>
@@ -331,7 +331,7 @@ export function StudentOrdersClient({
                             type="button"
                             disabled={isPending}
                             onClick={() => handleReconcile(o.id)}
-                            className="px-3.5 py-2 rounded-lg border border-[#E3ECEA] font-semibold cursor-pointer"
+                            className="px-3.5 py-2 rounded-lg border border-[#D7E7ED] font-semibold cursor-pointer"
                           >
                             Check Status
                           </button>
@@ -341,7 +341,7 @@ export function StudentOrdersClient({
                             type="button"
                             disabled={isPending}
                             onClick={() => handleRetryPayment(o)}
-                            className="px-3.5 py-2 rounded-lg bg-[#0B201F] text-white font-bold cursor-pointer"
+                            className="px-3.5 py-2 rounded-lg bg-[#062C3C] text-white font-bold cursor-pointer"
                           >
                             Retry Payment
                           </button>
@@ -352,7 +352,7 @@ export function StudentOrdersClient({
                             setSupportOrder(o);
                             setAttemptId(latestAttempt?.id || '');
                           }}
-                          className="px-3.5 py-2 rounded-lg border border-[#E3ECEA] font-semibold text-[#586765] cursor-pointer"
+                          className="px-3.5 py-2 rounded-lg border border-[#D7E7ED] font-semibold text-[#4C6670] cursor-pointer"
                         >
                           Report Payment Issue
                         </button>
@@ -366,21 +366,21 @@ export function StudentOrdersClient({
                     )}
 
                     {o.attempts.length > 0 && (
-                      <div className="pt-3 border-t border-[#E3ECEA] space-y-1.5">
-                        <div className="font-semibold text-[#586765]">
+                      <div className="pt-3 border-t border-[#D7E7ED] space-y-1.5">
+                        <div className="font-semibold text-[#4C6670]">
                           Payment Attempts ({o.attempts.length})
                         </div>
                         {o.attempts.map((a) => (
                           <div
                             key={a.id}
-                            className="flex flex-wrap justify-between gap-2 p-2 rounded-lg bg-[#F8FAFA] border border-[#E3ECEA]"
+                            className="flex flex-wrap justify-between gap-2 p-2 rounded-lg bg-[#F2F8FA] border border-[#D7E7ED]"
                           >
                             <span>
                               Attempt #{a.attemptNumber} &bull;{' '}
                               <strong className="uppercase">{a.status}</strong>
                               {a.errorDescription ? ` — ${a.errorDescription}` : ''}
                             </span>
-                            <span className="font-mono text-[11px] text-[#586765]">
+                            <span className="font-mono text-[11px] text-[#4C6670]">
                               {a.razorpayPaymentId || a.razorpayOrderId || '—'}
                             </span>
                           </div>
@@ -395,19 +395,19 @@ export function StudentOrdersClient({
 
           {/* Support Requests */}
           {supportRequests.length > 0 && (
-            <div className="rounded-2xl bg-white border border-[#E3ECEA] p-6 space-y-3 text-xs">
-              <h2 className="text-sm font-bold text-[#111817]">Payment Assistance Requests</h2>
+            <div className="rounded-2xl bg-white border border-[#D7E7ED] p-6 space-y-3 text-xs">
+              <h2 className="text-sm font-bold text-[#082734]">Payment Assistance Requests</h2>
               <div className="space-y-2">
                 {supportRequests.map((s) => (
                   <div
                     key={s.id}
-                    className="p-3 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA] space-y-1"
+                    className="p-3 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] space-y-1"
                   >
                     <div className="flex justify-between font-semibold">
-                      <span className="font-mono text-[#176B68]">{s.referenceCode}</span>
+                      <span className="font-mono text-[#094860]">{s.referenceCode}</span>
                       <span className="uppercase">{s.status.replace('_', ' ')}</span>
                     </div>
-                    <p className="text-[#111817]">{s.description}</p>
+                    <p className="text-[#082734]">{s.description}</p>
                     {s.adminResolutionNote && (
                       <p className="text-emerald-800 font-medium">
                         Resolution: {s.adminResolutionNote}
@@ -426,20 +426,20 @@ export function StudentOrdersClient({
         <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitSupport}
-            className="bg-white rounded-2xl border border-[#E3ECEA] max-w-md w-full p-6 space-y-4 text-xs"
+            className="bg-white rounded-2xl border border-[#D7E7ED] max-w-md w-full p-6 space-y-4 text-xs"
           >
-            <h2 className="text-base font-bold text-[#111817]">
+            <h2 className="text-base font-bold text-[#082734]">
               Report Payment Issue ({supportOrder.orderNumber})
             </h2>
-            <p className="text-[#586765]">
+            <p className="text-[#4C6670]">
               Never include card numbers, CVV, passwords, or OTPs.
             </p>
             <div className="space-y-1">
-              <label className="font-semibold text-[#586765]">Issue Category</label>
+              <label className="font-semibold text-[#4C6670]">Issue Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as SupportCategory)}
-                className="w-full px-3 py-2 rounded-lg border border-[#E3ECEA]"
+                className="w-full px-3 py-2 rounded-lg border border-[#D7E7ED]"
               >
                 <option value="amount_deducted_not_confirmed">
                   Amount deducted but order not confirmed
@@ -452,7 +452,7 @@ export function StudentOrdersClient({
               </select>
             </div>
             <div className="space-y-1">
-              <label className="font-semibold text-[#586765]">
+              <label className="font-semibold text-[#4C6670]">
                 Optional Gateway / UPI Reference
               </label>
               <input
@@ -460,11 +460,11 @@ export function StudentOrdersClient({
                 value={txRef}
                 onChange={(e) => setTxRef(e.target.value)}
                 placeholder="e.g. pay_... or UTR reference"
-                className="w-full px-3 py-2 rounded-lg border border-[#E3ECEA]"
+                className="w-full px-3 py-2 rounded-lg border border-[#D7E7ED]"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-semibold text-[#586765]">Description</label>
+              <label className="font-semibold text-[#4C6670]">Description</label>
               <textarea
                 rows={3}
                 required
@@ -473,21 +473,21 @@ export function StudentOrdersClient({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe what happened..."
-                className="w-full p-3 rounded-lg border border-[#E3ECEA]"
+                className="w-full p-3 rounded-lg border border-[#D7E7ED]"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setSupportOrder(null)}
-                className="px-4 py-2 rounded-lg border border-[#E3ECEA] font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-[#D7E7ED] font-semibold cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-4 py-2 rounded-lg bg-[#176B68] text-white font-bold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-[#094860] text-white font-bold cursor-pointer disabled:opacity-50"
               >
                 Submit Request
               </button>

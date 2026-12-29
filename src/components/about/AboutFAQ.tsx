@@ -13,28 +13,28 @@ export function AboutFAQ() {
   };
 
   return (
-    <section className="relative py-20 sm:py-24 md:py-28 bg-white border-b border-[#E3ECEA] overflow-hidden">
+    <section className="relative py-20 sm:py-24 md:py-28 bg-white border-b border-[#D7E7ED] overflow-hidden">
       <Container className="relative z-10">
         {/* Monospace Editorial Section Masthead */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E3ECEA] mb-12 sm:mb-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#D7E7ED] mb-12 sm:mb-16">
           <div>
-            <div className="flex items-center gap-3 font-mono text-[11px] sm:text-xs text-[#586765] uppercase tracking-widest mb-2">
-              <span className="text-[#176B68] font-bold">05 //</span>
+            <div className="flex items-center gap-3 font-mono text-[11px] sm:text-xs text-[#4C6670] uppercase tracking-widest mb-2">
+              <span className="text-[#094860] font-bold">05 //</span>
               <span>FREQUENTLY ASKED QUESTIONS</span>
               <span>•</span>
               <span>TRANSPARENT ANSWERS</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight text-[#111817] leading-[1.15]">
+            <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight text-[#082734] leading-[1.15]">
               Popular Questions to Ask Before Choosing a Course
             </h2>
           </div>
-          <p className="text-sm text-[#586765] max-w-md font-normal leading-relaxed">
+          <p className="text-sm text-[#4C6670] max-w-md font-normal leading-relaxed">
             Clear, transparent answers about our instructional methodology, prerequisites, schedule, and support.
           </p>
         </div>
 
         {/* Accessible Editorial Accordion List */}
-        <div className="max-w-3xl mx-auto divide-y divide-[#E3ECEA] border-y border-[#E3ECEA]">
+        <div className="max-w-3xl mx-auto divide-y divide-[#D7E7ED] border-y border-[#D7E7ED]">
           {faqs.map((faq, idx) => {
             const isOpen = openId === faq.id;
             return (
@@ -43,13 +43,13 @@ export function AboutFAQ() {
                   type="button"
                   onClick={() => toggleFAQ(faq.id)}
                   aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176B68] rounded-lg cursor-pointer"
+                  className="w-full flex items-center justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#094860] rounded-lg cursor-pointer"
                 >
                   <span className="flex items-center gap-4">
-                    <span className="text-xs font-mono font-semibold text-[#176B68] group-hover:text-[#104E4D] transition-colors">
+                    <span className="text-xs font-mono font-semibold text-[#094860] group-hover:text-[#073649] transition-colors">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <span className="text-[16px] sm:text-[17.5px] font-bold text-[#111817] group-hover:text-[#176B68] transition-colors">
+                    <span className="text-[16px] sm:text-[17.5px] font-bold text-[#082734] group-hover:text-[#094860] transition-colors">
                       {faq.question}
                     </span>
                   </span>
@@ -57,8 +57,8 @@ export function AboutFAQ() {
                   <span
                     className={`shrink-0 w-7 h-7 rounded-md flex items-center justify-center transition-transform duration-200 ${
                       isOpen
-                        ? 'bg-[#176B68] text-white rotate-180'
-                        : 'bg-[#F5F9F8] text-[#586765] group-hover:bg-[#16B6B8]/15 group-hover:text-[#176B68]'
+                        ? 'bg-[#094860] text-white rotate-180'
+                        : 'bg-[#F2F8FA] text-[#4C6670] group-hover:bg-[#0EA5B7]/15 group-hover:text-[#094860]'
                     }`}
                   >
                     <svg
@@ -74,7 +74,7 @@ export function AboutFAQ() {
                 </button>
 
                 {isOpen && (
-                  <div className="pt-4 pl-8 sm:pl-9 pr-4 text-[14.5px] sm:text-[15.5px] leading-relaxed text-[#586765] font-normal">
+                  <div className="pt-4 pl-8 sm:pl-9 pr-4 text-[14.5px] sm:text-[15.5px] leading-relaxed text-[#4C6670] font-normal">
                     <p>{faq.answer}</p>
                   </div>
                 )}
@@ -85,15 +85,15 @@ export function AboutFAQ() {
 
         {/* Support Direct Assistance Box */}
         <div className="mt-12 text-center">
-          <div className="inline-flex flex-col sm:flex-row items-center gap-3 px-6 py-3.5 rounded-xl bg-[#F5F9F8] border border-[#E3ECEA] text-xs text-[#586765]">
-            <span className="font-semibold text-[#111817]">
+          <div className="inline-flex flex-col sm:flex-row items-center gap-3 px-6 py-3.5 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] text-xs text-[#4C6670]">
+            <span className="font-semibold text-[#082734]">
               Have a specific question not listed here?
             </span>
             <a
               href="https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20have%20a%20question%20about%20your%20training%20courses."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-bold text-[#176B68] hover:text-[#104E4D] underline underline-offset-4"
+              className="inline-flex items-center gap-1.5 font-bold text-[#094860] hover:text-[#073649] underline underline-offset-4"
             >
               <span>Chat with our admissions advisors on WhatsApp</span>
               <svg

@@ -28,8 +28,8 @@ export function LearningHeaderNav() {
             href={item.href}
             className={`px-3 py-2 rounded-lg transition-colors ${
               isActive
-                ? 'text-[#1769AA] bg-[#EFF6FF]'
-                : 'text-[#102B46] hover:text-[#1769AA] hover:bg-[#F1F5F9]'
+                ? 'text-[#094860] bg-[#EFF6FF]'
+                : 'text-[#082734] hover:text-[#094860] hover:bg-[#F1F5F9]'
             }`}
           >
             {item.label}
@@ -38,7 +38,7 @@ export function LearningHeaderNav() {
       })}
       <Link
         href="/courses"
-        className="px-3 py-2 rounded-lg text-[#168C83] hover:text-[#102B46] hover:bg-[#F1F5F9] transition-colors"
+        className="px-3 py-2 rounded-lg text-[#094860] hover:text-[#082734] hover:bg-[#F1F5F9] transition-colors"
       >
         Course Catalog &rarr;
       </Link>

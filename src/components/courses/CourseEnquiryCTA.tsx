@@ -15,11 +15,11 @@ export function CourseEnquiryCTA({ course }: CourseEnquiryCTAProps) {
   )}`;
 
   return (
-    <section className="bg-[#0F2827] text-white py-16 sm:py-20 lg:py-24 border-t border-[#1A3D3C]">
+    <section className="bg-[#073649] text-white py-16 sm:py-20 lg:py-24 border-t border-[#1A3D3C]">
       <Container className="text-center max-w-3xl">
         {/* Eyebrow */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-[#5BC4CC] border border-white/15 mb-5">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-[#38BDF8] border border-white/15 mb-5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
           <span className="tracking-wider uppercase font-mono font-bold">ADMISSIONS OPEN</span>
         </div>
 
@@ -29,7 +29,7 @@ export function CourseEnquiryCTA({ course }: CourseEnquiryCTAProps) {
         </h2>
 
         {/* Paragraph verbatim */}
-        <p className="text-base sm:text-[17px] text-[#D8E6E4] max-w-2xl mx-auto mb-9 leading-relaxed">
+        <p className="text-base sm:text-[17px] text-[#D7E7ED] max-w-2xl mx-auto mb-9 leading-relaxed">
           Empowering learners with industry-leading tech skills. As an ISO-certified organization, we are committed to delivering high-quality, hands-on training with practical labs and mentorship. Join us and take the next step in your tech career!
         </p>
 
@@ -39,7 +39,7 @@ export function CourseEnquiryCTA({ course }: CourseEnquiryCTAProps) {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg font-bold text-sm bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors shadow-sm"
+            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg font-bold text-sm bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors shadow-sm"
           >
             <svg
               className="w-4 h-4 fill-current shrink-0"
@@ -56,7 +56,7 @@ export function CourseEnquiryCTA({ course }: CourseEnquiryCTAProps) {
             className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg font-semibold text-sm bg-white/10 hover:bg-white/15 text-white border border-white/20 transition-colors"
           >
             <svg
-              className="w-4 h-4 text-[#5BC4CC]"
+              className="w-4 h-4 text-[#38BDF8]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -71,17 +71,17 @@ export function CourseEnquiryCTA({ course }: CourseEnquiryCTAProps) {
         </div>
 
         {/* Quality Badges verbatim from course source */}
-        <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 text-xs text-[#D8E6E4]">
+        <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 text-xs text-[#D7E7ED]">
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
             <span>ISO 9001:2015 Certified Organization</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
             <span>Hands-on Practical Labs</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
             <span>Career Transformation &amp; Guidance</span>
           </div>
         </div>

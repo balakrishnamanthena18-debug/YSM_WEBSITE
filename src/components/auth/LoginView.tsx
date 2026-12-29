@@ -328,13 +328,13 @@ export function LoginView({
           <div>
             <label
               htmlFor="email"
-              className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5"
+              className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5"
             >
               Email Address
             </label>
             <div className="relative">
               <svg
-                className="w-4 h-4 text-[#7E8E8B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#647E87] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -361,10 +361,10 @@ export function LoginView({
                   if (e.target.value.trim()) validateEmailField(e.target.value);
                 }}
                 placeholder="name@example.com"
-                className={`w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm text-[#102B46] placeholder:text-[#98A6A3] transition-all focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8] ${
+                className={`w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm text-[#082734] placeholder:text-[#6D858E] transition-all focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7] ${
                   emailError
                     ? 'border-red-300 bg-red-50/40'
-                    : 'border-[#DCE6E4] bg-white hover:border-[#B6CBC7]'
+                    : 'border-[#D7E7ED] bg-white hover:border-[#BDD3DC]'
                 }`}
               />
             </div>
@@ -379,20 +379,20 @@ export function LoginView({
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="password"
-                className="block text-[11px] font-bold uppercase tracking-wider text-[#586765]"
+                className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670]"
               >
                 Password
               </label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-semibold text-[#176B68] hover:text-[#104E4D] hover:underline"
+                className="text-xs font-semibold text-[#094860] hover:text-[#073649] hover:underline"
               >
                 Forgot Password?
               </Link>
             </div>
             <div className="relative">
               <svg
-                className="w-4 h-4 text-[#7E8E8B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#647E87] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -414,13 +414,13 @@ export function LoginView({
                 onKeyUp={handleCapsLockEvent}
                 onBlur={() => setCapsLockOn(false)}
                 placeholder="Enter your password"
-                className="w-full h-11 pl-10 pr-10 rounded-xl border border-[#DCE6E4] bg-white hover:border-[#B6CBC7] text-sm text-[#102B46] placeholder:text-[#98A6A3] transition-all focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+                className="w-full h-11 pl-10 pr-10 rounded-xl border border-[#D7E7ED] bg-white hover:border-[#BDD3DC] text-sm text-[#082734] placeholder:text-[#6D858E] transition-all focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
               />
               <button
                 type="button"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#6A7876] hover:text-[#102B46] hover:bg-[#F1F5F4] transition-colors cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#556D76] hover:text-[#082734] hover:bg-[#EBF6F9] transition-colors cursor-pointer"
               >
                 {showPassword ? (
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -446,12 +446,12 @@ export function LoginView({
             )}
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-[#586765] select-none cursor-pointer pt-0.5">
+          <label className="flex items-center gap-2 text-xs text-[#4C6670] select-none cursor-pointer pt-0.5">
             <input
               type="checkbox"
               checked={rememberEmail}
               onChange={(e) => setRememberEmail(e.target.checked)}
-              className="w-4 h-4 rounded border-[#CBD6D4] text-[#176B68] focus:ring-[#16B6B8] accent-[#176B68]"
+              className="w-4 h-4 rounded border-[#CBD6D4] text-[#094860] focus:ring-[#0EA5B7] accent-[#094860]"
             />
             Remember my email on this device
           </label>
@@ -459,7 +459,7 @@ export function LoginView({
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? (
               <>
@@ -475,7 +475,7 @@ export function LoginView({
 
       {step === 'choose_method' && (
         <div className="space-y-3">
-          <p className="text-xs text-[#586765] leading-relaxed">
+          <p className="text-xs text-[#4C6670] leading-relaxed">
             Choose a two-factor verification method to finish signing in:
           </p>
           {availableMethods.includes('email_otp') && (
@@ -503,7 +503,7 @@ export function LoginView({
                   setLoading(false);
                 }
               }}
-              className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? 'Sending Email Code...' : 'Verify using Email OTP'}
             </button>
@@ -516,7 +516,7 @@ export function LoginView({
                 setError(null);
                 setStep(totpEnrolled ? 'verify_otp' : 'enroll_totp');
               }}
-              className="w-full h-11 px-4 rounded-xl font-semibold text-sm border border-[#DCE6E4] bg-[#F8FAFA] hover:bg-[#EBF7F5] text-[#102B46] transition-colors cursor-pointer"
+              className="w-full h-11 px-4 rounded-xl font-semibold text-sm border border-[#D7E7ED] bg-[#F2F8FA] hover:bg-[#E6F4F8] text-[#082734] transition-colors cursor-pointer"
             >
               {totpEnrolled ? 'Verify using Authenticator App' : 'Set up & Verify Authenticator App'}
             </button>
@@ -528,7 +528,7 @@ export function LoginView({
                 setError(null);
                 setStep('password');
               }}
-              className="text-[#586765] hover:text-[#102B46] hover:underline cursor-pointer"
+              className="text-[#4C6670] hover:text-[#082734] hover:underline cursor-pointer"
             >
               Back to sign in
             </button>
@@ -552,11 +552,11 @@ export function LoginView({
 
       {step === 'verify_otp' && (
         <form onSubmit={handleMfaVerifySubmit} className="space-y-4">
-          <p className="text-xs text-[#586765] leading-relaxed">
+          <p className="text-xs text-[#4C6670] leading-relaxed">
             Enter the 6-digit verification code from your authenticator app (Google Authenticator, Microsoft Authenticator, or compatible TOTP app).
           </p>
           <div>
-            <label htmlFor="otpCode" className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5">
+            <label htmlFor="otpCode" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
               Authenticator Code
             </label>
             <input
@@ -573,13 +573,13 @@ export function LoginView({
                 setOtpCode(e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6));
               }}
               placeholder="000000"
-              className="w-full h-11 px-3.5 rounded-xl border border-[#DCE6E4] text-center font-mono text-lg font-bold tracking-[0.35em] text-[#102B46] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] text-center font-mono text-lg font-bold tracking-[0.35em] text-[#082734] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
             />
           </div>
           <button
             type="submit"
             disabled={loading || otpCode.length !== 6}
-            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? 'Verifying...' : 'Verify & Sign In'}
           </button>
@@ -590,7 +590,7 @@ export function LoginView({
                 setError(null);
                 setStep('verify_recovery');
               }}
-              className="text-[#176B68] font-semibold hover:underline cursor-pointer"
+              className="text-[#094860] font-semibold hover:underline cursor-pointer"
             >
               Use a recovery code
             </button>
@@ -601,7 +601,7 @@ export function LoginView({
                 setOtpCode('');
                 setStep('password');
               }}
-              className="text-[#586765] hover:text-[#102B46] hover:underline cursor-pointer"
+              className="text-[#4C6670] hover:text-[#082734] hover:underline cursor-pointer"
             >
               Back to sign in
             </button>
@@ -611,11 +611,11 @@ export function LoginView({
 
       {step === 'verify_recovery' && (
         <form onSubmit={handleRecoverySubmit} className="space-y-4">
-          <p className="text-xs text-[#586765] leading-relaxed">
+          <p className="text-xs text-[#4C6670] leading-relaxed">
             Enter one of your single-use 8-character MFA recovery codes.
           </p>
           <div>
-            <label htmlFor="recoveryCode" className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5">
+            <label htmlFor="recoveryCode" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
               Recovery Code
             </label>
             <input
@@ -626,13 +626,13 @@ export function LoginView({
               value={recoveryCode}
               onChange={(e) => setRecoveryCode(e.target.value.toUpperCase())}
               placeholder="XXXX-XXXX"
-              className="w-full h-11 px-3.5 rounded-xl border border-[#DCE6E4] text-center font-mono text-base tracking-widest text-[#102B46] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] text-center font-mono text-base tracking-widest text-[#082734] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
             />
           </div>
           <button
             type="submit"
             disabled={loading || !recoveryCode.trim()}
-            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? 'Verifying...' : 'Verify Recovery Code'}
           </button>
@@ -643,7 +643,7 @@ export function LoginView({
                 setError(null);
                 setStep('verify_otp');
               }}
-              className="text-[#176B68] font-semibold hover:underline cursor-pointer"
+              className="text-[#094860] font-semibold hover:underline cursor-pointer"
             >
               Back to authenticator code
             </button>
@@ -653,11 +653,11 @@ export function LoginView({
 
       {step === 'enroll_totp' && (
         <form onSubmit={handleMfaEnrollSubmit} className="space-y-4">
-          <p className="text-xs text-[#586765] leading-relaxed">
+          <p className="text-xs text-[#4C6670] leading-relaxed">
             Scan this QR code with Google Authenticator, Microsoft Authenticator, or any RFC 6238 authenticator app, then enter the 6-digit code to enable two-factor authentication.
           </p>
           {qrMatrix && (
-            <div className="flex justify-center p-3 bg-[#F8FAFA] rounded-xl border border-[#DCE6E4]">
+            <div className="flex justify-center p-3 bg-[#F2F8FA] rounded-xl border border-[#D7E7ED]">
               <svg
                 width={160}
                 height={160}
@@ -667,20 +667,20 @@ export function LoginView({
                 <rect width={qrMatrix.length + 2} height={qrMatrix.length + 2} fill="#FFFFFF" />
                 {qrMatrix.map((row, r) =>
                   row.map((cell, c) =>
-                    cell ? <rect key={`${r}-${c}`} x={c + 1} y={r + 1} width={1} height={1} fill="#102B46" /> : null
+                    cell ? <rect key={`${r}-${c}`} x={c + 1} y={r + 1} width={1} height={1} fill="#082734" /> : null
                   )
                 )}
               </svg>
             </div>
           )}
           {enrollManualKey && (
-            <div className="p-2.5 rounded-lg bg-[#F8FAFA] border border-[#DCE6E4] text-center">
-              <span className="block text-[10px] font-mono uppercase text-[#586765]">Manual Setup Key</span>
-              <code className="text-xs font-mono font-bold text-[#102B46] select-all break-all">{enrollManualKey}</code>
+            <div className="p-2.5 rounded-lg bg-[#F2F8FA] border border-[#D7E7ED] text-center">
+              <span className="block text-[10px] font-mono uppercase text-[#4C6670]">Manual Setup Key</span>
+              <code className="text-xs font-mono font-bold text-[#082734] select-all break-all">{enrollManualKey}</code>
             </div>
           )}
           <div>
-            <label htmlFor="enrollOtpCode" className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5">
+            <label htmlFor="enrollOtpCode" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
               Confirm 6-Digit Code
             </label>
             <input
@@ -696,13 +696,13 @@ export function LoginView({
                 setOtpCode(e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6));
               }}
               placeholder="000000"
-              className="w-full h-11 px-3.5 rounded-xl border border-[#DCE6E4] text-center font-mono text-lg font-bold tracking-[0.35em] text-[#102B46] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] text-center font-mono text-lg font-bold tracking-[0.35em] text-[#082734] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
             />
           </div>
           <button
             type="submit"
             disabled={loading || otpCode.length !== 6}
-            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? 'Activating MFA...' : 'Enable MFA & Continue'}
           </button>
@@ -720,8 +720,8 @@ export function LoginView({
       )}
 
       {isDemoLoginAllowed && step === 'password' && (
-        <div className="mt-7 pt-5 border-t border-[#EDF2F1]">
-          <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-[#586765] block mb-2.5 text-center">
+        <div className="mt-7 pt-5 border-t border-[#E3EEF2]">
+          <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-[#4C6670] block mb-2.5 text-center">
             Quick Role Demo (Dev Only)
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -729,7 +729,7 @@ export function LoginView({
               type="button"
               onClick={() => handleDemoLogin('student')}
               disabled={loading}
-              className="py-2 px-2 text-center rounded-lg border border-[#16B6B8]/40 bg-[#EBF7F5] hover:bg-[#16B6B8]/20 text-[#176B68] text-xs font-semibold transition-colors cursor-pointer"
+              className="py-2 px-2 text-center rounded-lg border border-[#0EA5B7]/40 bg-[#E6F4F8] hover:bg-[#0EA5B7]/20 text-[#094860] text-xs font-semibold transition-colors cursor-pointer"
             >
               Student
             </button>
@@ -737,7 +737,7 @@ export function LoginView({
               type="button"
               onClick={() => handleDemoLogin('instructor')}
               disabled={loading}
-              className="py-2 px-2 text-center rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition-colors cursor-pointer"
+              className="py-2 px-2 text-center rounded-lg border border-[#D7E7ED] bg-[#E6F4F8] hover:bg-[#D7E7ED] text-[#094860] text-xs font-semibold transition-colors cursor-pointer"
             >
               Instructor
             </button>
@@ -753,7 +753,7 @@ export function LoginView({
         </div>
       )}
 
-      <div className="mt-6 pt-5 border-t border-[#EDF2F1] text-center text-xs text-[#586765]">
+      <div className="mt-6 pt-5 border-t border-[#E3EEF2] text-center text-xs text-[#4C6670]">
         New learner?{' '}
         <Link
           href={
@@ -761,7 +761,7 @@ export function LoginView({
               ? `/register?redirectTo=${encodeURIComponent(redirectTo)}`
               : '/register'
           }
-          className="font-semibold text-[#176B68] hover:text-[#104E4D] hover:underline"
+          className="font-semibold text-[#094860] hover:text-[#073649] hover:underline"
         >
           Create a free student account
         </Link>

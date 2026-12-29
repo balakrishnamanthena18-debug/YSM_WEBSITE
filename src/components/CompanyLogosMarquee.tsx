@@ -38,7 +38,7 @@ function MarqueeRow({ logos, speedClass, categoryLabel, accent }: MarqueeRowProp
           <span className={`w-1.5 h-1.5 rounded-full ${accent.dotBg}`} />
           <span>{categoryLabel}</span>
         </div>
-        <div className="h-px flex-1 bg-gradient-to-r from-[#E3ECEA] to-transparent" />
+        <div className="h-px flex-1 bg-gradient-to-r from-[#D7E7ED] to-transparent" />
       </div>
 
       {/* Marquee Viewport with Silky Smooth Edge Fade Curtains & Mask */}
@@ -69,7 +69,7 @@ function MarqueeRow({ logos, speedClass, categoryLabel, accent }: MarqueeRowProp
             {quadLogos.map((logo, idx) => (
               <div
                 key={`${logo.id}-${idx}`}
-                className="h-14 sm:h-16 px-6 sm:px-8 rounded-xl bg-[#F5F9F8] hover:bg-white border border-[#E3ECEA] hover:border-[#16B6B8]/60 shadow-[0_1px_3px_rgba(17,24,23,0.02)] hover:shadow-md flex items-center justify-center shrink-0 transition-all duration-200 ease-out hover:-translate-y-0.5 cursor-default group"
+                className="h-14 sm:h-16 px-6 sm:px-8 rounded-xl bg-[#F2F8FA] hover:bg-white border border-[#D7E7ED] hover:border-[#0EA5B7]/60 shadow-[0_1px_3px_rgba(17,24,23,0.02)] hover:shadow-md flex items-center justify-center shrink-0 transition-all duration-200 ease-out hover:-translate-y-0.5 cursor-default group"
                 title={logo.name}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -91,45 +91,45 @@ function MarqueeRow({ logos, speedClass, categoryLabel, accent }: MarqueeRowProp
 export function CompanyLogosMarquee() {
   return (
     <div className="relative w-full space-y-6 sm:space-y-8 my-4 sm:my-6">
-      {/* ROW 1 — INDIAN IT SERVICES (Deep Teal #176B68) */}
+      {/* ROW 1 — INDIAN IT SERVICES (Deep Teal #094860) */}
       <MarqueeRow
         logos={ROW_1_INDIAN_IT_SERVICES}
         direction="left"
         speedClass="animate-marquee-left"
         categoryLabel="Indian IT Services Leaders"
         accent={{
-          badgeBg: 'bg-[#F5F9F8]',
-          badgeText: 'text-[#176B68]',
-          badgeBorder: 'border-[#E3ECEA]',
-          dotBg: 'bg-[#16B6B8]',
+          badgeBg: 'bg-[#F2F8FA]',
+          badgeText: 'text-[#094860]',
+          badgeBorder: 'border-[#D7E7ED]',
+          dotBg: 'bg-[#0EA5B7]',
         }}
       />
 
-      {/* ROW 2 — HYDERABAD TECHNOLOGY EMPLOYERS (Dark Teal #104E4D) */}
+      {/* ROW 2 — HYDERABAD TECHNOLOGY EMPLOYERS (Dark Teal #073649) */}
       <MarqueeRow
         logos={ROW_2_HYDERABAD_EMPLOYERS}
         direction="right"
         speedClass="animate-marquee-right"
         categoryLabel="Hyderabad Hubs & Global Enterprises"
         accent={{
-          badgeBg: 'bg-[#F5F9F8]',
-          badgeText: 'text-[#104E4D]',
-          badgeBorder: 'border-[#E3ECEA]',
-          dotBg: 'bg-[#5BC4CC]',
+          badgeBg: 'bg-[#F2F8FA]',
+          badgeText: 'text-[#073649]',
+          badgeBorder: 'border-[#D7E7ED]',
+          dotBg: 'bg-[#38BDF8]',
         }}
       />
 
-      {/* ROW 3 — ENTERPRISE TECHNOLOGY ECOSYSTEM (Primary Teal #16B6B8) */}
+      {/* ROW 3 — ENTERPRISE TECHNOLOGY ECOSYSTEM (Primary Teal #0EA5B7) */}
       <MarqueeRow
         logos={ROW_3_ENTERPRISE_ECOSYSTEM}
         direction="left"
         speedClass="animate-marquee-slow"
         categoryLabel="Enterprise Technology Ecosystem"
         accent={{
-          badgeBg: 'bg-[#F5F9F8]',
-          badgeText: 'text-[#176B68]',
-          badgeBorder: 'border-[#E3ECEA]',
-          dotBg: 'bg-[#16B6B8]',
+          badgeBg: 'bg-[#F2F8FA]',
+          badgeText: 'text-[#094860]',
+          badgeBorder: 'border-[#D7E7ED]',
+          dotBg: 'bg-[#0EA5B7]',
         }}
       />
     </div>

@@ -18,17 +18,17 @@ export function CourseCard({ course, index = 0 }: CourseCardProps) {
       id={`course-${course.slug}`}
       data-course-id={course.id}
       style={{ animationDelay: `${(index % 12) * 45}ms` }}
-      className="group relative flex flex-col justify-between h-full rounded-xl bg-white border border-[#E3ECEA] p-6 sm:p-6.5 transition-all duration-200 shadow-[0_2px_12px_rgba(17,24,23,0.03)] hover:shadow-lg hover:border-[#16B6B8]/60 hover:-translate-y-0.5 cursor-pointer select-none text-left no-underline block"
+      className="group relative flex flex-col justify-between h-full rounded-xl bg-white border border-[#D7E7ED] p-6 sm:p-6.5 transition-all duration-200 shadow-[0_2px_12px_rgba(17,24,23,0.03)] hover:shadow-lg hover:border-[#0EA5B7]/60 hover:-translate-y-0.5 cursor-pointer select-none text-left no-underline block"
       aria-label={`View full course page: ${course.title}`}
     >
       {/* TOP SECTION: Track Index, Category & Technology Header */}
       <div>
         {/* Top Meta Bar */}
         <div className="flex items-center justify-between gap-3 mb-4">
-          <span className="text-[11.5px] font-semibold text-[#586765] uppercase tracking-wider">
+          <span className="text-[11.5px] font-semibold text-[#4C6670] uppercase tracking-wider">
             Track {course.number}
           </span>
-          <span className="text-[10.5px] font-semibold tracking-wide px-2.5 py-0.5 rounded-full bg-[#F5F9F8] text-[#176B68]">
+          <span className="text-[10.5px] font-semibold tracking-wide px-2.5 py-0.5 rounded-full bg-[#F2F8FA] text-[#094860]">
             {course.category}
           </span>
         </div>
@@ -36,7 +36,7 @@ export function CourseCard({ course, index = 0 }: CourseCardProps) {
         {/* Expressive Composition: Course Title (Left) + Technology Logo (Right) */}
         <div className="flex items-start justify-between gap-4 mb-3">
           <div className="flex-1">
-            <h3 className="text-[18px] sm:text-[19px] font-bold leading-[1.28] tracking-[-0.015em] text-[#111817] group-hover:text-[#176B68] transition-colors duration-200">
+            <h3 className="text-[18px] sm:text-[19px] font-bold leading-[1.28] tracking-[-0.015em] text-[#082734] group-hover:text-[#094860] transition-colors duration-200">
               {course.title}
             </h3>
           </div>
@@ -50,19 +50,19 @@ export function CourseCard({ course, index = 0 }: CourseCardProps) {
         </div>
 
         {/* Short Professional Description */}
-        <p className="text-[13px] sm:text-[13.5px] leading-[1.62] text-[#586765] font-normal line-clamp-3 mb-5">
+        <p className="text-[13px] sm:text-[13.5px] leading-[1.62] text-[#4C6670] font-normal line-clamp-3 mb-5">
           {course.description}
         </p>
       </div>
 
       {/* BOTTOM SECTION: Three Skill Tags & Aligned Explore CTA */}
-      <div className="mt-auto pt-4 border-t border-[#E3ECEA]/80">
+      <div className="mt-auto pt-4 border-t border-[#D7E7ED]/80">
         {/* Three relevant technology/skill tags */}
         <div className="flex flex-wrap gap-1.5 mb-4">
           {course.tags.map((tag) => (
             <span
               key={tag}
-              className="text-[11px] font-medium text-[#586765] bg-[#F5F9F8] px-2.5 py-1 rounded-md"
+              className="text-[11px] font-medium text-[#4C6670] bg-[#F2F8FA] px-2.5 py-1 rounded-md"
             >
               {tag}
             </span>
@@ -71,11 +71,11 @@ export function CourseCard({ course, index = 0 }: CourseCardProps) {
 
         {/* Single Focused Action CTA */}
         <div className="flex items-center justify-between pt-1">
-          <span className="text-[13px] font-semibold text-[#176B68] group-hover:text-[#104E4D] transition-colors">
+          <span className="text-[13px] font-semibold text-[#094860] group-hover:text-[#073649] transition-colors">
             Explore Curriculum
           </span>
           <div
-            className="w-7 h-7 rounded-lg bg-[#F5F9F8] text-[#176B68] border border-[#E3ECEA] group-hover:bg-[#176B68] group-hover:text-white group-hover:border-[#176B68] flex items-center justify-center transition-all duration-200"
+            className="w-7 h-7 rounded-lg bg-[#F2F8FA] text-[#094860] border border-[#D7E7ED] group-hover:bg-[#094860] group-hover:text-white group-hover:border-[#094860] flex items-center justify-center transition-all duration-200"
             aria-hidden="true"
           >
             <svg

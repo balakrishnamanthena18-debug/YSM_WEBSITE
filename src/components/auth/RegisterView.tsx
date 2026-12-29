@@ -48,7 +48,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
       ? 'bg-red-500'
       : strengthScore <= 3
       ? 'bg-amber-500'
-      : 'bg-[#176B68]';
+      : 'bg-[#094860]';
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -133,7 +133,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
 
       {mfaStep === 'choose' ? (
         <div className="space-y-3">
-          <p className="text-xs text-[#586765] leading-relaxed">
+          <p className="text-xs text-[#4C6670] leading-relaxed">
             Your account has been created. Choose a two-factor verification method to continue:
           </p>
           {availableMethods.includes('email_otp') && (
@@ -160,7 +160,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
                   setLoading(false);
                 }
               }}
-              className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors cursor-pointer"
+              className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors cursor-pointer"
             >
               {loading ? 'Sending Email Code...' : 'Verify using Email OTP'}
             </button>
@@ -172,7 +172,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
                 setError(null);
                 setMfaStep('totp');
               }}
-              className="w-full h-11 px-4 rounded-xl font-semibold text-sm border border-[#DCE6E4] bg-[#F8FAFA] hover:bg-[#EBF7F5] text-[#102B46] transition-colors cursor-pointer"
+              className="w-full h-11 px-4 rounded-xl font-semibold text-sm border border-[#D7E7ED] bg-[#F2F8FA] hover:bg-[#E6F4F8] text-[#082734] transition-colors cursor-pointer"
             >
               Set up &amp; Verify Authenticator App
             </button>
@@ -203,7 +203,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5">
+            <label htmlFor="name" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
               Full Name
             </label>
             <input
@@ -215,12 +215,12 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Priyanka Sharma"
-              className="w-full h-11 px-3.5 rounded-xl border border-[#DCE6E4] bg-white hover:border-[#B6CBC7] text-sm text-[#102B46] placeholder:text-[#98A6A3] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] bg-white hover:border-[#BDD3DC] text-sm text-[#082734] placeholder:text-[#6D858E] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
             />
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5">
+            <label htmlFor="email" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
               Email Address
             </label>
             <input
@@ -232,13 +232,13 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
-              className="w-full h-11 px-3.5 rounded-xl border border-[#DCE6E4] bg-white hover:border-[#B6CBC7] text-sm text-[#102B46] placeholder:text-[#98A6A3] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] bg-white hover:border-[#BDD3DC] text-sm text-[#082734] placeholder:text-[#6D858E] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
             />
           </div>
 
           <div>
-            <label htmlFor="phone" className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5">
-              Mobile Number <span className="font-normal normal-case text-[#7E8E8B]">(optional)</span>
+            <label htmlFor="phone" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
+              Mobile Number <span className="font-normal normal-case text-[#647E87]">(optional)</span>
             </label>
             <input
               id="phone"
@@ -248,12 +248,12 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 98765 43210"
-              className="w-full h-11 px-3.5 rounded-xl border border-[#DCE6E4] bg-white hover:border-[#B6CBC7] text-sm text-[#102B46] placeholder:text-[#98A6A3] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] bg-white hover:border-[#BDD3DC] text-sm text-[#082734] placeholder:text-[#6D858E] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5">
+            <label htmlFor="password" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
               Create Password
             </label>
             <div className="relative">
@@ -267,13 +267,13 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a strong password"
-                className="w-full h-11 pl-3.5 pr-12 rounded-xl border border-[#DCE6E4] bg-white hover:border-[#B6CBC7] text-sm text-[#102B46] placeholder:text-[#98A6A3] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+                className="w-full h-11 pl-3.5 pr-12 rounded-xl border border-[#D7E7ED] bg-white hover:border-[#BDD3DC] text-sm text-[#082734] placeholder:text-[#6D858E] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
               />
               <button
                 type="button"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-1 rounded-lg text-[11px] font-semibold text-[#6A7876] hover:text-[#102B46] hover:bg-[#F1F5F4] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-1 rounded-lg text-[11px] font-semibold text-[#556D76] hover:text-[#082734] hover:bg-[#EBF6F9] cursor-pointer"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -282,26 +282,26 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
             {password.length > 0 && (
               <div className="mt-2 space-y-1.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[#586765]">Password strength</span>
-                  <span className="font-semibold text-[#102B46]">{strengthLabel}</span>
+                  <span className="text-[#4C6670]">Password strength</span>
+                  <span className="font-semibold text-[#082734]">{strengthLabel}</span>
                 </div>
-                <div className="h-1.5 w-full bg-[#E3ECEA] rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-[#D7E7ED] rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all duration-200 ${strengthColor}`}
                     style={{ width: `${(strengthScore / 4) * 100}%` }}
                   />
                 </div>
                 <ul className="grid grid-cols-2 gap-x-2 gap-y-1 pt-0.5 text-[11px]">
-                  <li className={checks.length ? 'text-[#176B68] font-medium' : 'text-[#7E8E8B]'}>
+                  <li className={checks.length ? 'text-[#094860] font-medium' : 'text-[#647E87]'}>
                     {checks.length ? '✓' : '•'} 6+ characters
                   </li>
-                  <li className={checks.upper ? 'text-[#176B68] font-medium' : 'text-[#7E8E8B]'}>
+                  <li className={checks.upper ? 'text-[#094860] font-medium' : 'text-[#647E87]'}>
                     {checks.upper ? '✓' : '•'} Uppercase letter
                   </li>
-                  <li className={checks.lower ? 'text-[#176B68] font-medium' : 'text-[#7E8E8B]'}>
+                  <li className={checks.lower ? 'text-[#094860] font-medium' : 'text-[#647E87]'}>
                     {checks.lower ? '✓' : '•'} Lowercase letter
                   </li>
-                  <li className={checks.number ? 'text-[#176B68] font-medium' : 'text-[#7E8E8B]'}>
+                  <li className={checks.number ? 'text-[#094860] font-medium' : 'text-[#647E87]'}>
                     {checks.number ? '✓' : '•'} Number
                   </li>
                 </ul>
@@ -310,7 +310,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
           </div>
 
           <div>
-            <label htmlFor="confirmPassword" className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-1.5">
+            <label htmlFor="confirmPassword" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
               Confirm Password
             </label>
             <div className="relative">
@@ -324,17 +324,17 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter your password"
-                className={`w-full h-11 pl-3.5 pr-12 rounded-xl border text-sm text-[#102B46] placeholder:text-[#98A6A3] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8] ${
+                className={`w-full h-11 pl-3.5 pr-12 rounded-xl border text-sm text-[#082734] placeholder:text-[#6D858E] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7] ${
                   confirmPassword && confirmPassword !== password
                     ? 'border-red-300 bg-red-50/40'
-                    : 'border-[#DCE6E4] bg-white hover:border-[#B6CBC7]'
+                    : 'border-[#D7E7ED] bg-white hover:border-[#BDD3DC]'
                 }`}
               />
               <button
                 type="button"
                 aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 onClick={() => setShowConfirmPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-1 rounded-lg text-[11px] font-semibold text-[#6A7876] hover:text-[#102B46] hover:bg-[#F1F5F4] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-1 rounded-lg text-[11px] font-semibold text-[#556D76] hover:text-[#082734] hover:bg-[#EBF6F9] cursor-pointer"
               >
                 {showConfirmPassword ? 'Hide' : 'Show'}
               </button>
@@ -349,7 +349,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
           <button
             type="submit"
             disabled={loading || (Boolean(confirmPassword) && confirmPassword !== password)}
-            className="w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? (
               <>
@@ -363,7 +363,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
         </form>
       )}
 
-      <div className="mt-6 pt-5 border-t border-[#EDF2F1] text-center text-xs text-[#586765]">
+      <div className="mt-6 pt-5 border-t border-[#E3EEF2] text-center text-xs text-[#4C6670]">
         Already have an account?{' '}
         <Link
           href={
@@ -371,7 +371,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
               ? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
               : '/login'
           }
-          className="font-semibold text-[#176B68] hover:text-[#104E4D] hover:underline"
+          className="font-semibold text-[#094860] hover:text-[#073649] hover:underline"
         >
           Sign In
         </Link>

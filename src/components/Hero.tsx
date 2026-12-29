@@ -8,18 +8,18 @@ export function Hero() {
   return (
     <section
       aria-label="Introduction"
-      className="relative w-full bg-[#094860] flex flex-col justify-between overflow-x-hidden"
+      className="relative w-full min-h-[calc(100svh-68px)] sm:min-h-[calc(100svh-73px)] lg:h-[calc(100svh-73px)] lg:min-h-[580px] bg-[#094860] flex flex-col justify-between overflow-x-hidden"
     >
-      {/* Full-Bleed Photographic Hero Stage (capped height & centered stage on 2K/4K) */}
-      <div className="relative w-full flex-1 flex items-center overflow-hidden bg-[#094860] lg:min-h-[580px] lg:max-h-[780px] xl:h-[680px] 2xl:h-[740px]">
-        {/* Centered Max-Width Photographic Stage so text & image stay visually connected on 2K/4K */}
-        <div className="relative w-full max-w-[1920px] h-full mx-auto flex items-center">
-          {/* Existing Background Image (never stretched beyond 1920px stage) */}
+      {/* Full-Bleed Photographic Hero Stage sized so Navbar + Hero + TechMarquee fit in 100vh */}
+      <div className="relative w-full flex-1 min-h-[480px] lg:min-h-0 flex items-center overflow-hidden bg-[#094860]">
+        {/* Centered Full-Height Photographic Stage */}
+        <div className="ysm-hero-stage relative w-full h-full mx-auto flex items-center">
+          {/* Background Image filling full 100vh hero stage cleanly */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/hero/Data Engineering Online Learning Desk (1).png"
             alt="YSM Infotech student attending a live Data Engineer online training session"
-            className="absolute inset-0 w-full h-full object-cover object-right lg:object-contain lg:object-right select-none pointer-events-none"
+            className="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none"
           />
 
           {/* Subtle right-edge fade when stage is narrower than ultrawide/4K viewport */}
@@ -46,8 +46,8 @@ export function Hero() {
             aria-hidden="true"
           />
 
-          <div className="relative z-10 w-full max-w-[1320px] 2xl:max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-10 lg:pb-20">
-            <div className="max-w-[540px] 2xl:max-w-[600px] flex flex-col items-start text-left">
+          <div className="ysm-container relative z-10 w-full mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-10 lg:pb-20">
+            <div className="max-w-[540px] 2xl:max-w-[600px] min-[2400px]:max-w-[660px] flex flex-col items-start text-left">
             {/* ISO Pill Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0C5E7B]/65 border border-[#22D3EE]/35 backdrop-blur-xs mb-5">
               <svg
@@ -69,7 +69,7 @@ export function Hero() {
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-heading font-bold text-white text-[30px] sm:text-[38px] lg:text-[44px] 2xl:text-[50px] leading-[1.12] tracking-[-0.02em] mb-4">
+            <h1 className="ysm-hero-title font-heading font-bold text-white text-[30px] sm:text-[38px] lg:text-[44px] 2xl:text-[50px] leading-[1.12] tracking-[-0.02em] mb-4">
               Become an <span className="text-[#22D3EE]">expert</span> in
               <br />
               Data Science &amp; Cloud Computing

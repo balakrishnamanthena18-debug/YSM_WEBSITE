@@ -131,7 +131,7 @@ export function ContactSection() {
     <section
       ref={sectionRef}
       id="contact"
-      className="relative py-20 sm:py-24 md:py-28 lg:py-32 bg-white border-t border-[#E3ECEA] overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-24 bg-white border-t border-[#D7E7ED] overflow-hidden"
       aria-labelledby="contact-heading"
     >
       {/* Secondary anchor for #contact-us */}
@@ -145,11 +145,11 @@ export function ContactSection() {
 
       {/* Ambient Lighting Depth Bloom */}
       <div
-        className="pointer-events-none absolute top-1/3 -left-[6%] w-[500px] h-[500px] rounded-full bg-[#16B6B8]/5 blur-[130px]"
+        className="pointer-events-none absolute top-1/3 -left-[6%] w-[500px] h-[500px] rounded-full bg-[#0EA5B7]/5 blur-[130px]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-1/4 -right-[6%] w-[480px] h-[480px] rounded-full bg-[#176B68]/5 blur-[120px]"
+        className="pointer-events-none absolute bottom-1/4 -right-[6%] w-[480px] h-[480px] rounded-full bg-[#094860]/5 blur-[120px]"
         aria-hidden="true"
       />
 
@@ -166,8 +166,8 @@ export function ContactSection() {
             }`}
           >
             {/* Small Uppercase Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F5F9F8] border border-[#E3ECEA] text-[#176B68] w-fit mb-4 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F2F8FA] border border-[#D7E7ED] text-[#094860] w-fit mb-4 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
               <span className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.2em]">
                 LET&apos;S CONNECT
               </span>
@@ -176,13 +176,13 @@ export function ContactSection() {
             {/* Main Exact Heading */}
             <h2
               id="contact-heading"
-              className="text-[34px] sm:text-[42px] md:text-[48px] font-bold tracking-tight text-[#111817] leading-[1.12] mb-4"
+              className="text-[34px] sm:text-[42px] md:text-[48px] font-bold tracking-tight text-[#082734] leading-[1.12] mb-4"
             >
               Contact Us
             </h2>
 
             {/* Supporting Exact Paragraph */}
-            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-[#586765] font-normal max-w-lg mb-8 sm:mb-10">
+            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-[#4C6670] font-normal max-w-lg mb-8 sm:mb-10">
               You are just a step away from us. You can fill the form or directly contact us through one of this way.
             </p>
 
@@ -193,10 +193,10 @@ export function ContactSection() {
                 href="https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20would%20like%20to%20get%20in%20touch%20with%20you."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-[#F5F9F8] border border-[#E3ECEA] hover:border-[#16B6B8] hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                className="group relative flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-[#F2F8FA] border border-[#D7E7ED] hover:border-[#0EA5B7] hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
               >
                 {/* Refined WhatsApp Icon */}
-                <div className="w-11 h-11 rounded-xl bg-white border border-[#E3ECEA] flex items-center justify-center text-[#176B68] group-hover:bg-[#176B68] group-hover:text-white transition-all duration-200 shrink-0 shadow-2xs">
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#D7E7ED] flex items-center justify-center text-[#094860] group-hover:bg-[#094860] group-hover:text-white transition-all duration-200 shrink-0 shadow-2xs">
                   <svg
                     className="w-5 h-5 fill-currentColor"
                     viewBox="0 0 24 24"
@@ -207,19 +207,19 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <span className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#176B68] block mb-0.5">
+                  <span className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#094860] block mb-0.5">
                     CHAT WITH US
                   </span>
-                  <span className="text-[16px] sm:text-[17px] font-bold text-[#111817] group-hover:text-[#176B68] transition-colors block">
+                  <span className="text-[16px] sm:text-[17px] font-bold text-[#082734] group-hover:text-[#094860] transition-colors block">
                     7997791456
                   </span>
-                  <span className="text-[11.5px] text-[#586765] block mt-0.5">
+                  <span className="text-[11.5px] text-[#4C6670] block mt-0.5">
                     Live WhatsApp instant support &amp; consultation
                   </span>
                 </div>
 
                 <svg
-                  className="w-4 h-4 text-[#586765]/40 group-hover:text-[#176B68] group-hover:translate-x-1 transition-all duration-200 shrink-0"
+                  className="w-4 h-4 text-[#4C6670]/40 group-hover:text-[#094860] group-hover:translate-x-1 transition-all duration-200 shrink-0"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -235,10 +235,10 @@ export function ContactSection() {
               {/* --- Row 2: Email Address --- */}
               <Link
                 href="mailto:info@ysminfotech.com"
-                className="group relative flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-[#F5F9F8] border border-[#E3ECEA] hover:border-[#16B6B8] hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                className="group relative flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-[#F2F8FA] border border-[#D7E7ED] hover:border-[#0EA5B7] hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
               >
                 {/* Refined Mail Icon */}
-                <div className="w-11 h-11 rounded-xl bg-white border border-[#E3ECEA] flex items-center justify-center text-[#176B68] group-hover:bg-[#176B68] group-hover:text-white transition-all duration-200 shrink-0 shadow-2xs">
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#D7E7ED] flex items-center justify-center text-[#094860] group-hover:bg-[#094860] group-hover:text-white transition-all duration-200 shrink-0 shadow-2xs">
                   <svg
                     className="w-5 h-5"
                     viewBox="0 0 24 24"
@@ -255,19 +255,19 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <span className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#176B68] block mb-0.5">
+                  <span className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#094860] block mb-0.5">
                     EMAIL ADDRESS
                   </span>
-                  <span className="text-[15.5px] sm:text-[16.5px] font-bold text-[#111817] group-hover:text-[#176B68] transition-colors truncate block">
+                  <span className="text-[15.5px] sm:text-[16.5px] font-bold text-[#082734] group-hover:text-[#094860] transition-colors truncate block">
                     info@ysminfotech.com
                   </span>
-                  <span className="text-[11.5px] text-[#586765] block mt-0.5">
+                  <span className="text-[11.5px] text-[#4C6670] block mt-0.5">
                     Direct admissions, syllabus &amp; batch inquiries
                   </span>
                 </div>
 
                 <svg
-                  className="w-4 h-4 text-[#586765]/40 group-hover:text-[#176B68] group-hover:translate-x-1 transition-all duration-200 shrink-0"
+                  className="w-4 h-4 text-[#4C6670]/40 group-hover:text-[#094860] group-hover:translate-x-1 transition-all duration-200 shrink-0"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -283,10 +283,10 @@ export function ContactSection() {
               {/* --- Row 3: Reach Us --- */}
               <Link
                 href="mailto:info@ysminfotech.com"
-                className="group relative flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-[#F5F9F8] border border-[#E3ECEA] hover:border-[#16B6B8] hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                className="group relative flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-[#F2F8FA] border border-[#D7E7ED] hover:border-[#0EA5B7] hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
               >
                 {/* Refined Location / Map Pin Icon */}
-                <div className="w-11 h-11 rounded-xl bg-white border border-[#E3ECEA] flex items-center justify-center text-[#176B68] group-hover:bg-[#176B68] group-hover:text-white transition-all duration-200 shrink-0 shadow-2xs">
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#D7E7ED] flex items-center justify-center text-[#094860] group-hover:bg-[#094860] group-hover:text-white transition-all duration-200 shrink-0 shadow-2xs">
                   <svg
                     className="w-5 h-5"
                     viewBox="0 0 24 24"
@@ -303,19 +303,19 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <span className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#176B68] block mb-0.5">
+                  <span className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#094860] block mb-0.5">
                     REACH US
                   </span>
-                  <span className="text-[15.5px] sm:text-[16.5px] font-bold text-[#111817] group-hover:text-[#176B68] transition-colors truncate block">
+                  <span className="text-[15.5px] sm:text-[16.5px] font-bold text-[#082734] group-hover:text-[#094860] transition-colors truncate block">
                     info@ysminfotech.com
                   </span>
-                  <span className="text-[11.5px] text-[#586765] block mt-0.5">
+                  <span className="text-[11.5px] text-[#4C6670] block mt-0.5">
                     Hyderabad Hub &bull; ISO 9001:2015 Accredited Center
                   </span>
                 </div>
 
                 <svg
-                  className="w-4 h-4 text-[#586765]/40 group-hover:text-[#176B68] group-hover:translate-x-1 transition-all duration-200 shrink-0"
+                  className="w-4 h-4 text-[#4C6670]/40 group-hover:text-[#094860] group-hover:translate-x-1 transition-all duration-200 shrink-0"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -340,19 +340,19 @@ export function ContactSection() {
                 : 'opacity-0 translate-y-4'
             }`}
           >
-            <div className="relative rounded-3xl sm:rounded-[32px] bg-[#F5F9F8] border border-[#E3ECEA] shadow-sm p-6 sm:p-9 md:p-11">
+            <div className="relative rounded-3xl sm:rounded-[32px] bg-[#F2F8FA] border border-[#D7E7ED] shadow-sm p-6 sm:p-9 md:p-11">
               {/* Corner Status Accent */}
-              <div className="flex items-center justify-between mb-8 pb-5 border-b border-[#E3ECEA]">
+              <div className="flex items-center justify-between mb-8 pb-5 border-b border-[#D7E7ED]">
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111817]">
+                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#082734]">
                     Send us an Inquiry
                   </h3>
-                  <p className="text-xs sm:text-[13px] text-[#586765] mt-1">
+                  <p className="text-xs sm:text-[13px] text-[#4C6670] mt-1">
                     Fill out the form below and an admissions mentor will contact you.
                   </p>
                 </div>
-                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E3ECEA] text-[#176B68] text-xs font-semibold shrink-0 shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-[#16B6B8] animate-pulse" />
+                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D7E7ED] text-[#094860] text-xs font-semibold shrink-0 shadow-2xs">
+                  <span className="w-2 h-2 rounded-full bg-[#0EA5B7] animate-pulse" />
                   <span>Admissions Open</span>
                 </div>
               </div>
@@ -360,7 +360,7 @@ export function ContactSection() {
               {/* SUCCESS STATE FEEDBACK */}
               {status === 'success' ? (
                 <div className="py-8 sm:py-12 text-center space-y-5 animate-hero-fade">
-                  <div className="w-16 h-16 rounded-full bg-white text-[#176B68] border border-[#E3ECEA] mx-auto flex items-center justify-center shadow-sm">
+                  <div className="w-16 h-16 rounded-full bg-white text-[#094860] border border-[#D7E7ED] mx-auto flex items-center justify-center shadow-sm">
                     <svg
                       className="w-8 h-8"
                       viewBox="0 0 24 24"
@@ -375,10 +375,10 @@ export function ContactSection() {
                   </div>
 
                   <div className="space-y-2 max-w-md mx-auto">
-                    <h4 className="text-2xl font-bold tracking-tight text-[#111817]">
+                    <h4 className="text-2xl font-bold tracking-tight text-[#082734]">
                       Thank You, {formData.name || 'Learner'}!
                     </h4>
-                    <p className="text-[14.5px] text-[#586765] leading-relaxed">
+                    <p className="text-[14.5px] text-[#4C6670] leading-relaxed">
                       Thank you! Your enquiry has been submitted successfully. Our admissions team will contact you shortly.
                     </p>
                   </div>
@@ -390,7 +390,7 @@ export function ContactSection() {
                       )}.%20I%20just%20submitted%20an%20inquiry%20form%20for%20admissions.`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#176B68] hover:bg-[#104E4D] text-white text-sm font-semibold transition-all duration-200"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#094860] hover:bg-[#073649] text-white text-sm font-semibold transition-all duration-200"
                     >
                       <span>Connect on WhatsApp</span>
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -402,7 +402,7 @@ export function ContactSection() {
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-lg bg-white border border-[#E3ECEA] hover:bg-[#F5F9F8] text-[#111817] text-sm font-semibold transition-colors cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-lg bg-white border border-[#D7E7ED] hover:bg-[#F2F8FA] text-[#082734] text-sm font-semibold transition-colors cursor-pointer"
                     >
                       Submit Another Inquiry
                     </button>
@@ -436,9 +436,9 @@ export function ContactSection() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-name"
-                      className="block text-[13px] sm:text-[13.5px] font-semibold text-[#111817]"
+                      className="block text-[13px] sm:text-[13.5px] font-semibold text-[#082734]"
                     >
-                      Name <span className="text-[#176B68] font-bold">*</span>
+                      Name <span className="text-[#094860] font-bold">*</span>
                     </label>
                     <input
                       id="contact-name"
@@ -449,10 +449,10 @@ export function ContactSection() {
                         setFormData({ ...formData, name: e.target.value });
                         if (errors.name) setErrors({ ...errors, name: undefined });
                       }}
-                      className={`w-full h-12 sm:h-13 px-4 rounded-lg text-[14.5px] text-[#111817] placeholder:text-[#586765]/60 bg-white border transition-all duration-200 outline-none ${
+                      className={`w-full h-12 sm:h-13 px-4 rounded-lg text-[14.5px] text-[#082734] placeholder:text-[#4C6670]/60 bg-white border transition-all duration-200 outline-none ${
                         errors.name
                           ? 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
-                          : 'border-[#E3ECEA] focus:border-[#176B68] focus:ring-4 focus:ring-[#176B68]/10'
+                          : 'border-[#D7E7ED] focus:border-[#094860] focus:ring-4 focus:ring-[#094860]/10'
                       }`}
                       aria-invalid={errors.name ? 'true' : 'false'}
                       aria-describedby={errors.name ? 'name-error' : undefined}
@@ -468,9 +468,9 @@ export function ContactSection() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-mobile"
-                      className="block text-[13px] sm:text-[13.5px] font-semibold text-[#111817]"
+                      className="block text-[13px] sm:text-[13.5px] font-semibold text-[#082734]"
                     >
-                      Mobile Number <span className="text-[#176B68] font-bold">*</span>
+                      Mobile Number <span className="text-[#094860] font-bold">*</span>
                     </label>
                     <input
                       id="contact-mobile"
@@ -481,10 +481,10 @@ export function ContactSection() {
                         setFormData({ ...formData, mobile: e.target.value });
                         if (errors.mobile) setErrors({ ...errors, mobile: undefined });
                       }}
-                      className={`w-full h-12 sm:h-13 px-4 rounded-lg text-[14.5px] text-[#111817] placeholder:text-[#586765]/60 bg-white border transition-all duration-200 outline-none ${
+                      className={`w-full h-12 sm:h-13 px-4 rounded-lg text-[14.5px] text-[#082734] placeholder:text-[#4C6670]/60 bg-white border transition-all duration-200 outline-none ${
                         errors.mobile
                           ? 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
-                          : 'border-[#E3ECEA] focus:border-[#176B68] focus:ring-4 focus:ring-[#176B68]/10'
+                          : 'border-[#D7E7ED] focus:border-[#094860] focus:ring-4 focus:ring-[#094860]/10'
                       }`}
                       aria-invalid={errors.mobile ? 'true' : 'false'}
                       aria-describedby={errors.mobile ? 'mobile-error' : undefined}
@@ -500,9 +500,9 @@ export function ContactSection() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-email"
-                      className="block text-[13px] sm:text-[13.5px] font-semibold text-[#111817]"
+                      className="block text-[13px] sm:text-[13.5px] font-semibold text-[#082734]"
                     >
-                      Email Address <span className="text-[#176B68] font-bold">*</span>
+                      Email Address <span className="text-[#094860] font-bold">*</span>
                     </label>
                     <input
                       id="contact-email"
@@ -513,10 +513,10 @@ export function ContactSection() {
                         setFormData({ ...formData, email: e.target.value });
                         if (errors.email) setErrors({ ...errors, email: undefined });
                       }}
-                      className={`w-full h-12 sm:h-13 px-4 rounded-lg text-[14.5px] text-[#111817] placeholder:text-[#586765]/60 bg-white border transition-all duration-200 outline-none ${
+                      className={`w-full h-12 sm:h-13 px-4 rounded-lg text-[14.5px] text-[#082734] placeholder:text-[#4C6670]/60 bg-white border transition-all duration-200 outline-none ${
                         errors.email
                           ? 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
-                          : 'border-[#E3ECEA] focus:border-[#176B68] focus:ring-4 focus:ring-[#176B68]/10'
+                          : 'border-[#D7E7ED] focus:border-[#094860] focus:ring-4 focus:ring-[#094860]/10'
                       }`}
                       aria-invalid={errors.email ? 'true' : 'false'}
                       aria-describedby={errors.email ? 'email-error' : undefined}
@@ -533,7 +533,7 @@ export function ContactSection() {
                     <button
                       type="submit"
                       disabled={status === 'submitting'}
-                      className="group w-full h-12 sm:h-13 px-8 rounded-lg bg-[#176B68] hover:bg-[#104E4D] text-white font-semibold text-[15px] tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#176B68]/20 transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                      className="group w-full h-12 sm:h-13 px-8 rounded-lg bg-[#094860] hover:bg-[#073649] text-white font-semibold text-[15px] tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#094860]/20 transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                     >
                       {status === 'submitting' ? (
                         <>
@@ -570,8 +570,8 @@ export function ContactSection() {
                   </div>
 
                   {/* Privacy Assurance Micro-Footnote */}
-                  <div className="pt-2 text-center text-xs text-[#586765] flex items-center justify-center gap-2">
-                    <svg className="w-3.5 h-3.5 text-[#176B68]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <div className="pt-2 text-center text-xs text-[#4C6670] flex items-center justify-center gap-2">
+                    <svg className="w-3.5 h-3.5 text-[#094860]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                     </svg>

@@ -32,7 +32,7 @@ export function WhatToExpectSection() {
     <section
       ref={sectionRef}
       id="what-to-expect"
-      className="relative py-20 sm:py-24 md:py-28 bg-[#FFFFFF] border-t border-[#E3ECEA] overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-24 bg-[#FFFFFF] border-t border-[#D7E7ED] overflow-hidden"
       aria-labelledby="what-to-expect-heading"
     >
       {/* Anchor for #approach and #e-learning links */}
@@ -47,7 +47,7 @@ export function WhatToExpectSection() {
 
       {/* Ambient Lighting Blooms */}
       <div
-        className="pointer-events-none absolute top-1/4 -left-[6%] w-[520px] h-[520px] rounded-full bg-[#16B6B8]/5 blur-[130px] animate-bg-breathe"
+        className="pointer-events-none absolute top-1/4 -left-[6%] w-[520px] h-[520px] rounded-full bg-[#0EA5B7]/5 blur-[130px] animate-bg-breathe"
         aria-hidden="true"
       />
 
@@ -67,7 +67,7 @@ export function WhatToExpectSection() {
           <div className="lg:col-span-7 flex flex-col justify-start text-left">
             
             {/* 1. OUR APPROACH Eyebrow */}
-            <div className="animate-hero-fade inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F9F8] border border-[#E3ECEA] text-[#176B68] w-fit mb-4">
+            <div className="animate-hero-fade inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2F8FA] border border-[#D7E7ED] text-[#094860] w-fit mb-4">
               <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em]">
                 {WHAT_TO_EXPECT_CONTENT.eyebrow}
               </span>
@@ -76,14 +76,14 @@ export function WhatToExpectSection() {
             {/* 2. Main Heading: "What to Expect from us" */}
             <h2
               id="what-to-expect-heading"
-              className="animate-hero-fade delay-1 text-[34px] sm:text-[42px] md:text-[46px] font-bold tracking-tight text-[#111817] leading-[1.14] mb-4"
+              className="animate-hero-fade delay-1 text-[34px] sm:text-[42px] md:text-[46px] font-bold tracking-tight text-[#082734] leading-[1.14] mb-4"
             >
               <span>{WHAT_TO_EXPECT_CONTENT.headingPrefix}</span>{' '}
-              <span className="text-[#176B68]">{WHAT_TO_EXPECT_CONTENT.headingHighlight}</span>
+              <span className="text-[#094860]">{WHAT_TO_EXPECT_CONTENT.headingHighlight}</span>
             </h2>
 
             {/* 3. Supporting Text */}
-            <p className="animate-hero-fade delay-2 text-[15.5px] sm:text-[16.5px] leading-[1.68] text-[#586765] font-normal max-w-xl mb-8 sm:mb-10">
+            <p className="animate-hero-fade delay-2 text-[15.5px] sm:text-[16.5px] leading-[1.68] text-[#4C6670] font-normal max-w-xl mb-8 sm:mb-10">
               {WHAT_TO_EXPECT_CONTENT.supportingText}
             </p>
 
@@ -102,7 +102,7 @@ export function WhatToExpectSection() {
                 <article
                   key={feature.number}
                   style={{ animationDelay: `${idx * 80}ms` }}
-                  className="group relative flex flex-col justify-between h-full rounded-xl bg-[#F5F9F8] border border-[#E3ECEA] p-5 sm:p-6 transition-all duration-200 shadow-[0_2px_8px_rgba(17,24,23,0.02)] hover:shadow-md hover:border-[#16B6B8]/60 hover:-translate-y-0.5 select-none"
+                  className="group relative flex flex-col justify-between h-full rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] p-5 sm:p-6 transition-all duration-200 shadow-[0_2px_8px_rgba(17,24,23,0.02)] hover:shadow-md hover:border-[#0EA5B7]/60 hover:-translate-y-0.5 select-none"
                 >
                   {/* Card Content */}
                   <div>
@@ -111,18 +111,18 @@ export function WhatToExpectSection() {
                       <ExpectFeatureIcon type={feature.iconType} accent={feature.accent} />
 
                       {/* Sequence Identifier */}
-                      <span className="font-mono text-[11px] font-semibold text-[#586765] tracking-wider">
+                      <span className="font-mono text-[11px] font-semibold text-[#4C6670] tracking-wider">
                         0{feature.number}
                       </span>
                     </div>
 
                     {/* Feature Heading */}
-                    <h3 className="text-[17px] sm:text-[18px] font-bold leading-snug text-[#111817] group-hover:text-[#176B68] transition-colors mb-2.5">
+                    <h3 className="text-[17px] sm:text-[18px] font-bold leading-snug text-[#082734] group-hover:text-[#094860] transition-colors mb-2.5">
                       {feature.title}
                     </h3>
 
                     {/* Original Feature Description */}
-                    <p className="text-[13px] sm:text-[13.5px] leading-[1.62] text-[#586765] font-normal">
+                    <p className="text-[13px] sm:text-[13.5px] leading-[1.62] text-[#4C6670] font-normal">
                       {feature.description}
                     </p>
                   </div>

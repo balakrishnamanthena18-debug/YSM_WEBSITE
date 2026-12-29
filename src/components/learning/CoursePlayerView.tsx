@@ -673,11 +673,11 @@ export function CoursePlayerView({
     <div className="bg-[#F7F8FA] text-[#172B3A] min-h-screen flex flex-col overflow-x-hidden">
       {/* Course Information Bar */}
       <div className="bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="ysm-container mx-auto w-full px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <Link
               href="/learning/my-courses"
-              className="text-[#64748B] hover:text-[#102B46] p-1.5 rounded-lg hover:bg-[#F1F5F9] transition-colors shrink-0"
+              className="text-[#64748B] hover:text-[#082734] p-1.5 rounded-lg hover:bg-[#F1F5F9] transition-colors shrink-0"
               title="Return to My Courses"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -686,10 +686,10 @@ export function CoursePlayerView({
               </svg>
             </Link>
             <div className="min-w-0">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#168C83] font-bold block truncate">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#094860] font-bold block truncate">
                 {course.categoryName} &bull; {course.title}
               </span>
-              <h1 className="text-sm sm:text-base font-bold text-[#102B46] truncate">
+              <h1 className="text-sm sm:text-base font-bold text-[#082734] truncate">
                 {activeLesson?.title || 'Course Lecture'}
               </h1>
             </div>
@@ -700,7 +700,7 @@ export function CoursePlayerView({
             {isEnrolled && courseProgressPercentage >= 100 && (
               <Link
                 href="/learning/certificates"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EBF7F5] text-[#176B68] border border-[#16B6B8]/40 text-[11px] font-bold hover:bg-[#DDF2EE] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E6F4F8] text-[#094860] border border-[#0EA5B7]/40 text-[11px] font-bold hover:bg-[#DDF2EE] transition-colors"
               >
                 <span>View Certificate</span>
               </Link>
@@ -712,7 +712,7 @@ export function CoursePlayerView({
               <span className="text-[10px] font-mono uppercase text-[#64748B] block">
                 Course Completion
               </span>
-              <span className="text-xs font-bold text-[#168C83]">
+              <span className="text-xs font-bold text-[#094860]">
                 {completedRequiredCount} / {totalRequiredCount} Required ({courseProgressPercentage}%)
               </span>
               <span className="hidden sm:block text-[10px] text-[#64748B]">
@@ -721,7 +721,7 @@ export function CoursePlayerView({
             </div>
             <div className="w-20 sm:w-28 h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
               <div
-                className="h-full bg-[#168C83] rounded-full transition-all duration-300"
+                className="h-full bg-[#094860] rounded-full transition-all duration-300"
                 style={{ width: `${courseProgressPercentage}%` }}
               />
             </div>
@@ -730,7 +730,7 @@ export function CoursePlayerView({
       </div>
 
       {/* Main Grid: Player + Workspace (8 cols) & Syllabus Sidebar (4 cols) */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 lg:items-start gap-5 lg:gap-6 max-w-[1440px] mx-auto w-full px-0 sm:px-4 lg:px-6 py-0 sm:py-4 lg:py-6 min-w-0">
+      <div className="ysm-container flex-1 grid grid-cols-1 lg:grid-cols-12 lg:items-start gap-5 lg:gap-6 mx-auto w-full px-0 sm:px-4 lg:px-6 py-0 sm:py-4 lg:py-6 min-w-0">
         {/* Left Column */}
         <div className="lg:col-span-8 flex flex-col bg-white sm:rounded-xl sm:border border-[#E2E8F0] overflow-hidden min-w-0 shadow-2xs">
           {/* Video Player Container (strictly black inside player) */}
@@ -738,8 +738,8 @@ export function CoursePlayerView({
             {isLessonAccessible && activeLesson?.videoId ? (
               <>
                 {isLessonPreview && !isEnrolled && (
-                  <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[#168C83] border border-[#168C83]/30 text-[11px] font-extrabold uppercase tracking-wide shadow-sm">
-                    <span className="w-2 h-2 rounded-full bg-[#168C83]" />
+                  <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[#094860] border border-[#094860]/30 text-[11px] font-extrabold uppercase tracking-wide shadow-sm">
+                    <span className="w-2 h-2 rounded-full bg-[#094860]" />
                     <span>Free Public Preview</span>
                   </div>
                 )}
@@ -747,7 +747,7 @@ export function CoursePlayerView({
                 <div id="ysm-yt-player-container" className="w-full h-full" />
 
                 {videoPlaybackError && (
-                  <div className="absolute inset-0 bg-[#102B46]/95 z-30 p-6 flex flex-col items-center justify-center text-center">
+                  <div className="absolute inset-0 bg-[#082734]/95 z-30 p-6 flex flex-col items-center justify-center text-center">
                     <p className="text-sm font-bold text-white mb-1">Video Playback Notice</p>
                     <p className="text-xs text-slate-300 max-w-md mb-4">{videoPlaybackError}</p>
                     <div className="flex items-center gap-3">
@@ -755,7 +755,7 @@ export function CoursePlayerView({
                         href={activeLesson.videoUrl || `https://www.youtube.com/watch?v=${activeLesson.videoId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#168C83] text-white hover:bg-[#13746D] transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649] transition-colors"
                       >
                         <span>Open Video in YouTube</span>
                       </a>
@@ -771,7 +771,7 @@ export function CoursePlayerView({
                 )}
               </>
             ) : (
-              <div className="w-full h-full p-6 sm:p-8 flex flex-col items-center justify-center text-center bg-[#102B46]">
+              <div className="w-full h-full p-6 sm:p-8 flex flex-col items-center justify-center text-center bg-[#082734]">
                 <span className="font-mono text-xs uppercase font-bold tracking-wider text-amber-300 mb-1">
                   ENROLLMENT REQUIRED
                 </span>
@@ -783,7 +783,7 @@ export function CoursePlayerView({
                 </p>
                 <Link
                   href={`/courses/${course.slug}`}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#168C83] text-white hover:bg-[#13746D] transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649] transition-colors"
                 >
                   <span>Enroll Now &bull; ₹{course.discountPrice.toLocaleString('en-IN')}</span>
                 </Link>
@@ -811,7 +811,7 @@ export function CoursePlayerView({
                     isLessonCompleted
                       ? 'bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 shadow-xs cursor-pointer'
                       : canMarkComplete
-                      ? 'bg-[#168C83] text-white hover:bg-[#13746D] shadow-xs cursor-pointer'
+                      ? 'bg-[#094860] text-white hover:bg-[#073649] shadow-xs cursor-pointer'
                       : 'bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0] cursor-not-allowed'
                   }`}
                 >
@@ -840,8 +840,8 @@ export function CoursePlayerView({
                     onClick={() => toggleBookmark(activeLesson.id)}
                     className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                       isBookmarked
-                        ? 'bg-[#EFF6FF] text-[#1769AA] border-[#1769AA]/30'
-                        : 'bg-white text-[#64748B] border-[#E2E8F0] hover:bg-[#F1F5F9] hover:text-[#102B46]'
+                        ? 'bg-[#EFF6FF] text-[#094860] border-[#094860]/30'
+                        : 'bg-white text-[#64748B] border-[#E2E8F0] hover:bg-[#F1F5F9] hover:text-[#082734]'
                     }`}
                     title={isBookmarked ? 'Remove bookmark' : 'Bookmark this lesson'}
                   >
@@ -870,8 +870,8 @@ export function CoursePlayerView({
                         onClick={() => handlePlaybackRateChange(rate)}
                         className={`px-2 py-1 rounded-lg text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
                           playbackRate === rate
-                            ? 'bg-[#102B46] text-white'
-                            : 'text-[#64748B] hover:text-[#102B46] hover:bg-[#F1F5F9]'
+                            ? 'bg-[#082734] text-white'
+                            : 'text-[#64748B] hover:text-[#082734] hover:bg-[#F1F5F9]'
                         }`}
                       >
                         {rate}x
@@ -896,7 +896,7 @@ export function CoursePlayerView({
                       ? `Previous lesson: ${prevLesson.title}`
                       : 'Previous lesson unavailable (first lesson)'
                   }
-                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#102B46] bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#082734] bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   &larr; Previous
                 </button>
@@ -914,7 +914,7 @@ export function CoursePlayerView({
                       ? `Next lesson: ${nextLesson.title}`
                       : 'Next lesson unavailable (final lesson)'
                   }
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#102B46] hover:bg-[#1769AA] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#082734] hover:bg-[#094860] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   Next &rarr;
                 </button>
@@ -939,14 +939,14 @@ export function CoursePlayerView({
                   <span className="flex items-center gap-2">
                     <span>
                       Verified Watch:{' '}
-                      <strong className={verifiedWatchPercent >= 80 ? 'text-emerald-700' : 'text-[#102B46]'}>
+                      <strong className={verifiedWatchPercent >= 80 ? 'text-emerald-700' : 'text-[#082734]'}>
                         {formatSeconds(verifiedWatchSeconds)} / {formatSeconds(authoritativeDuration)} ({verifiedWatchPercent}%)
                       </strong>
                     </span>
                     <span className="w-20 h-1.5 rounded-full bg-[#E2E8F0] overflow-hidden inline-block">
                       <span
                         className={`block h-full transition-all duration-300 ${
-                          verifiedWatchPercent >= 80 ? 'bg-emerald-600' : 'bg-[#168C83]'
+                          verifiedWatchPercent >= 80 ? 'bg-emerald-600' : 'bg-[#094860]'
                         }`}
                         style={{ width: `${verifiedWatchPercent}%` }}
                       />
@@ -1008,8 +1008,8 @@ export function CoursePlayerView({
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-3.5 px-4 text-xs font-bold border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
                   activeTab === tab.id
-                    ? 'border-[#168C83] text-[#102B46]'
-                    : 'border-transparent text-[#64748B] hover:text-[#102B46]'
+                    ? 'border-[#094860] text-[#082734]'
+                    : 'border-transparent text-[#64748B] hover:text-[#082734]'
                 }`}
               >
                 {tab.label}
@@ -1022,21 +1022,21 @@ export function CoursePlayerView({
             {activeTab === 'overview' && (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[11px] text-[#168C83] font-bold uppercase">
+                  <span className="font-mono text-[11px] text-[#094860] font-bold uppercase">
                     {activeSection?.title}
                   </span>
-                  <span className="text-[10.5px] font-mono px-2 py-0.5 rounded bg-[#F1F5F9] text-[#102B46] font-semibold">
+                  <span className="text-[10.5px] font-mono px-2 py-0.5 rounded bg-[#F1F5F9] text-[#082734] font-semibold">
                     {getLessonTypeLabel(activeLesson?.lessonType)} &bull;{' '}
                     {formatSeconds(authoritativeDuration)}
                   </span>
                   {isLessonPreview && (
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#E6F4F3] text-[#168C83] border border-[#168C83]/25 uppercase">
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#E6F4F8] text-[#094860] border border-[#094860]/25 uppercase">
                       Free Preview
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-xl font-bold text-[#102B46] leading-snug">
+                <h2 className="text-xl font-bold text-[#082734] leading-snug">
                   {activeLesson?.title}
                 </h2>
 
@@ -1055,7 +1055,7 @@ export function CoursePlayerView({
                     <span className="text-[10.5px] font-mono uppercase text-[#64748B] block mb-1">
                       Instructor
                     </span>
-                    <span className="text-xs font-bold text-[#102B46] block">
+                    <span className="text-xs font-bold text-[#082734] block">
                       {course.instructorName}
                     </span>
                     <span className="text-[11px] text-[#64748B]">{course.instructorTitle}</span>
@@ -1065,7 +1065,7 @@ export function CoursePlayerView({
                     <span className="text-[10.5px] font-mono uppercase text-[#64748B] block mb-1">
                       Completion Rule
                     </span>
-                    <span className="text-xs font-bold text-[#102B46] block">
+                    <span className="text-xs font-bold text-[#082734] block">
                       {isRequiredLesson ? 'Required for Course Completion' : 'Optional Supplemental Lesson'}
                     </span>
                     <span className="text-[11px] text-[#64748B]">
@@ -1080,7 +1080,7 @@ export function CoursePlayerView({
               <div className="max-w-3xl space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-bold text-[#102B46]">Personal Lesson Notes</h3>
+                    <h3 className="text-base font-bold text-[#082734]">Personal Lesson Notes</h3>
                     <p className="text-[11px] text-[#64748B]">
                       Synced to your student account across devices for {activeLesson?.title}.
                     </p>
@@ -1089,7 +1089,7 @@ export function CoursePlayerView({
                     {noteSaving ? (
                       <span className="text-[11px] font-mono text-[#64748B]">Saving...</span>
                     ) : noteSavedAt ? (
-                      <span className="text-[11px] font-mono text-[#168C83] bg-[#E6F4F3] px-2.5 py-1 rounded-lg">
+                      <span className="text-[11px] font-mono text-[#094860] bg-[#E6F4F8] px-2.5 py-1 rounded-lg">
                         Saved v{noteVersion} &bull; {noteSavedAt}
                       </span>
                     ) : null}
@@ -1097,7 +1097,7 @@ export function CoursePlayerView({
                       <button
                         type="button"
                         onClick={() => setShowNoteHistory((prev) => !prev)}
-                        className="text-[11px] font-semibold text-[#102B46] px-2.5 py-1 rounded-lg border border-[#E2E8F0] hover:bg-[#F1F5F9] cursor-pointer"
+                        className="text-[11px] font-semibold text-[#082734] px-2.5 py-1 rounded-lg border border-[#E2E8F0] hover:bg-[#F1F5F9] cursor-pointer"
                       >
                         {showNoteHistory ? 'Hide History' : `History (${noteRevisions.length})`}
                       </button>
@@ -1129,19 +1129,19 @@ export function CoursePlayerView({
                   value={personalNote}
                   onChange={(e) => handleSavePersonalNote(e.target.value)}
                   placeholder="Write your key takeaways, commands, or questions for this lesson..."
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] p-3.5 text-xs text-[#172B3A] leading-relaxed focus:bg-white focus:border-[#168C83] focus:outline-hidden"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] p-3.5 text-xs text-[#172B3A] leading-relaxed focus:bg-white focus:border-[#094860] focus:outline-hidden"
                 />
 
                 {showNoteHistory && noteRevisions.length > 0 && (
                   <div className="p-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] space-y-2">
-                    <span className="text-[11px] font-mono font-bold uppercase text-[#102B46] block">
+                    <span className="text-[11px] font-mono font-bold uppercase text-[#082734] block">
                       Recent Revisions (up to 20)
                     </span>
                     <div className="max-h-48 overflow-y-auto divide-y divide-[#E2E8F0]">
                       {noteRevisions.map((rev) => (
                         <div key={rev.id} className="py-2 flex items-start justify-between gap-3 text-xs">
                           <div className="min-w-0">
-                            <span className="font-mono text-[10.5px] text-[#168C83] font-bold">
+                            <span className="font-mono text-[10.5px] text-[#094860] font-bold">
                               v{rev.version} &bull; {new Date(rev.createdAt).toLocaleString()}
                             </span>
                             <p className="text-[#64748B] truncate max-w-md">{rev.content || '(empty)'}</p>
@@ -1149,7 +1149,7 @@ export function CoursePlayerView({
                           <button
                             type="button"
                             onClick={() => handleSavePersonalNote(rev.content)}
-                            className="text-[11px] font-semibold text-[#1769AA] hover:underline shrink-0 cursor-pointer"
+                            className="text-[11px] font-semibold text-[#094860] hover:underline shrink-0 cursor-pointer"
                           >
                             Restore
                           </button>
@@ -1163,7 +1163,7 @@ export function CoursePlayerView({
 
             {activeTab === 'resources' && (
               <div className="max-w-3xl space-y-3">
-                <h3 className="text-base font-bold text-[#102B46]">Lesson Resources</h3>
+                <h3 className="text-base font-bold text-[#082734]">Lesson Resources</h3>
                 {lessonResources.length > 0 ? (
                   <div className="space-y-2.5">
                     {lessonResources.map((res) => (
@@ -1172,7 +1172,7 @@ export function CoursePlayerView({
                         className="p-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <span className="text-xs font-bold text-[#102B46] block truncate">
+                          <span className="text-xs font-bold text-[#082734] block truncate">
                             {res.title}
                           </span>
                           <span className="text-[11px] font-mono text-[#64748B] uppercase">
@@ -1184,7 +1184,7 @@ export function CoursePlayerView({
                           href={res.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-[#102B46] bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] shrink-0"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-[#082734] bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] shrink-0"
                         >
                           Download
                         </a>
@@ -1204,7 +1204,7 @@ export function CoursePlayerView({
                 {currentQuiz ? (
                   <div className="space-y-4">
                     <div>
-                      <h3 className="text-lg font-bold text-[#102B46] mb-1">{currentQuiz.title}</h3>
+                      <h3 className="text-lg font-bold text-[#082734] mb-1">{currentQuiz.title}</h3>
                       <p className="text-xs text-[#64748B]">
                         Passing threshold: {currentQuiz.passPercentage}% &bull;{' '}
                         {currentQuiz.questions.length} Questions
@@ -1234,7 +1234,7 @@ export function CoursePlayerView({
                           key={q.id}
                           className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] space-y-3"
                         >
-                          <span className="text-xs font-mono text-[#168C83] font-bold block">
+                          <span className="text-xs font-mono text-[#094860] font-bold block">
                             Question {qIdx + 1} of {currentQuiz.questions.length} ({q.points} pts)
                           </span>
                           <p className="text-sm font-semibold text-[#172B3A]">{q.prompt}</p>
@@ -1249,7 +1249,7 @@ export function CoursePlayerView({
                                   onClick={() => handleSelectQuizOption(q.id, optIdx, isMulti)}
                                   className={`w-full text-left p-3 rounded-lg text-xs font-medium border transition-colors flex items-center justify-between cursor-pointer ${
                                     isSelected
-                                      ? 'bg-[#E6F4F3] border-[#168C83] text-[#102B46]'
+                                      ? 'bg-[#E6F4F8] border-[#094860] text-[#082734]'
                                       : 'bg-white border-[#E2E8F0] text-[#172B3A] hover:bg-[#F1F5F9]'
                                   }`}
                                 >
@@ -1257,7 +1257,7 @@ export function CoursePlayerView({
                                   <span
                                     className={`w-4 h-4 rounded-${isMulti ? 'md' : 'full'} border flex items-center justify-center ${
                                       isSelected
-                                        ? 'bg-[#168C83] border-[#168C83]'
+                                        ? 'bg-[#094860] border-[#094860]'
                                         : 'border-[#CBD5E1]'
                                     }`}
                                   >
@@ -1273,7 +1273,7 @@ export function CoursePlayerView({
                       <button
                         type="submit"
                         disabled={submittingQuiz}
-                        className="py-2.5 px-5 rounded-xl font-bold text-xs bg-[#102B46] text-white hover:bg-[#1769AA] transition-colors cursor-pointer disabled:opacity-60"
+                        className="py-2.5 px-5 rounded-xl font-bold text-xs bg-[#082734] text-white hover:bg-[#094860] transition-colors cursor-pointer disabled:opacity-60"
                       >
                         {submittingQuiz ? 'Evaluating...' : 'Submit Assessment'}
                       </button>
@@ -1281,12 +1281,12 @@ export function CoursePlayerView({
                   </div>
                 ) : currentAssignment ? (
                   <form onSubmit={handleAssignmentSubmit} className="space-y-4">
-                    <h3 className="text-lg font-bold text-[#102B46]">{currentAssignment.title}</h3>
+                    <h3 className="text-lg font-bold text-[#082734]">{currentAssignment.title}</h3>
                     <p className="text-xs text-[#172B3A] leading-relaxed whitespace-pre-wrap">
                       {currentAssignment.instructions}
                     </p>
                     <div className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] space-y-3">
-                      <label className="text-xs font-mono uppercase text-[#168C83] font-bold block">
+                      <label className="text-xs font-mono uppercase text-[#094860] font-bold block">
                         Your Practical Solution / Repository URL
                       </label>
                       <textarea
@@ -1294,15 +1294,15 @@ export function CoursePlayerView({
                         value={assignmentText}
                         onChange={(e) => setAssignmentText(e.target.value)}
                         placeholder="Paste your repository URL or solution notes..."
-                        className="w-full bg-white text-[#172B3A] text-xs p-3 rounded-lg border border-[#E2E8F0] focus:outline-hidden focus:border-[#168C83]"
+                        className="w-full bg-white text-[#172B3A] text-xs p-3 rounded-lg border border-[#E2E8F0] focus:outline-hidden focus:border-[#094860]"
                       />
                       {assignmentStatus && (
-                        <p className="text-xs text-[#168C83] font-semibold">{assignmentStatus}</p>
+                        <p className="text-xs text-[#094860] font-semibold">{assignmentStatus}</p>
                       )}
                       <button
                         type="submit"
                         disabled={submittingAssignment || !assignmentText.trim()}
-                        className="py-2.5 px-4 rounded-xl text-xs font-bold bg-[#102B46] text-white hover:bg-[#1769AA] cursor-pointer disabled:opacity-50"
+                        className="py-2.5 px-4 rounded-xl text-xs font-bold bg-[#082734] text-white hover:bg-[#094860] cursor-pointer disabled:opacity-50"
                       >
                         {submittingAssignment ? 'Submitting...' : 'Submit Assignment'}
                       </button>
@@ -1319,7 +1319,7 @@ export function CoursePlayerView({
             {activeTab === 'qa' && (
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-base font-bold text-[#102B46]">Lesson Q&amp;A &amp; Issue Report</h3>
+                  <h3 className="text-base font-bold text-[#082734]">Lesson Q&amp;A &amp; Issue Report</h3>
                   <p className="text-xs text-[#64748B] mt-1">
                     Need help with this lecture or spotted a playback/content issue? Send a note to the YSM Infotech academic support team.
                   </p>
@@ -1331,7 +1331,7 @@ export function CoursePlayerView({
                     value={issueSummary}
                     onChange={(e) => setIssueSummary(e.target.value)}
                     placeholder={`Describe your question or issue for "${activeLesson?.title || 'this lesson'}"...`}
-                    className="w-full bg-white text-[#172B3A] text-xs p-3 rounded-lg border border-[#E2E8F0] focus:outline-hidden focus:border-[#168C83]"
+                    className="w-full bg-white text-[#172B3A] text-xs p-3 rounded-lg border border-[#E2E8F0] focus:outline-hidden focus:border-[#094860]"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="text-[11px] text-[#64748B]">
@@ -1341,7 +1341,7 @@ export function CoursePlayerView({
                       href={`/contact?subject=${encodeURIComponent(
                         `Lesson Support: ${course.title} - ${activeLesson?.title || ''}`
                       )}&message=${encodeURIComponent(issueSummary)}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#102B46] text-white hover:bg-[#1769AA] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#082734] text-white hover:bg-[#094860] transition-colors"
                     >
                       Continue to Support Form &rarr;
                     </Link>
@@ -1357,7 +1357,7 @@ export function CoursePlayerView({
           <div className="p-4 border-b border-[#E2E8F0] bg-white space-y-2.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <span className="font-mono text-xs uppercase font-bold text-[#102B46] tracking-wider block">
+                <span className="font-mono text-xs uppercase font-bold text-[#082734] tracking-wider block">
                   Course Syllabus
                 </span>
                 <span className="text-xs text-[#64748B]">
@@ -1365,7 +1365,7 @@ export function CoursePlayerView({
                 </span>
               </div>
               {!isEnrolled && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#E6F4F3] text-[#168C83] border border-[#168C83]/25 uppercase font-bold shrink-0">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#E6F4F8] text-[#094860] border border-[#094860]/25 uppercase font-bold shrink-0">
                   Preview Mode
                 </span>
               )}
@@ -1377,8 +1377,8 @@ export function CoursePlayerView({
                 onClick={() => setShowBookmarksOnly((prev) => !prev)}
                 className={`w-full py-1.5 px-3 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer text-left flex items-center justify-between ${
                   showBookmarksOnly
-                    ? 'bg-[#EFF6FF] border-[#1769AA]/30 text-[#1769AA]'
-                    : 'bg-[#F7F8FA] border-[#E2E8F0] text-[#64748B] hover:text-[#102B46]'
+                    ? 'bg-[#EFF6FF] border-[#094860]/30 text-[#094860]'
+                    : 'bg-[#F7F8FA] border-[#E2E8F0] text-[#64748B] hover:text-[#082734]'
                 }`}
               >
                 <span>Bookmarked Lessons ({bookmarkedLessonIds.length})</span>
@@ -1410,7 +1410,7 @@ export function CoursePlayerView({
                         [section.id]: !prev[section.id],
                       }))
                     }
-                    className="w-full p-3.5 bg-[#F7F8FA] hover:bg-[#F1F5F9] text-xs font-bold text-[#102B46] flex items-center justify-between gap-2 border-b border-[#E2E8F0] transition-colors cursor-pointer text-left"
+                    className="w-full p-3.5 bg-[#F7F8FA] hover:bg-[#F1F5F9] text-xs font-bold text-[#082734] flex items-center justify-between gap-2 border-b border-[#E2E8F0] transition-colors cursor-pointer text-left"
                   >
                     <div className="min-w-0 flex-1">
                       <span className="block break-words leading-snug">{section.title}</span>
@@ -1447,7 +1447,7 @@ export function CoursePlayerView({
                             onClick={() => changeActiveLesson(les.id)}
                             className={`w-full p-3.5 text-left transition-colors flex items-start gap-3 cursor-pointer ${
                               isCurrent
-                                ? 'bg-[#E6F4F3]/75 border-l-4 border-[#168C83]'
+                                ? 'bg-[#E6F4F8]/75 border-l-4 border-[#094860]'
                                 : 'hover:bg-[#F1F5F9]'
                             }`}
                           >
@@ -1469,7 +1469,7 @@ export function CoursePlayerView({
                                 </span>
                               ) : isCurrent ? (
                                 <span
-                                  className="w-4 h-4 rounded-full bg-[#168C83] text-white flex items-center justify-center text-[9px] font-bold"
+                                  className="w-4 h-4 rounded-full bg-[#094860] text-white flex items-center justify-center text-[9px] font-bold"
                                   title="Current Lesson"
                                 >
                                   ▶
@@ -1486,14 +1486,14 @@ export function CoursePlayerView({
                               <div className="flex items-start justify-between gap-2">
                                 <span
                                   className={`text-xs break-words leading-snug ${
-                                    isCurrent ? 'font-bold text-[#102B46]' : 'font-medium text-[#172B3A]'
+                                    isCurrent ? 'font-bold text-[#082734]' : 'font-medium text-[#172B3A]'
                                   }`}
                                 >
                                   {les.title}
                                 </span>
                                 {lesBookmarked && (
                                   <span
-                                    className="text-[#1769AA] text-[11px] shrink-0"
+                                    className="text-[#094860] text-[11px] shrink-0"
                                     title="Bookmarked"
                                   >
                                     ★
@@ -1507,7 +1507,7 @@ export function CoursePlayerView({
                                   {getLessonTypeLabel(les.lessonType)}
                                 </span>
                                 {isPreview && (
-                                  <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-[#E6F4F3] text-[#168C83] border border-[#168C83]/20 font-bold">
+                                  <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-[#E6F4F8] text-[#094860] border border-[#094860]/20 font-bold">
                                     FREE PREVIEW
                                   </span>
                                 )}

@@ -184,12 +184,12 @@ export function EmailOtpVerifyPanel({
 
   return (
     <form onSubmit={handleVerify} className="space-y-5" noValidate>
-      <div className="p-3.5 rounded-xl bg-[#F4F8F7] border border-[#DCE6E4] flex items-start gap-2.5">
-        <svg className="w-4 h-4 shrink-0 text-[#176B68] mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <div className="p-3.5 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] flex items-start gap-2.5">
+        <svg className="w-4 h-4 shrink-0 text-[#094860] mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <rect x="2" y="4" width="20" height="16" rx="2" />
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
         </svg>
-        <p className="text-xs text-[#3F514E] leading-relaxed">
+        <p className="text-xs text-[#4C6670] leading-relaxed">
           {sent
             ? 'A 6-digit verification code has been sent to your registered email address. It expires in 5 minutes.'
             : 'Request a 6-digit verification code to be sent to your registered email address.'}
@@ -228,14 +228,14 @@ export function EmailOtpVerifyPanel({
           type="button"
           onClick={handleSendOtp}
           disabled={resending}
-          className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
           {resending ? 'Sending Email Code...' : 'Send Verification Code to Email'}
         </button>
       ) : (
         <>
           <fieldset className="space-y-2">
-            <legend className="block text-[11px] font-bold uppercase tracking-wider text-[#586765] mb-2">
+            <legend className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-2">
               Enter 6-Digit Email Code
             </legend>
             <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
@@ -258,16 +258,16 @@ export function EmailOtpVerifyPanel({
                     setPanelError(null);
                     applyPastedCode(e.clipboardData.getData('text'), index);
                   }}
-                  className={`w-full h-12 sm:h-13 rounded-xl border text-center font-mono text-lg font-bold text-[#102B46] transition-all focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8] focus:border-[#176B68] disabled:opacity-60 ${
+                  className={`w-full h-12 sm:h-13 rounded-xl border text-center font-mono text-lg font-bold text-[#082734] transition-all focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7] focus:border-[#094860] disabled:opacity-60 ${
                     digit
-                      ? 'border-[#176B68] bg-[#F2FBF9]'
-                      : 'border-[#DCE6E4] bg-white'
+                      ? 'border-[#094860] bg-[#EBF6F9]'
+                      : 'border-[#D7E7ED] bg-white'
                   }`}
                 />
               ))}
             </div>
             {otpCode.length > 0 && otpCode.length < OTP_LENGTH && (
-              <p className="text-[11px] text-[#586765] text-center pt-0.5" aria-live="polite">
+              <p className="text-[11px] text-[#4C6670] text-center pt-0.5" aria-live="polite">
                 Enter all 6 digits to verify ({otpCode.length}/6).
               </p>
             )}
@@ -276,7 +276,7 @@ export function EmailOtpVerifyPanel({
           <button
             type="submit"
             disabled={loading || verifiedSuccess || otpCode.length !== OTP_LENGTH}
-            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-xs disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-xs disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -291,9 +291,9 @@ export function EmailOtpVerifyPanel({
           </button>
 
           {/* Resend Context — strictly scoped inside OTP panel */}
-          <div className="pt-1 border-t border-[#EDF2F1] space-y-2">
+          <div className="pt-1 border-t border-[#E3EEF2] space-y-2">
             {resendMessage && (
-              <p className="text-[11px] text-[#176B68] text-center font-medium" aria-live="polite">
+              <p className="text-[11px] text-[#094860] text-center font-medium" aria-live="polite">
                 {resendMessage}
               </p>
             )}
@@ -302,7 +302,7 @@ export function EmailOtpVerifyPanel({
                 type="button"
                 disabled={loading || resending || cooldown > 0}
                 onClick={handleSendOtp}
-                className="text-[#176B68] font-semibold hover:underline disabled:text-[#7E8E8B] disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
+                className="text-[#094860] font-semibold hover:underline disabled:text-[#647E87] disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
               >
                 {resending
                   ? 'Sending...'
@@ -314,7 +314,7 @@ export function EmailOtpVerifyPanel({
                 <button
                   type="button"
                   onClick={onBack}
-                  className="text-[#586765] hover:text-[#102B46] hover:underline cursor-pointer"
+                  className="text-[#4C6670] hover:text-[#082734] hover:underline cursor-pointer"
                 >
                   {backLabel}
                 </button>
@@ -329,7 +329,7 @@ export function EmailOtpVerifyPanel({
           <button
             type="button"
             onClick={onBack}
-            className="text-[#586765] hover:text-[#102B46] hover:underline cursor-pointer"
+            className="text-[#4C6670] hover:text-[#082734] hover:underline cursor-pointer"
           >
             {backLabel}
           </button>

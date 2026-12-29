@@ -12,7 +12,7 @@ function getCareerRoleIcon(role: string) {
   const lower = role.toLowerCase();
   if (lower.includes('ai') || lower.includes('machine learning')) {
     return (
-      <svg className="w-4 h-4 text-[#176B68]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="w-4 h-4 text-[#094860]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2" />
       </svg>
@@ -20,7 +20,7 @@ function getCareerRoleIcon(role: string) {
   }
   if (lower.includes('data') || lower.includes('analyst')) {
     return (
-      <svg className="w-4 h-4 text-[#176B68]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="w-4 h-4 text-[#094860]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <line x1="18" y1="20" x2="18" y2="10" />
         <line x1="12" y1="20" x2="12" y2="4" />
         <line x1="6" y1="20" x2="6" y2="14" />
@@ -29,14 +29,14 @@ function getCareerRoleIcon(role: string) {
   }
   if (lower.includes('automation')) {
     return (
-      <svg className="w-4 h-4 text-[#176B68]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="w-4 h-4 text-[#094860]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="3" />
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
       </svg>
     );
   }
   return (
-    <svg className="w-4 h-4 text-[#176B68]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="w-4 h-4 text-[#094860]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="16 18 22 12 16 6" />
       <polyline points="8 6 2 12 8 18" />
     </svg>
@@ -49,14 +49,14 @@ export function CourseCareerPaths({ course }: CourseCareerPathsProps) {
   )}`;
 
   return (
-    <section className="py-14 sm:py-20 bg-[#F5F8F7] border-b border-[#E3ECEA]">
+    <section className="py-14 sm:py-20 bg-[#F2F8FA] border-b border-[#D7E7ED]">
       <Container>
         {/* Section Header */}
         <div className="max-w-3xl mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white text-[#176B68] border border-[#E3ECEA] mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white text-[#094860] border border-[#D7E7ED] mb-3">
             <span>CAREER PATHWAYS</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#111817]">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#082734]">
             {course.careerOpportunitiesTitle || 'Career Opportunities After Course'}
           </h2>
         </div>
@@ -66,12 +66,12 @@ export function CourseCareerPaths({ course }: CourseCareerPathsProps) {
           {course.careerRoles.map((role, idx) => (
             <div
               key={idx}
-              className="p-4 rounded-xl bg-white border border-[#E3ECEA] flex items-center gap-3 shadow-2xs hover:border-[#176B68] transition-colors"
+              className="p-4 rounded-xl bg-white border border-[#D7E7ED] flex items-center gap-3 shadow-2xs hover:border-[#094860] transition-colors"
             >
-              <div className="w-8 h-8 rounded-md bg-[#F5F8F7] border border-[#E3ECEA] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-md bg-[#F2F8FA] border border-[#D7E7ED] flex items-center justify-center shrink-0">
                 {getCareerRoleIcon(role)}
               </div>
-              <span className="text-sm font-semibold text-[#111817]">
+              <span className="text-sm font-semibold text-[#082734]">
                 {role}
               </span>
             </div>
@@ -84,7 +84,7 @@ export function CourseCareerPaths({ course }: CourseCareerPathsProps) {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold bg-[#094860] text-white hover:bg-[#073649] transition-colors"
           >
             <span>Inquire About Placements &rarr;</span>
           </a>

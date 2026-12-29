@@ -18,7 +18,7 @@ export default async function Home() {
   const { items: placementItems, total: placementTotal } = await getPublishedPlacements(8, 0);
 
   return (
-    <div className="min-h-screen flex flex-col text-[#071B1C] bg-white">
+    <div className="min-h-screen flex flex-col text-[#062C3C] bg-white">
       <HashRedirectHandler />
       {/* 1. Editorial Hero Stage with Refined Navbar & Asymmetric Hero */}
       <div className="flex flex-col bg-[#FAF8F4]">

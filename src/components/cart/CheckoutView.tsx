@@ -144,7 +144,7 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
           email: authenticatedUser.email,
           contact: authenticatedUser.phone,
         },
-        theme: { color: '#176B68' },
+        theme: { color: '#094860' },
         handler: async (resp: {
           razorpay_payment_id: string;
           razorpay_order_id: string;
@@ -215,22 +215,22 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
 
   if (cart.length === 0 && !statusNotice) {
     return (
-      <div className="py-20 bg-[#F8FAFA] min-h-[70vh] flex items-center justify-center">
+      <div className="py-20 bg-[#F2F8FA] min-h-[70vh] flex items-center justify-center">
         <Container className="text-center max-w-md">
-          <h2 className="text-2xl font-bold text-[#111817] mb-2">Your cart is empty</h2>
-          <p className="text-sm text-[#586765] mb-6">
+          <h2 className="text-2xl font-bold text-[#082734] mb-2">Your cart is empty</h2>
+          <p className="text-sm text-[#4C6670] mb-6">
             Explore our courses or check your existing orders and payment history.
           </p>
           <div className="flex items-center justify-center gap-3">
             <Link
               href="/courses"
-              className="inline-flex items-center justify-center py-3 px-6 rounded-xl font-semibold text-sm bg-[#176B68] text-white hover:bg-[#104E4D]"
+              className="inline-flex items-center justify-center py-3 px-6 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649]"
             >
               Browse Courses
             </Link>
             <Link
               href="/learning/orders"
-              className="inline-flex items-center justify-center py-3 px-5 rounded-xl font-semibold text-sm border border-[#E3ECEA] bg-white text-[#111817]"
+              className="inline-flex items-center justify-center py-3 px-5 rounded-xl font-semibold text-sm border border-[#D7E7ED] bg-white text-[#082734]"
             >
               My Orders
             </Link>
@@ -241,14 +241,14 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
   }
 
   return (
-    <div className="py-12 sm:py-16 bg-[#F8FAFA] min-h-[80vh]">
+    <div className="py-12 sm:py-16 bg-[#F2F8FA] min-h-[80vh]">
       <Container>
         <div className="max-w-5xl mx-auto">
           <div className="mb-8">
-            <span className="font-mono text-xs uppercase tracking-wider text-[#176B68] font-bold block mb-1">
+            <span className="font-mono text-xs uppercase tracking-wider text-[#094860] font-bold block mb-1">
               SECURE RAZORPAY TEST MODE CHECKOUT
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#111817]">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#082734]">
               Complete Your Enrollment
             </h1>
           </div>
@@ -258,7 +258,7 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
               className={`mb-6 rounded-2xl border p-5 text-sm space-y-2 ${
                 statusNotice.uncertain
                   ? 'bg-amber-50 border-amber-200 text-amber-950'
-                  : 'bg-white border-[#E3ECEA] text-[#111817]'
+                  : 'bg-white border-[#D7E7ED] text-[#082734]'
               }`}
             >
               <div className="font-bold">
@@ -268,7 +268,7 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
               <div className="pt-1 flex flex-wrap gap-3">
                 <Link
                   href="/learning/orders"
-                  className="px-4 py-2 rounded-lg bg-[#176B68] text-white text-xs font-bold"
+                  className="px-4 py-2 rounded-lg bg-[#094860] text-white text-xs font-bold"
                 >
                   Open My Orders &amp; Payments
                 </Link>
@@ -281,10 +281,10 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
             <div className="lg:col-span-7 space-y-6">
               <form
                 onSubmit={handleCheckout}
-                className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E3ECEA] shadow-xs space-y-5 text-left"
+                className="p-6 sm:p-8 rounded-2xl bg-white border border-[#D7E7ED] shadow-xs space-y-5 text-left"
               >
-                <div className="flex items-center justify-between border-b border-[#E3ECEA] pb-3">
-                  <h2 className="text-base font-bold text-[#111817]">
+                <div className="flex items-center justify-between border-b border-[#D7E7ED] pb-3">
+                  <h2 className="text-base font-bold text-[#082734]">
                     Authenticated Student Account
                   </h2>
                   <span className="text-[11px] font-mono text-emerald-700 font-semibold">
@@ -293,13 +293,13 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                  <div className="p-3 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA]">
-                    <span className="text-[#586765] block">Student Name</span>
-                    <span className="font-bold text-[#111817]">{authenticatedUser.name}</span>
+                  <div className="p-3 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED]">
+                    <span className="text-[#4C6670] block">Student Name</span>
+                    <span className="font-bold text-[#082734]">{authenticatedUser.name}</span>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA]">
-                    <span className="text-[#586765] block">Registered Email</span>
-                    <span className="font-bold text-[#111817]">{authenticatedUser.email}</span>
+                  <div className="p-3 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED]">
+                    <span className="text-[#4C6670] block">Registered Email</span>
+                    <span className="font-bold text-[#082734]">{authenticatedUser.email}</span>
                   </div>
                 </div>
 
@@ -312,7 +312,7 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {loading
                     ? 'Preparing Order & Gateway...'
@@ -323,33 +323,33 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
 
             {/* Order Summary & Server-Validated Coupon */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="p-6 rounded-2xl bg-white border border-[#E3ECEA] shadow-xs space-y-4">
-                <h2 className="text-base font-bold text-[#111817] border-b border-[#E3ECEA] pb-3">
+              <div className="p-6 rounded-2xl bg-white border border-[#D7E7ED] shadow-xs space-y-4">
+                <h2 className="text-base font-bold text-[#082734] border-b border-[#D7E7ED] pb-3">
                   Order Summary ({cart.length})
                 </h2>
 
                 <div className="space-y-3 text-xs">
                   {cart.map((item) => (
                     <div key={item.courseId} className="flex justify-between gap-3">
-                      <span className="font-semibold text-[#111817]">{item.title}</span>
-                      <span className="font-mono font-bold text-[#111817] shrink-0">
+                      <span className="font-semibold text-[#082734]">{item.title}</span>
+                      <span className="font-mono font-bold text-[#082734] shrink-0">
                         ₹{(item.discountPrice ?? item.price).toLocaleString('en-IN')}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <form onSubmit={handleApplyCoupon} className="pt-3 border-t border-[#E3ECEA] flex gap-2">
+                <form onSubmit={handleApplyCoupon} className="pt-3 border-t border-[#D7E7ED] flex gap-2">
                   <input
                     type="text"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
                     placeholder="Coupon code"
-                    className="flex-1 px-3 py-2 rounded-lg border border-[#E3ECEA] text-xs uppercase"
+                    className="flex-1 px-3 py-2 rounded-lg border border-[#D7E7ED] text-xs uppercase"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-lg bg-[#0B201F] text-white text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-[#062C3C] text-white text-xs font-bold cursor-pointer"
                   >
                     Apply
                   </button>
@@ -362,9 +362,9 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
                   </div>
                 )}
 
-                <div className="pt-3 border-t border-[#E3ECEA] flex justify-between items-center">
-                  <span className="text-sm font-bold text-[#111817]">Total Payable</span>
-                  <span className="text-xl font-bold text-[#176B68]">
+                <div className="pt-3 border-t border-[#D7E7ED] flex justify-between items-center">
+                  <span className="text-sm font-bold text-[#082734]">Total Payable</span>
+                  <span className="text-xl font-bold text-[#094860]">
                     ₹{finalPayable.toLocaleString('en-IN')}
                   </span>
                 </div>

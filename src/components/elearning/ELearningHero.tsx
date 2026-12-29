@@ -10,14 +10,14 @@ export function ELearningHero() {
   const { hero } = ELEARNING_DATA;
 
   return (
-    <section className="relative bg-[#0B201F] text-white pt-10 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28 border-b border-[#163635] overflow-hidden">
+    <section className="relative bg-[#062C3C] text-white pt-10 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28 border-b border-[#094860] overflow-hidden">
       {/* Background Architectural Patterns */}
       <div
         className="pointer-events-none absolute inset-0 opacity-15 [background-image:linear-gradient(to_right,rgba(22,182,184,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(22,182,184,0.12)_1px,transparent_1px)] [background-size:56px_56px]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -top-40 right-1/4 w-[600px] h-[600px] rounded-full bg-[#16B6B8]/10 blur-[140px]"
+        className="pointer-events-none absolute -top-40 right-1/4 w-[600px] h-[600px] rounded-full bg-[#0EA5B7]/10 blur-[140px]"
         aria-hidden="true"
       />
 
@@ -25,7 +25,7 @@ export function ELearningHero() {
         {/* Breadcrumb Navigation */}
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs sm:text-[13px] text-[#9CBDBA] mb-8 font-sans"
+          className="flex items-center gap-2 text-xs sm:text-[13px] text-[#9CC7D4] mb-8 font-sans"
         >
           <Link
             href="/"
@@ -43,11 +43,11 @@ export function ELearningHero() {
           <div className="lg:col-span-7 space-y-6 text-left">
             {/* Accreditation Badge */}
             <div className="flex flex-wrap items-center gap-2.5 text-xs">
-              <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-[#5BC4CC] bg-white/5 px-3 py-1 rounded border border-white/10">
+              <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-[#38BDF8] bg-white/5 px-3 py-1 rounded border border-white/10">
                 {hero.eyebrow}
               </span>
               <span className="text-white/30 hidden sm:inline">&bull;</span>
-              <span className="text-xs font-medium text-[#D8E6E4] hidden sm:inline">
+              <span className="text-xs font-medium text-[#D7E7ED] hidden sm:inline">
                 Live &amp; On-Demand Digital Training
               </span>
             </div>
@@ -60,9 +60,9 @@ export function ELearningHero() {
             </div>
 
             {/* Lead Supporting Paragraphs */}
-            <div className="space-y-4 text-base sm:text-[17px] text-[#D8E6E4] leading-[1.75] font-normal max-w-2xl">
+            <div className="space-y-4 text-base sm:text-[17px] text-[#D7E7ED] leading-[1.75] font-normal max-w-2xl">
               <p>{hero.leadParagraph}</p>
-              <p className="text-sm sm:text-base text-[#B0CAC7] leading-relaxed border-l-2 border-[#16B6B8] pl-4 italic">
+              <p className="text-sm sm:text-base text-[#B0CAC7] leading-relaxed border-l-2 border-[#0EA5B7] pl-4 italic">
                 &ldquo;{hero.secondaryParagraph}&rdquo;
               </p>
             </div>
@@ -73,7 +73,7 @@ export function ELearningHero() {
                 href="https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20would%20like%20to%20learn%20more%20about%20your%20E-Learning%20programs%20and%20upcoming%20batch%20timings."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg font-bold text-sm bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors shadow-sm cursor-pointer"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg font-bold text-sm bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors shadow-sm cursor-pointer"
               >
                 <svg
                   className="w-4 h-4 fill-current shrink-0"
@@ -91,7 +91,7 @@ export function ELearningHero() {
               >
                 <span>Explore 13 Programs</span>
                 <svg
-                  className="w-4 h-4 text-[#5BC4CC]"
+                  className="w-4 h-4 text-[#38BDF8]"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -120,8 +120,8 @@ export function ELearningHero() {
 
           {/* Right Column (5 cols): Authentic Corporate Digital Learning Photography */}
           <div className="lg:col-span-5">
-            <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-[#081B1A] shadow-2xl">
-              <div className="relative aspect-[4/3] w-full bg-[#081B1A]">
+            <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-[#082734] shadow-2xl">
+              <div className="relative aspect-[4/3] w-full bg-[#082734]">
                 <Image
                   src="/images/hero/Focused Remote Work Setup.png"
                   alt="Software engineer participating in high-definition interactive online training"
@@ -130,13 +130,13 @@ export function ELearningHero() {
                   className="object-cover object-center"
                   priority
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#081B1A] via-transparent to-transparent opacity-60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#082734] via-transparent to-transparent opacity-60" />
               </div>
 
               {/* Verified Institutional Caption */}
-              <div className="p-5 bg-[#081B1A] border-t border-white/10 flex items-center justify-between">
+              <div className="p-5 bg-[#082734] border-t border-white/10 flex items-center justify-between">
                 <div>
-                  <span className="font-mono text-[10px] text-[#5BC4CC] uppercase tracking-wider block font-semibold">
+                  <span className="font-mono text-[10px] text-[#38BDF8] uppercase tracking-wider block font-semibold">
                     ENTERPRISE DIGITAL TRAINING
                   </span>
                   <p className="text-xs text-white/90 font-medium mt-0.5">

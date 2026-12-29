@@ -9,7 +9,7 @@ export function ELearningClosingCTA() {
   const { finalCtaSection } = ELEARNING_DATA;
 
   return (
-    <section className="relative py-20 sm:py-24 md:py-28 bg-[#102E2D] text-white border-t border-white/10 overflow-hidden">
+    <section className="relative py-20 sm:py-24 md:py-28 bg-[#062C3C] text-white border-t border-white/10 overflow-hidden">
       {/* Background Architectural Patterns */}
       <div
         className="pointer-events-none absolute inset-0 opacity-15 [background-image:linear-gradient(to_right,rgba(22,182,184,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(22,182,184,0.15)_1px,transparent_1px)] [background-size:48px_48px]"
@@ -17,18 +17,18 @@ export function ELearningClosingCTA() {
       />
 
       <div
-        className="pointer-events-none absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#16B6B8]/20 blur-3xl"
+        className="pointer-events-none absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#0EA5B7]/20 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#5BC4CC]/15 blur-3xl"
+        className="pointer-events-none absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#38BDF8]/15 blur-3xl"
         aria-hidden="true"
       />
 
       <Container className="relative z-10 text-center max-w-3xl mx-auto">
         {/* Monospace Editorial Indicator */}
         <div className="flex items-center justify-center gap-3 font-mono text-[11px] sm:text-xs text-white/60 uppercase tracking-widest mb-6 font-semibold">
-          <span className="text-[#5BC4CC]">{finalCtaSection.eyebrow}</span>
+          <span className="text-[#38BDF8]">{finalCtaSection.eyebrow}</span>
           <span>&bull;</span>
           <span>ADMISSIONS &amp; ENROLLMENT</span>
         </div>
@@ -44,7 +44,7 @@ export function ELearningClosingCTA() {
         </p>
 
         {/* Closing Brand Statement */}
-        <p className="text-xs sm:text-sm text-[#9CBDBA] leading-relaxed max-w-xl mx-auto mb-10">
+        <p className="text-xs sm:text-sm text-[#9CC7D4] leading-relaxed max-w-xl mx-auto mb-10">
           {finalCtaSection.closingBrandStatement}
         </p>
 
@@ -54,7 +54,7 @@ export function ELearningClosingCTA() {
             href={finalCtaSection.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-[#16B6B8] hover:bg-[#5BC4CC] text-[#0A201F] font-bold text-sm transition-all duration-200 shadow-md transform hover:-translate-y-0.5 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-[#0EA5B7] hover:bg-[#38BDF8] text-[#062C3C] font-bold text-sm transition-all duration-200 shadow-md transform hover:-translate-y-0.5 cursor-pointer"
           >
             <svg
               className="w-4 h-4 fill-current shrink-0"
@@ -85,7 +85,7 @@ export function ELearningClosingCTA() {
         </div>
 
         {/* Institutional Accreditation Micro-Badge */}
-        <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-4 text-xs text-[#5BC4CC]">
+        <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-4 text-xs text-[#38BDF8]">
           <span className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             ISO 9001:2015 Accredited IT Training Academy

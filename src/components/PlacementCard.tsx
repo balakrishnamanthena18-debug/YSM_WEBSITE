@@ -16,9 +16,9 @@ export function PlacementCard({ profile }: { profile: PublicPlacementProfile }) 
     .join('');
 
   return (
-    <article className="bg-white border border-[#E3ECEA] rounded-2xl overflow-hidden flex flex-col h-full">
+    <article className="bg-white border border-[#D7E7ED] rounded-2xl overflow-hidden flex flex-col h-full">
       {/* 1. Candidate photograph at the top */}
-      <div className="relative w-full aspect-[4/3] bg-[#F4F7F6] overflow-hidden border-b border-[#E3ECEA]">
+      <div className="relative w-full aspect-[4/3] bg-[#F4F7F6] overflow-hidden border-b border-[#D7E7ED]">
         {!photoError && profile.candidateImageUrl ? (
           <Image
             src={profile.candidateImageUrl}
@@ -29,7 +29,7 @@ export function PlacementCard({ profile }: { profile: PublicPlacementProfile }) 
             onError={() => setPhotoError(true)}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[#EBF7F5] text-[#176B68] text-2xl font-bold">
+          <div className="w-full h-full flex items-center justify-center bg-[#E6F4F8] text-[#094860] text-2xl font-bold">
             {initials || 'YSM'}
           </div>
         )}
@@ -37,14 +37,14 @@ export function PlacementCard({ profile }: { profile: PublicPlacementProfile }) 
 
       <div className="p-5 flex-1 flex flex-col">
         {/* 2. Candidate full name immediately below the photograph */}
-        <h3 className="text-base font-bold text-[#071B1C] leading-snug">
+        <h3 className="text-base font-bold text-[#062C3C] leading-snug">
           {profile.candidateName}
         </h3>
 
         {/* 3. Company logo and company name */}
         <div className="mt-2.5 flex items-center gap-2 min-h-[24px]">
           {profile.companyLogoUrl && !logoError ? (
-            <div className="relative w-6 h-6 shrink-0 rounded bg-white border border-[#E3ECEA] overflow-hidden flex items-center justify-center">
+            <div className="relative w-6 h-6 shrink-0 rounded bg-white border border-[#D7E7ED] overflow-hidden flex items-center justify-center">
               <Image
                 src={profile.companyLogoUrl}
                 alt={profile.companyName}
@@ -55,29 +55,29 @@ export function PlacementCard({ profile }: { profile: PublicPlacementProfile }) 
               />
             </div>
           ) : null}
-          <span className="text-sm font-semibold text-[#102B46] truncate">
+          <span className="text-sm font-semibold text-[#082734] truncate">
             {profile.companyName}
           </span>
         </div>
 
         {/* 4. Job designation / role */}
-        <p className="mt-1.5 text-sm font-medium text-[#176B68] leading-snug">
+        <p className="mt-1.5 text-sm font-medium text-[#094860] leading-snug">
           {profile.jobTitle}
         </p>
 
         {/* 5. Course or training program completed */}
-        <p className="mt-3 pt-3 border-t border-[#F0F4F3] text-xs text-[#586765] leading-relaxed">
-          <span className="font-semibold text-[#071B1C]">Program:</span> {profile.courseTitle}
+        <p className="mt-3 pt-3 border-t border-[#F2F8FA] text-xs text-[#4C6670] leading-relaxed">
+          <span className="font-semibold text-[#062C3C]">Program:</span> {profile.courseTitle}
         </p>
 
         {/* 6. Placement year */}
-        <p className="mt-1 text-xs text-[#586765]">
-          <span className="font-semibold text-[#071B1C]">Placed:</span> {profile.placementYear}
+        <p className="mt-1 text-xs text-[#4C6670]">
+          <span className="font-semibold text-[#062C3C]">Placed:</span> {profile.placementYear}
         </p>
 
         {/* 7. Optional short testimonial */}
         {profile.testimonial ? (
-          <blockquote className="mt-3 pt-3 border-t border-[#F0F4F3] text-xs text-[#475569] leading-relaxed italic">
+          <blockquote className="mt-3 pt-3 border-t border-[#F2F8FA] text-xs text-[#475569] leading-relaxed italic">
             &ldquo;{profile.testimonial}&rdquo;
           </blockquote>
         ) : null}

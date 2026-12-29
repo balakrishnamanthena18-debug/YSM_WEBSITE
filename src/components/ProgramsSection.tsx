@@ -122,20 +122,20 @@ export function ProgramsSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5 text-left">
             <div className="flex items-center gap-3">
-              <span className="h-[2px] w-6 bg-[#16B6B8]" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#176B68]">
+              <span className="h-[2px] w-6 bg-[#0EA5B7]" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#094860]">
                 Programs &amp; Certifications
               </span>
             </div>
 
             <h2
               id="course-explorer-heading"
-              className="text-[30px] sm:text-[38px] md:text-[42px] font-bold tracking-tight text-[#111817] leading-[1.12]"
+              className="text-[30px] sm:text-[38px] md:text-[42px] font-bold tracking-tight text-[#082734] leading-[1.12]"
             >
               Specialized tracks in Data, AI, and Cloud Engineering.
             </h2>
 
-            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#586765] font-normal max-w-xl">
+            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#4C6670] font-normal max-w-xl">
               Choose a structured live cohort or self-paced e-learning track. Every program includes practical lab manuals and direct instructor guidance.
             </p>
           </div>
@@ -153,11 +153,11 @@ export function ProgramsSection() {
           {/* Subtle transition divider with domain badge */}
           <div className="flex items-center justify-between gap-4 mb-5 pb-3 border-b border-slate-200/85">
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase tracking-wider font-semibold text-[#071B1C]/70">
+              <span className="text-xs uppercase tracking-wider font-semibold text-[#062C3C]/70">
                 Explore by Domain
               </span>
             </div>
-            <div className="text-xs font-medium text-[#006B68]">
+            <div className="text-xs font-medium text-[#094860]">
               {isExpanded || displayedCourses.length <= 4 ? (
                 <span>Showing all {displayedCourses.length} programs</span>
               ) : (
@@ -195,16 +195,16 @@ export function ProgramsSection() {
                   aria-selected={isActive}
                   aria-controls="course-collection-grid"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B68]/40 ${isActive
-                    ? 'bg-[#176B68] text-white border border-[#176B68]'
-                    : 'bg-[#F5F9F8] hover:bg-white text-[#111817] hover:text-[#176B68] border border-[#E3ECEA]'
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#094860]/40 ${isActive
+                    ? 'bg-[#094860] text-white border border-[#094860]'
+                    : 'bg-[#F2F8FA] hover:bg-white text-[#082734] hover:text-[#094860] border border-[#D7E7ED]'
                     }`}
                 >
                   <span>{cat.label}</span>
                   <span
                     className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10.5px] font-mono ${isActive
-                      ? 'bg-[#104E4D] text-white'
-                      : 'bg-white text-[#586765]'
+                      ? 'bg-[#073649] text-white'
+                      : 'bg-white text-[#4C6670]'
                       }`}
                   >
                     {count}
@@ -217,14 +217,14 @@ export function ProgramsSection() {
 
         {/* Category Description Banner when filtered */}
         {selectedCategory !== 'all' && activeCategoryMeta && (
-          <div className="mb-8 p-4 rounded-lg bg-[#F5F9F8] border border-[#E3ECEA] flex items-center justify-between gap-4 flex-wrap">
-            <p className="text-xs sm:text-sm text-[#111817] font-medium">
+          <div className="mb-8 p-4 rounded-lg bg-[#F2F8FA] border border-[#D7E7ED] flex items-center justify-between gap-4 flex-wrap">
+            <p className="text-xs sm:text-sm text-[#082734] font-medium">
               {activeCategoryMeta.description}
             </p>
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className="text-xs font-semibold text-[#176B68] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#094860] hover:underline cursor-pointer"
             >
               Reset to All Programs &times;
             </button>
@@ -263,11 +263,11 @@ export function ProgramsSection() {
             <button
               type="button"
               onClick={handleToggleExpand}
-              className="group inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-white text-[#006B68] border-2 border-[#006B68] hover:bg-[#006B68] hover:text-white transition-all duration-200 font-semibold text-sm sm:text-[15px] tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#006B68]/15 cursor-pointer active:scale-[0.98]"
+              className="group inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-white text-[#094860] border-2 border-[#094860] hover:bg-[#094860] hover:text-white transition-all duration-200 font-semibold text-sm sm:text-[15px] tracking-wide shadow-sm hover:shadow-lg hover:shadow-[#094860]/15 cursor-pointer active:scale-[0.98]"
             >
               <span>{isExpanded ? 'Show Less' : 'View All Programs'}</span>
               <svg
-                className={`w-4 h-4 text-[#006B68] group-hover:text-white transition-transform duration-200 ${isExpanded ? '-rotate-90' : 'group-hover:translate-x-1'
+                className={`w-4 h-4 text-[#094860] group-hover:text-white transition-transform duration-200 ${isExpanded ? '-rotate-90' : 'group-hover:translate-x-1'
                   }`}
                 viewBox="0 0 24 24"
                 fill="none"

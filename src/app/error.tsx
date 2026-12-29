@@ -20,9 +20,9 @@ export default function GlobalError({
     });
   };
   return (
-    <main className="min-h-[70vh] flex items-center justify-center bg-[#F8FAFA] px-4 py-16">
-      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E3ECEA] p-8 shadow-xs text-center space-y-5">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#EBF7F5] text-[#176B68] mx-auto">
+    <main className="min-h-[70vh] flex items-center justify-center bg-[#F2F8FA] px-4 py-16">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-[#D7E7ED] p-8 shadow-xs text-center space-y-5">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#E6F4F8] text-[#094860] mx-auto">
           <svg
             width="24"
             height="24"
@@ -41,13 +41,13 @@ export default function GlobalError({
         </div>
 
         <div className="space-y-2">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#176B68]">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#094860]">
             Temporary Service Interruption
           </p>
-          <h1 className="text-2xl font-extrabold text-[#111817] tracking-tight">
+          <h1 className="text-2xl font-extrabold text-[#082734] tracking-tight">
             Something went wrong
           </h1>
-          <p className="text-sm text-[#586765] leading-relaxed">
+          <p className="text-sm text-[#4C6670] leading-relaxed">
             We encountered an unexpected issue loading this page. Your account and learning
             progress remain safe.
           </p>
@@ -58,13 +58,13 @@ export default function GlobalError({
             type="button"
             disabled={isPending}
             onClick={handleRetry}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#176B68] hover:bg-[#104E4D] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#094860] hover:bg-[#073649] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
           >
             {isPending ? 'Retrying...' : 'Try Again'}
           </button>
           <Link
             href="/"
-            className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-[#E3ECEA] bg-white hover:bg-[#F8FAFA] text-[#111817] text-xs font-bold transition-colors"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-[#D7E7ED] bg-white hover:bg-[#F2F8FA] text-[#082734] text-xs font-bold transition-colors"
           >
             Return to Homepage
           </Link>

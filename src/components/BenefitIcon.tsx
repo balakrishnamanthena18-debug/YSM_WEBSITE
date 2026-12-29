@@ -9,31 +9,31 @@ interface BenefitIconProps {
 }
 
 export function BenefitIcon({ type, className = '' }: BenefitIconProps) {
-  // Domain color schemes
+  // Harmonized Ocean Teal-Blue domain icon styles
   const colorMap = {
     'online-training': {
-      bg: 'bg-gradient-to-br from-blue-50 via-blue-50/50 to-blue-100/80 text-blue-700 border-blue-200/80 group-hover:bg-blue-600 group-hover:text-white group-hover:shadow-blue-600/20',
+      bg: 'bg-gradient-to-br from-[#E6F4F8] via-[#EBF6F9] to-[#D7E7ED] text-[#094860] border-[#D7E7ED] group-hover:bg-[#094860] group-hover:text-white group-hover:shadow-[#094860]/20',
     },
     'industry-experts': {
-      bg: 'bg-gradient-to-br from-emerald-50 via-emerald-50/50 to-emerald-100/80 text-emerald-700 border-emerald-200/80 group-hover:bg-emerald-600 group-hover:text-white group-hover:shadow-emerald-600/20',
+      bg: 'bg-gradient-to-br from-[#E6F4F8] via-[#F2F8FA] to-[#D7E7ED] text-[#073649] border-[#D7E7ED] group-hover:bg-[#073649] group-hover:text-white group-hover:shadow-[#073649]/20',
     },
     'practice-manual': {
-      bg: 'bg-gradient-to-br from-amber-50 via-amber-50/50 to-amber-100/80 text-amber-700 border-amber-200/80 group-hover:bg-amber-600 group-hover:text-white group-hover:shadow-amber-600/20',
+      bg: 'bg-gradient-to-br from-[#EBF6F9] via-[#E6F4F8] to-[#D7E7ED] text-[#0EA5B7] border-[#D7E7ED] group-hover:bg-[#0EA5B7] group-hover:text-white group-hover:shadow-[#0EA5B7]/20',
     },
     'real-time-projects': {
-      bg: 'bg-gradient-to-br from-indigo-50 via-indigo-50/50 to-indigo-100/80 text-indigo-700 border-indigo-200/80 group-hover:bg-indigo-600 group-hover:text-white group-hover:shadow-indigo-600/20',
+      bg: 'bg-gradient-to-br from-[#E3EEF2] via-[#EBF6F9] to-[#D7E7ED] text-[#062C3C] border-[#D7E7ED] group-hover:bg-[#062C3C] group-hover:text-white group-hover:shadow-[#062C3C]/20',
     },
     'one-to-one': {
-      bg: 'bg-gradient-to-br from-rose-50 via-rose-50/50 to-rose-100/80 text-rose-700 border-rose-200/80 group-hover:bg-rose-600 group-hover:text-white group-hover:shadow-rose-600/20',
+      bg: 'bg-gradient-to-br from-[#E6F4F8] via-[#EBF6F9] to-[#D7E7ED] text-[#094860] border-[#D7E7ED] group-hover:bg-[#094860] group-hover:text-white group-hover:shadow-[#094860]/20',
     },
     'resume-building': {
-      bg: 'bg-gradient-to-br from-sky-50 via-sky-50/50 to-sky-100/80 text-sky-700 border-sky-200/80 group-hover:bg-sky-600 group-hover:text-white group-hover:shadow-sky-600/20',
+      bg: 'bg-gradient-to-br from-[#EBF6F9] via-[#E6F4F8] to-[#D7E7ED] text-[#094860] border-[#D7E7ED] group-hover:bg-[#0EA5B7] group-hover:text-white group-hover:shadow-[#0EA5B7]/20',
     },
     'mock-interview': {
-      bg: 'bg-gradient-to-br from-violet-50 via-violet-50/50 to-violet-100/80 text-violet-700 border-violet-200/80 group-hover:bg-violet-600 group-hover:text-white group-hover:shadow-violet-600/20',
+      bg: 'bg-gradient-to-br from-[#E3EEF2] via-[#EBF6F9] to-[#D7E7ED] text-[#073649] border-[#D7E7ED] group-hover:bg-[#073649] group-hover:text-white group-hover:shadow-[#073649]/20',
     },
     'placement-guidance': {
-      bg: 'bg-gradient-to-br from-teal-50 via-teal-50/50 to-teal-100/80 text-[#006B68] border-teal-200/80 group-hover:bg-[#006B68] group-hover:text-white group-hover:shadow-[#006B68]/20',
+      bg: 'bg-gradient-to-br from-[#E6F4F8] via-[#EBF6F9] to-[#D7E7ED] text-[#094860] border-[#D7E7ED] group-hover:bg-[#094860] group-hover:text-white group-hover:shadow-[#094860]/20',
     },
   }[type];
 

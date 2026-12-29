@@ -23,7 +23,7 @@ export default async function LearningPortalLayout({
   const { user } = session;
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-[#172B3A] flex flex-col selection:bg-[#168C83]/15 selection:text-[#102B46]">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#172B3A] flex flex-col selection:bg-[#094860]/15 selection:text-[#082734]">
       {/* Light-Theme Student Portal Navigation Bar */}
       <header className="sticky top-0 z-40 bg-white text-[#172B3A] border-b border-[#E2E8F0]">
         <Container>
@@ -39,7 +39,7 @@ export default async function LearningPortalLayout({
                 />
               </Link>
               <div className="hidden sm:flex items-center gap-2 border-l border-[#E2E8F0] pl-3">
-                <span className="font-mono text-[10.5px] font-bold tracking-wider uppercase text-[#168C83] bg-[#E6F4F3] border border-[#168C83]/20 px-2 py-0.5 rounded">
+                <span className="font-mono text-[10.5px] font-bold tracking-wider uppercase text-[#094860] bg-[#E6F4F8] border border-[#094860]/20 px-2 py-0.5 rounded">
                   Student Learning Portal
                 </span>
               </div>
@@ -60,7 +60,7 @@ export default async function LearningPortalLayout({
               )}
 
               <div className="flex items-center gap-2.5 text-xs text-left">
-                <div className="w-8 h-8 rounded-full bg-[#102B46] text-white font-bold flex items-center justify-center text-xs">
+                <div className="w-8 h-8 rounded-full bg-[#082734] text-white font-bold flex items-center justify-center text-xs">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="hidden lg:block">
@@ -72,7 +72,7 @@ export default async function LearningPortalLayout({
               <form action={logoutAction}>
                 <button
                   type="submit"
-                  className="p-2 text-[#64748B] hover:text-[#102B46] hover:bg-[#F1F5F9] rounded-lg transition-colors text-xs font-semibold cursor-pointer"
+                  className="p-2 text-[#64748B] hover:text-[#082734] hover:bg-[#F1F5F9] rounded-lg transition-colors text-xs font-semibold cursor-pointer"
                   title="Sign out of portal"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

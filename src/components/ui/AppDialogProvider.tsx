@@ -160,10 +160,10 @@ export function AppDialogProvider({ children }: { children: React.ReactNode }) {
     { badgeBg: string; badgeText: string; btnBg: string; btnHover: string }
   > = {
     primary: {
-      badgeBg: 'bg-[#EFF6FF] border-[#1769AA]/20',
-      badgeText: 'text-[#1769AA]',
-      btnBg: 'bg-[#102B46]',
-      btnHover: 'hover:bg-[#1769AA]',
+      badgeBg: 'bg-[#EFF6FF] border-[#094860]/20',
+      badgeText: 'text-[#094860]',
+      btnBg: 'bg-[#082734]',
+      btnHover: 'hover:bg-[#094860]',
     },
     warning: {
       badgeBg: 'bg-amber-50 border-amber-200',
@@ -187,7 +187,7 @@ export function AppDialogProvider({ children }: { children: React.ReactNode }) {
 
       {active && (
         <div
-          className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-[#102B46]/45 backdrop-blur-[2px]"
+          className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-[#082734]/45 backdrop-blur-[2px]"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) closeWithCancel();
           }}
@@ -228,7 +228,7 @@ export function AppDialogProvider({ children }: { children: React.ReactNode }) {
                 <div className="min-w-0 flex-1">
                   <h2
                     id="ysm-dialog-title"
-                    className="text-base font-bold text-[#102B46] leading-snug"
+                    className="text-base font-bold text-[#082734] leading-snug"
                   >
                     {active.options.title}
                   </h2>
@@ -258,7 +258,7 @@ export function AppDialogProvider({ children }: { children: React.ReactNode }) {
                       }
                     }}
                     placeholder={active.options.placeholder || 'Enter details...'}
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] px-3.5 py-2.5 text-xs text-[#172B3A] focus:bg-white focus:border-[#168C83] focus:outline-hidden"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] px-3.5 py-2.5 text-xs text-[#172B3A] focus:bg-white focus:border-[#094860] focus:outline-hidden"
                   />
                   {inputError && (
                     <p className="text-[11px] font-medium text-red-600 mt-1.5">{inputError}</p>
@@ -272,7 +272,7 @@ export function AppDialogProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={closeWithCancel}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-[#102B46] bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-[#082734] bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
                 >
                   {active.options.cancelLabel || 'Cancel'}
                 </button>

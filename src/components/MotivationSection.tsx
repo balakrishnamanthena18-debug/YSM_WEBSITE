@@ -7,7 +7,7 @@ import { Container } from './ui/Container';
 
 export function MotivationSection() {
   return (
-    <section className="relative py-24 sm:py-28 md:py-32 overflow-hidden bg-[#102E2D] text-white">
+    <section className="relative py-16 sm:py-20 lg:py-24 overflow-hidden bg-[#062C3C] text-white">
       {/* Layer 1: Panoramic Mountain Background Image */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -22,21 +22,21 @@ export function MotivationSection() {
 
       {/* Layer 2: Official Dark Section Overlay */}
       <div
-        className="absolute inset-0 z-[1] bg-gradient-to-r from-[#102E2D]/95 via-[#104E4D]/88 to-[#102E2D]/95 mix-blend-multiply"
+        className="absolute inset-0 z-[1] bg-gradient-to-r from-[#062C3C]/95 via-[#073649]/88 to-[#062C3C]/95 mix-blend-multiply"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-0 z-[2] bg-gradient-to-t from-[#102E2D] via-transparent to-[#102E2D]/70"
+        className="absolute inset-0 z-[2] bg-gradient-to-t from-[#062C3C] via-transparent to-[#062C3C]/70"
         aria-hidden="true"
       />
 
       {/* Layer 3: Official Brand Atmospheric Blooms */}
       <div
-        className="pointer-events-none absolute -top-24 left-1/4 w-[500px] h-[500px] rounded-full bg-[#16B6B8]/15 blur-[140px] z-[3]"
+        className="pointer-events-none absolute -top-24 left-1/4 w-[500px] h-[500px] rounded-full bg-[#0EA5B7]/15 blur-[140px] z-[3]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-24 right-1/4 w-[450px] h-[450px] rounded-full bg-[#5BC4CC]/10 blur-[130px] z-[3]"
+        className="pointer-events-none absolute -bottom-24 right-1/4 w-[450px] h-[450px] rounded-full bg-[#38BDF8]/10 blur-[130px] z-[3]"
         aria-hidden="true"
       />
 
@@ -44,8 +44,8 @@ export function MotivationSection() {
       <Container className="relative z-10">
         <div className="max-w-3xl mx-auto text-center space-y-6 sm:space-y-7">
           {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#5BC4CC]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8] animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#38BDF8]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7] animate-pulse" />
             <span className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.22em]">
               ACADEMIC PERSISTENCE &amp; CAREER ASCENT
             </span>
@@ -54,7 +54,7 @@ export function MotivationSection() {
           {/* Main Headline */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-extrabold tracking-tight text-white leading-[1.12]">
             Every Great Career Peak Begins with a{' '}
-            <span className="text-[#5BC4CC]">
+            <span className="text-[#38BDF8]">
               Single Resolute Step
             </span>
           </h2>
@@ -67,13 +67,13 @@ export function MotivationSection() {
           {/* Key Value Badges */}
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-white/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
               <span className="font-semibold tracking-wide">
                 ISO 9001:2015 Accredited Quality Standards
               </span>
             </div>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-white/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#5BC4CC]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />
               <span className="font-semibold tracking-wide">
                 100% Practical Production Labs
               </span>
@@ -84,7 +84,7 @@ export function MotivationSection() {
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="#programs"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 sm:py-4 rounded-lg bg-[#176B68] hover:bg-[#104E4D] text-white font-semibold text-sm shadow-[0_4px_24px_rgba(23,107,104,0.35)] transition-all duration-200 transform hover:-translate-y-0.5 active:scale-[0.98]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 sm:py-4 rounded-lg bg-[#094860] hover:bg-[#073649] text-white font-semibold text-sm shadow-[0_4px_24px_rgba(14,165,183,0.32)] transition-all duration-200 transform hover:-translate-y-0.5 active:scale-[0.98]"
             >
               <span>Explore Programs</span>
               <svg

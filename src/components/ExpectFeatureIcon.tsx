@@ -10,12 +10,12 @@ interface ExpectFeatureIconProps {
 }
 
 export function ExpectFeatureIcon({ type, accent, className = '' }: ExpectFeatureIconProps) {
-  // Container styling matching the feature's accent
+  // Container styling harmonized to the Ocean Teal-Blue palette
   const containerStyles = {
-    teal: 'bg-gradient-to-br from-[#E6FFFA] via-[#F0FDFA] to-[#CCFBF1] text-[#006B68] border-teal-200/80 shadow-[0_4px_16px_rgba(0,107,104,0.15)]',
-    blue: 'bg-gradient-to-br from-[#EFF6FF] via-[#F0F9FF] to-[#DBEAFE] text-[#0284C7] border-blue-200/80 shadow-[0_4px_16px_rgba(2,132,199,0.15)]',
-    amber: 'bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7] to-[#FDE68A] text-[#D97706] border-amber-200/80 shadow-[0_4px_16px_rgba(217,119,6,0.15)]',
-    violet: 'bg-gradient-to-br from-[#F5F3FF] via-[#EDE9FE] to-[#DDD6FE] text-[#7C3AED] border-purple-200/80 shadow-[0_4px_16px_rgba(124,58,237,0.15)]',
+    teal: 'bg-gradient-to-br from-[#E6F4F8] via-[#EBF6F9] to-[#D7E7ED] text-[#094860] border-[#D7E7ED] shadow-[0_4px_16px_rgba(9,72,96,0.12)]',
+    blue: 'bg-gradient-to-br from-[#EBF6F9] via-[#E6F4F8] to-[#D7E7ED] text-[#0EA5B7] border-[#D7E7ED] shadow-[0_4px_16px_rgba(14,165,183,0.12)]',
+    amber: 'bg-gradient-to-br from-[#E3EEF2] via-[#EBF6F9] to-[#D7E7ED] text-[#073649] border-[#D7E7ED] shadow-[0_4px_16px_rgba(7,54,73,0.12)]',
+    violet: 'bg-gradient-to-br from-[#E6F4F8] via-[#F2F8FA] to-[#D7E7ED] text-[#062C3C] border-[#D7E7ED] shadow-[0_4px_16px_rgba(6,44,60,0.12)]',
   }[accent];
 
   return (

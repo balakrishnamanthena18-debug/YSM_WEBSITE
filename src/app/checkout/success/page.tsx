@@ -41,7 +41,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
   const isCompleted = order?.status === 'completed';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFA]">
+    <div className="min-h-screen flex flex-col bg-[#F2F8FA]">
       <Navbar />
 
       <main className="flex-1 py-14 sm:py-20">
@@ -50,7 +50,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
           <div
             className={`w-20 h-20 rounded-full border-2 flex items-center justify-center mx-auto mb-6 shadow-sm ${
               isCompleted
-                ? 'bg-[#EBF7F5] border-[#16B6B8] text-[#176B68]'
+                ? 'bg-[#E6F4F8] border-[#0EA5B7] text-[#094860]'
                 : 'bg-amber-50 border-amber-300 text-amber-600'
             }`}
           >
@@ -69,43 +69,43 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
           {/* Heading */}
           <span
             className={`font-mono text-xs font-bold uppercase tracking-widest block mb-2 ${
-              isCompleted ? 'text-[#176B68]' : 'text-amber-700'
+              isCompleted ? 'text-[#094860]' : 'text-amber-700'
             }`}
           >
             {isCompleted
               ? 'TRANSACTION VERIFIED • ENROLLMENT ACTIVE'
               : 'ORDER RECORDED • PAYMENT VERIFICATION PENDING'}
           </span>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#111817] mb-3">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#082734] mb-3">
             {isCompleted ? 'Welcome to YSM Infotech!' : 'Order Placed Successfully'}
           </h1>
-          <p className="text-sm text-[#586765] max-w-lg mx-auto mb-8 leading-relaxed">
+          <p className="text-sm text-[#4C6670] max-w-lg mx-auto mb-8 leading-relaxed">
             {isCompleted
               ? 'Your payment was successfully verified and your student learning access has been activated in the portal.'
               : 'Your order has been recorded in the platform database. Payment verification from the gateway is currently pending. Your course access will activate immediately once payment is confirmed.'}
           </p>
 
           {/* Order Details Receipt Card */}
-          <div className="bg-white rounded-2xl border border-[#E3ECEA] p-6 sm:p-8 text-left shadow-xs mb-8 space-y-5">
-            <div className="flex items-center justify-between pb-4 border-b border-[#E3ECEA]">
+          <div className="bg-white rounded-2xl border border-[#D7E7ED] p-6 sm:p-8 text-left shadow-xs mb-8 space-y-5">
+            <div className="flex items-center justify-between pb-4 border-b border-[#D7E7ED]">
               <div>
-                <span className="text-[10px] font-mono uppercase font-bold text-[#586765] block">
+                <span className="text-[10px] font-mono uppercase font-bold text-[#4C6670] block">
                   Order Reference
                 </span>
-                <span className="text-sm font-bold text-[#111817]">
+                <span className="text-sm font-bold text-[#082734]">
                   {order?.orderNumber || 'YSM-ORD-CONFIRMED'}
                 </span>
               </div>
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
                   isCompleted
-                    ? 'bg-[#EBF7F5] text-[#176B68]'
+                    ? 'bg-[#E6F4F8] text-[#094860]'
                     : 'bg-amber-100 text-amber-800'
                 }`}
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    isCompleted ? 'bg-[#16B6B8]' : 'bg-amber-500'
+                    isCompleted ? 'bg-[#0EA5B7]' : 'bg-amber-500'
                   }`}
                 />
                 {isCompleted ? 'Paid • Verified' : 'Payment Pending'}
@@ -114,40 +114,40 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
 
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div>
-                <span className="text-[#8A9795] block mb-0.5">Enrolled Student</span>
-                <span className="font-bold text-[#111817]">{order?.studentName || 'Student'}</span>
+                <span className="text-[#6D858E] block mb-0.5">Enrolled Student</span>
+                <span className="font-bold text-[#082734]">{order?.studentName || 'Student'}</span>
               </div>
               <div>
-                <span className="text-[#8A9795] block mb-0.5">Login Email</span>
-                <span className="font-bold text-[#111817]">{order?.studentEmail || 'Registered Email'}</span>
+                <span className="text-[#6D858E] block mb-0.5">Login Email</span>
+                <span className="font-bold text-[#082734]">{order?.studentEmail || 'Registered Email'}</span>
               </div>
               <div>
-                <span className="text-[#8A9795] block mb-0.5">Total Amount</span>
-                <span className="font-bold text-[#176B68] text-sm">
+                <span className="text-[#6D858E] block mb-0.5">Total Amount</span>
+                <span className="font-bold text-[#094860] text-sm">
                   ₹{order ? order.totalAmount.toLocaleString('en-IN') : 'Confirmed'}
                 </span>
               </div>
               <div>
-                <span className="text-[#8A9795] block mb-0.5">Payment Gateway</span>
-                <span className="font-bold text-[#111817]">Razorpay Secure</span>
+                <span className="text-[#6D858E] block mb-0.5">Payment Gateway</span>
+                <span className="font-bold text-[#082734]">Razorpay Secure</span>
               </div>
             </div>
 
             {/* Enrolled Courses */}
             {order && order.items && (
-              <div className="pt-3 border-t border-[#E3ECEA] space-y-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#586765] block font-bold">
+              <div className="pt-3 border-t border-[#D7E7ED] space-y-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[#4C6670] block font-bold">
                   {isCompleted
                     ? `Activated Course Programs (${order.items.length})`
                     : `Course Programs in Order (${order.items.length})`}
                 </span>
                 {order.items.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFA] border border-[#E3ECEA]">
-                    <span className="text-xs font-bold text-[#111817]">{item.courseTitle}</span>
+                  <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED]">
+                    <span className="text-xs font-bold text-[#082734]">{item.courseTitle}</span>
                     {isCompleted ? (
                       <Link
                         href={`/learning/courses/${item.courseId}`}
-                        className="text-xs font-bold text-[#176B68] hover:underline"
+                        className="text-xs font-bold text-[#094860] hover:underline"
                       >
                         Open in Portal &rarr;
                       </Link>
@@ -166,7 +166,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href={isCompleted ? '/learning' : '/courses'}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-8 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-8 rounded-xl font-bold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-sm"
             >
               <span>{isCompleted ? 'Go to Student Dashboard' : 'Explore More Courses'}</span>
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -177,7 +177,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
 
             <Link
               href="/learning/my-courses"
-              className="w-full sm:w-auto inline-flex items-center justify-center py-3.5 px-6 rounded-xl font-semibold text-sm text-[#586765] bg-white border border-[#E3ECEA] hover:bg-neutral-50 transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center py-3.5 px-6 rounded-xl font-semibold text-sm text-[#4C6670] bg-white border border-[#D7E7ED] hover:bg-neutral-50 transition-colors"
             >
               My Learning View
             </Link>

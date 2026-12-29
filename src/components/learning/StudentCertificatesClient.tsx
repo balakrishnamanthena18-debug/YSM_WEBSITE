@@ -26,20 +26,20 @@ export function StudentCertificatesClient({
 
   if (certificates.length === 0 && pendingCertificates.length === 0) {
     return (
-      <div className="max-w-md mx-auto bg-white rounded-3xl border border-[#E3ECEA] p-10 text-center shadow-xs">
-        <div className="w-16 h-16 rounded-2xl bg-[#EBF7F5] text-[#176B68] flex items-center justify-center mx-auto mb-4">
+      <div className="max-w-md mx-auto bg-white rounded-3xl border border-[#D7E7ED] p-10 text-center shadow-xs">
+        <div className="w-16 h-16 rounded-2xl bg-[#E6F4F8] text-[#094860] flex items-center justify-center mx-auto mb-4">
           <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="8" r="7" />
             <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
           </svg>
         </div>
-        <h2 className="text-lg font-bold text-[#111817] mb-1">No certificates issued yet</h2>
-        <p className="text-xs text-[#586765] mb-6 leading-relaxed">
+        <h2 className="text-lg font-bold text-[#082734] mb-1">No certificates issued yet</h2>
+        <p className="text-xs text-[#4C6670] mb-6 leading-relaxed">
           Complete 100% of your required course lessons to qualify for your verified certificate.
         </p>
         <Link
           href="/learning/my-courses"
-          className="inline-flex items-center justify-center py-2.5 px-6 rounded-xl font-bold text-xs bg-[#176B68] text-white hover:bg-[#104E4D]"
+          className="inline-flex items-center justify-center py-2.5 px-6 rounded-xl font-bold text-xs bg-[#094860] text-white hover:bg-[#073649]"
         >
           Continue Course Learning
         </Link>
@@ -58,7 +58,7 @@ export function StudentCertificatesClient({
             >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-[#102B46]">{item.courseTitle}</span>
+                  <span className="text-sm font-bold text-[#082734]">{item.courseTitle}</span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
                     100% Completed ({item.lifecycle.completedRequiredLessons}/
                     {item.lifecycle.totalRequiredLessons})
@@ -71,7 +71,7 @@ export function StudentCertificatesClient({
               </div>
               <Link
                 href={`/learning/courses/${item.courseId}`}
-                className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold bg-white border border-amber-300 text-[#102B46] hover:bg-amber-100/60 transition-colors"
+                className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold bg-white border border-amber-300 text-[#082734] hover:bg-amber-100/60 transition-colors"
               >
                 View Completed Course
               </Link>
@@ -97,7 +97,7 @@ export function StudentCertificatesClient({
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0] text-xs text-[#475569] print:hidden">
               <div>
-                <span className="font-mono font-semibold text-[#102B46]">
+                <span className="font-mono font-semibold text-[#082734]">
                   {cert.certificateNumber}
                 </span>
                 <span className="mx-2 text-[#CBD5E1]">|</span>
@@ -113,21 +113,21 @@ export function StudentCertificatesClient({
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href={`/verify?code=${encodeURIComponent(cert.certificateNumber)}`}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#CBD5E1] text-[#102B46] hover:bg-[#F8FAFC] transition-colors"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#CBD5E1] text-[#082734] hover:bg-[#F8FAFC] transition-colors"
                 >
                   Verify Credential
                 </Link>
                 <button
                   type="button"
                   onClick={() => setPreviewCert(cert)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#CBD5E1] text-[#102B46] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#CBD5E1] text-[#082734] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                 >
                   Preview A4
                 </button>
                 <button
                   type="button"
                   onClick={() => handlePrintPdf(cert)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#168C83] text-white hover:bg-[#13746D] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649] transition-colors cursor-pointer"
                 >
                   Download A4 PDF / Print
                 </button>
@@ -158,7 +158,7 @@ export function StudentCertificatesClient({
                 <button
                   type="button"
                   onClick={() => setPreviewCert(null)}
-                  className="px-4 py-2 rounded-xl border border-[#CBD5E1] text-xs font-semibold text-[#102B46] cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#CBD5E1] text-xs font-semibold text-[#082734] cursor-pointer"
                 >
                   Close
                 </button>
@@ -167,7 +167,7 @@ export function StudentCertificatesClient({
                   onClick={() => {
                     if (typeof window !== 'undefined') window.print();
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#168C83] text-white text-xs font-bold hover:bg-[#13746D] cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#094860] text-white text-xs font-bold hover:bg-[#073649] cursor-pointer"
                 >
                   Save A4 PDF / Print
                 </button>

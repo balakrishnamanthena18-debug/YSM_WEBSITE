@@ -30,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full" suppressHydrationWarning data-scroll-behavior="smooth">
       <body
-        className="min-h-full flex flex-col bg-[#FFFFFF] text-[#111817] antialiased selection:bg-[#16B6B8]/20 selection:text-[#176B68]"
+        className="min-h-full flex flex-col bg-[#FFFFFF] text-[#082734] antialiased selection:bg-[#0EA5B7]/20 selection:text-[#094860]"
         suppressHydrationWarning
       >
         {/* Instant client-side redirect for legacy #about links */}

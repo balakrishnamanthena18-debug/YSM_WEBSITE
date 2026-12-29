@@ -97,9 +97,9 @@ export function CourseMarketplaceView({
   }, [initialCourses]);
 
   return (
-    <div className="bg-[#F8FAFA] min-h-screen">
+    <div className="bg-[#F2F8FA] min-h-screen">
       {/* 1. EDITORIAL MARKETPLACE HERO */}
-      <section className="relative bg-[#0B201F] text-white pt-10 pb-16 sm:pt-14 sm:pb-20 border-b border-[#163635] overflow-hidden">
+      <section className="relative bg-[#062C3C] text-white pt-10 pb-16 sm:pt-14 sm:pb-20 border-b border-[#094860] overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 opacity-10 [background-image:linear-gradient(to_right,rgba(22,182,184,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(22,182,184,0.15)_1px,transparent_1px)] [background-size:48px_48px]"
           aria-hidden="true"
@@ -109,11 +109,11 @@ export function CourseMarketplaceView({
           <div className="max-w-3xl space-y-4 text-left">
             {/* Accreditation Badge */}
             <div className="flex items-center gap-2.5 text-xs">
-              <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-[#5BC4CC] bg-white/5 px-2.5 py-1 rounded border border-white/10">
+              <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-[#38BDF8] bg-white/5 px-2.5 py-1 rounded border border-white/10">
                 ISO 9001:2015 ACCREDITED COURSE COMMERCE
               </span>
               <span className="text-white/30">&bull;</span>
-              <span className="text-xs font-medium text-[#D8E6E4]">
+              <span className="text-xs font-medium text-[#D7E7ED]">
                 {initialCourses.length} Curated Technology Specializations
               </span>
             </div>
@@ -124,7 +124,7 @@ export function CourseMarketplaceView({
             </h1>
 
             {/* Subtitle */}
-            <p className="text-base sm:text-[17px] text-[#D8E6E4] font-normal leading-relaxed max-w-2xl">
+            <p className="text-base sm:text-[17px] text-[#D7E7ED] font-normal leading-relaxed max-w-2xl">
               Professional training programs designed and instructed by seasoned software architects. Master high-demand skills in AI, Data Analytics, Cloud &amp; DevOps with live practical labs and completion certifications.
             </p>
 
@@ -136,10 +136,10 @@ export function CourseMarketplaceView({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by technology (e.g. Python, Power BI, SQL, Azure, Generative AI)..."
-                  className="w-full bg-white text-[#111817] placeholder:text-[#8A9795] text-sm pl-11 pr-4 py-3.5 rounded-xl border border-transparent shadow-lg focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+                  className="w-full bg-white text-[#082734] placeholder:text-[#6D858E] text-sm pl-11 pr-4 py-3.5 rounded-xl border border-transparent shadow-lg focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
                 />
                 <svg
-                  className="w-5 h-5 text-[#8A9795] absolute left-3.5 pointer-events-none"
+                  className="w-5 h-5 text-[#6D858E] absolute left-3.5 pointer-events-none"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -152,7 +152,7 @@ export function CourseMarketplaceView({
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 text-xs font-semibold text-[#8A9795] hover:text-[#111817] px-2 py-1"
+                    className="absolute right-3 text-xs font-semibold text-[#6D858E] hover:text-[#082734] px-2 py-1"
                   >
                     Clear
                   </button>
@@ -165,18 +165,18 @@ export function CourseMarketplaceView({
 
       {/* 2. FEATURED COURSES HIGHLIGHT (If No Active Filter) */}
       {!searchQuery && selectedCategory === 'all' && selectedLevel === 'all' && (
-        <section className="py-12 bg-white border-b border-[#E3ECEA]">
+        <section className="py-12 bg-white border-b border-[#D7E7ED]">
           <Container>
             <div className="flex items-center justify-between mb-8">
               <div>
-                <span className="font-mono text-[11px] font-bold text-[#176B68] uppercase tracking-wider block mb-1">
+                <span className="font-mono text-[11px] font-bold text-[#094860] uppercase tracking-wider block mb-1">
                   RECOMMENDED FOR ENTERPRISE READINESS
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111817]">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#082734]">
                   Featured Specializations
                 </h2>
               </div>
-              <span className="text-xs font-semibold text-[#586765] hidden sm:inline">
+              <span className="text-xs font-semibold text-[#4C6670] hidden sm:inline">
                 Hand-Picked by Senior Faculty
               </span>
             </div>
@@ -185,11 +185,11 @@ export function CourseMarketplaceView({
               {featuredCourses.map((course) => (
                 <div
                   key={course.id}
-                  className="rounded-2xl border border-[#E3ECEA] bg-white p-6 shadow-xs hover:border-[#16B6B8] hover:shadow-md transition-all flex flex-col justify-between group"
+                  className="rounded-2xl border border-[#D7E7ED] bg-white p-6 shadow-xs hover:border-[#0EA5B7] hover:shadow-md transition-all flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <span className="text-[10px] font-bold font-mono uppercase px-2 py-0.5 rounded bg-[#EBF7F5] text-[#176B68]">
+                      <span className="text-[10px] font-bold font-mono uppercase px-2 py-0.5 rounded bg-[#E6F4F8] text-[#094860]">
                         Featured &bull; {course.categoryName}
                       </span>
                       <button
@@ -198,7 +198,7 @@ export function CourseMarketplaceView({
                         className={`p-1.5 rounded-lg transition-colors ${
                           isInWishlist(course.id)
                             ? 'text-red-500 bg-red-50'
-                            : 'text-[#8A9795] hover:text-red-500 hover:bg-neutral-50'
+                            : 'text-[#6D858E] hover:text-red-500 hover:bg-neutral-50'
                         }`}
                         title="Add to wishlist"
                       >
@@ -216,32 +216,32 @@ export function CourseMarketplaceView({
                       <div className="flex-1 min-w-0">
                         <Link
                           href={`/courses/${course.slug}`}
-                          className="text-lg font-bold text-[#111817] group-hover:text-[#176B68] transition-colors leading-snug line-clamp-2"
+                          className="text-lg font-bold text-[#082734] group-hover:text-[#094860] transition-colors leading-snug line-clamp-2"
                         >
                           {course.title}
                         </Link>
-                        <span className="text-xs text-[#586765] block mt-0.5">
+                        <span className="text-xs text-[#4C6670] block mt-0.5">
                           by {course.instructorName}
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-[#586765] line-clamp-2 leading-relaxed mb-4">
+                    <p className="text-xs text-[#4C6670] line-clamp-2 leading-relaxed mb-4">
                       {course.description}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#E3ECEA] flex items-center justify-between">
+                  <div className="pt-4 border-t border-[#D7E7ED] flex items-center justify-between">
                     <div>
                       <div className="flex items-baseline gap-2">
-                        <span className="text-lg font-bold text-[#111817]">
+                        <span className="text-lg font-bold text-[#082734]">
                           ₹{course.discountPrice.toLocaleString('en-IN')}
                         </span>
-                        <span className="text-xs text-[#586765] line-through">
+                        <span className="text-xs text-[#4C6670] line-through">
                           ₹{course.price.toLocaleString('en-IN')}
                         </span>
                       </div>
-                      <span className="text-[10px] text-[#176B68] font-bold">
+                      <span className="text-[10px] text-[#094860] font-bold">
                         ★ {course.rating} ({course.reviewsCount} reviews)
                       </span>
                     </div>
@@ -251,8 +251,8 @@ export function CourseMarketplaceView({
                       onClick={() => addToCart(course)}
                       className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
                         isInCart(course.id)
-                          ? 'bg-[#EBF7F5] text-[#176B68] border border-[#16B6B8]'
-                          : 'bg-[#176B68] text-white hover:bg-[#104E4D]'
+                          ? 'bg-[#E6F4F8] text-[#094860] border border-[#0EA5B7]'
+                          : 'bg-[#094860] text-white hover:bg-[#073649]'
                       }`}
                     >
                       {isInCart(course.id) ? '✓ In Cart' : 'Add to Cart'}
@@ -269,10 +269,10 @@ export function CourseMarketplaceView({
       <section className="py-12 sm:py-16">
         <Container>
           {/* Filter & Sort Bar */}
-          <div className="bg-white rounded-2xl border border-[#E3ECEA] p-5 sm:p-6 mb-8 shadow-xs space-y-5">
+          <div className="bg-white rounded-2xl border border-[#D7E7ED] p-5 sm:p-6 mb-8 shadow-xs space-y-5">
             {/* Category Pills */}
             <div>
-              <span className="text-xs font-bold text-[#586765] uppercase tracking-wider block mb-3 font-mono">
+              <span className="text-xs font-bold text-[#4C6670] uppercase tracking-wider block mb-3 font-mono">
                 Browse by Category
               </span>
               <div className="flex flex-wrap gap-2">
@@ -281,8 +281,8 @@ export function CourseMarketplaceView({
                   onClick={() => setSelectedCategory('all')}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     selectedCategory === 'all'
-                      ? 'bg-[#176B68] text-white shadow-xs'
-                      : 'bg-[#F8FAFA] text-[#586765] border border-[#E3ECEA] hover:bg-neutral-100'
+                      ? 'bg-[#094860] text-white shadow-xs'
+                      : 'bg-[#F2F8FA] text-[#4C6670] border border-[#D7E7ED] hover:bg-neutral-100'
                   }`}
                 >
                   All Categories ({initialCourses.length})
@@ -296,8 +296,8 @@ export function CourseMarketplaceView({
                       onClick={() => setSelectedCategory(cat.slug)}
                       className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         selectedCategory === cat.slug
-                          ? 'bg-[#176B68] text-white shadow-xs'
-                          : 'bg-[#F8FAFA] text-[#586765] border border-[#E3ECEA] hover:bg-neutral-100'
+                          ? 'bg-[#094860] text-white shadow-xs'
+                          : 'bg-[#F2F8FA] text-[#4C6670] border border-[#D7E7ED] hover:bg-neutral-100'
                       }`}
                     >
                       {cat.name} ({count})
@@ -308,18 +308,18 @@ export function CourseMarketplaceView({
             </div>
 
             {/* Second Row: Filters and Sorters */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E3ECEA]">
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#D7E7ED]">
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 {/* Level Filter */}
                 <div className="flex items-center gap-1.5">
-                  <label htmlFor="course-level-filter" className="font-semibold text-[#586765]">
+                  <label htmlFor="course-level-filter" className="font-semibold text-[#4C6670]">
                     Skill Level:
                   </label>
                   <select
                     id="course-level-filter"
                     value={selectedLevel}
                     onChange={(e) => setSelectedLevel(e.target.value)}
-                    className="bg-[#F8FAFA] border border-[#E3ECEA] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#111817] focus:outline-hidden focus:border-[#176B68]"
+                    className="bg-[#F2F8FA] border border-[#D7E7ED] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#082734] focus:outline-hidden focus:border-[#094860]"
                   >
                     <option value="all">All Levels</option>
                     <option value="Beginner">Beginner</option>
@@ -337,7 +337,7 @@ export function CourseMarketplaceView({
                       setSelectedLevel('all');
                       setSearchQuery('');
                     }}
-                    className="text-[#176B68] font-bold hover:underline"
+                    className="text-[#094860] font-bold hover:underline"
                   >
                     Reset Filters
                   </button>
@@ -346,14 +346,14 @@ export function CourseMarketplaceView({
 
               {/* Sort By Dropdown */}
               <div className="flex items-center gap-2 text-xs">
-                <label htmlFor="course-sort-by" className="font-semibold text-[#586765]">
+                <label htmlFor="course-sort-by" className="font-semibold text-[#4C6670]">
                   Sort By:
                 </label>
                 <select
                   id="course-sort-by"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-[#F8FAFA] border border-[#E3ECEA] rounded-lg px-3 py-1.5 text-xs font-medium text-[#111817] focus:outline-hidden focus:border-[#176B68]"
+                  className="bg-[#F2F8FA] border border-[#D7E7ED] rounded-lg px-3 py-1.5 text-xs font-medium text-[#082734] focus:outline-hidden focus:border-[#094860]"
                 >
                   <option value="catalog">Approved Catalog Order</option>
                   <option value="popularity">Most Popular (Enrolled)</option>
@@ -368,22 +368,22 @@ export function CourseMarketplaceView({
 
           {/* Results Count Header */}
           <div className="flex items-center justify-between mb-6">
-            <span className="text-sm font-semibold text-[#586765]">
-              Showing <strong className="text-[#111817]">{filteredCourses.length}</strong> courses
+            <span className="text-sm font-semibold text-[#4C6670]">
+              Showing <strong className="text-[#082734]">{filteredCourses.length}</strong> courses
             </span>
           </div>
 
           {/* 13-Course Responsive Marketplace Grid */}
           {filteredCourses.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E3ECEA] p-12 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#F5F8F7] text-[#176B68] flex items-center justify-center mx-auto mb-4">
+            <div className="bg-white rounded-2xl border border-[#D7E7ED] p-12 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-[#F2F8FA] text-[#094860] flex items-center justify-center mx-auto mb-4">
                 <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
               </div>
-              <h3 className="text-lg font-bold text-[#111817] mb-1">No matching courses found</h3>
-              <p className="text-xs text-[#586765] max-w-md mx-auto mb-6">
+              <h3 className="text-lg font-bold text-[#082734] mb-1">No matching courses found</h3>
+              <p className="text-xs text-[#4C6670] max-w-md mx-auto mb-6">
                 We couldn&apos;t find any programs matching your search criteria. Try selecting another category or clearing your search.
               </p>
               <button
@@ -393,7 +393,7 @@ export function CourseMarketplaceView({
                   setSelectedCategory('all');
                   setSelectedLevel('all');
                 }}
-                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors"
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#094860] text-white hover:bg-[#073649] transition-colors"
               >
                 View All Courses
               </button>
@@ -408,12 +408,12 @@ export function CourseMarketplaceView({
                 return (
                   <div
                     key={course.id}
-                    className="flex flex-col justify-between rounded-2xl bg-white border border-[#E3ECEA] p-6 shadow-xs hover:border-[#16B6B8] hover:shadow-lg transition-all duration-200 group text-left"
+                    className="flex flex-col justify-between rounded-2xl bg-white border border-[#D7E7ED] p-6 shadow-xs hover:border-[#0EA5B7] hover:shadow-lg transition-all duration-200 group text-left"
                   >
                     <div>
                       {/* Top Badges */}
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#F8FAFA] text-[#176B68]">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#F2F8FA] text-[#094860]">
                           {course.categoryName}
                         </span>
 
@@ -424,7 +424,7 @@ export function CourseMarketplaceView({
                             className={`p-1.5 rounded-lg transition-colors ${
                               isInWishlist(course.id)
                                 ? 'text-red-500 bg-red-50'
-                                : 'text-[#8A9795] hover:text-red-500 hover:bg-neutral-50'
+                                : 'text-[#6D858E] hover:text-red-500 hover:bg-neutral-50'
                             }`}
                             title="Add to wishlist"
                           >
@@ -444,30 +444,30 @@ export function CourseMarketplaceView({
                         <div className="flex-1 min-w-0">
                           <Link
                             href={`/courses/${course.slug}`}
-                            className="text-lg font-bold text-[#111817] group-hover:text-[#176B68] transition-colors leading-snug line-clamp-2"
+                            className="text-lg font-bold text-[#082734] group-hover:text-[#094860] transition-colors leading-snug line-clamp-2"
                           >
                             {course.title}
                           </Link>
-                          <span className="text-xs text-[#586765] block mt-0.5">
+                          <span className="text-xs text-[#4C6670] block mt-0.5">
                             by {course.instructorName}
                           </span>
                         </div>
                       </div>
 
                       {/* Description */}
-                      <p className="text-xs text-[#586765] line-clamp-3 leading-relaxed mb-4">
+                      <p className="text-xs text-[#4C6670] line-clamp-3 leading-relaxed mb-4">
                         {course.description}
                       </p>
 
                       {/* Specification Pills */}
-                      <div className="flex flex-wrap items-center gap-2 mb-4 text-[11px] text-[#586765]">
-                        <span className="inline-flex items-center gap-1 font-medium bg-[#F8FAFA] px-2 py-0.5 rounded border border-[#E3ECEA]">
+                      <div className="flex flex-wrap items-center gap-2 mb-4 text-[11px] text-[#4C6670]">
+                        <span className="inline-flex items-center gap-1 font-medium bg-[#F2F8FA] px-2 py-0.5 rounded border border-[#D7E7ED]">
                           ⏱ {course.duration}
                         </span>
-                        <span className="inline-flex items-center gap-1 font-medium bg-[#F8FAFA] px-2 py-0.5 rounded border border-[#E3ECEA]">
+                        <span className="inline-flex items-center gap-1 font-medium bg-[#F2F8FA] px-2 py-0.5 rounded border border-[#D7E7ED]">
                           📊 {course.skillLevel}
                         </span>
-                        <span className="inline-flex items-center gap-1 font-medium bg-[#F8FAFA] px-2 py-0.5 rounded border border-[#E3ECEA]">
+                        <span className="inline-flex items-center gap-1 font-medium bg-[#F2F8FA] px-2 py-0.5 rounded border border-[#D7E7ED]">
                           ⭐ {course.rating} ({course.reviewsCount})
                         </span>
                       </div>
@@ -477,7 +477,7 @@ export function CourseMarketplaceView({
                         {course.toolsCovered.slice(0, 4).map((tool) => (
                           <span
                             key={tool}
-                            className="text-[10px] font-medium text-[#4A5755] bg-[#F5F8F7] px-2 py-0.5 rounded"
+                            className="text-[10px] font-medium text-[#4C6670] bg-[#F2F8FA] px-2 py-0.5 rounded"
                           >
                             {tool}
                           </span>
@@ -486,21 +486,21 @@ export function CourseMarketplaceView({
                     </div>
 
                     {/* Bottom Pricing & CTAs */}
-                    <div className="pt-4 border-t border-[#E3ECEA]">
+                    <div className="pt-4 border-t border-[#D7E7ED]">
                       <div className="flex items-baseline justify-between mb-3.5">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-xl font-bold text-[#111817]">
+                          <span className="text-xl font-bold text-[#082734]">
                             ₹{course.discountPrice.toLocaleString('en-IN')}
                           </span>
                           {course.price > course.discountPrice && (
-                            <span className="text-xs text-[#586765] line-through">
+                            <span className="text-xs text-[#4C6670] line-through">
                               ₹{course.price.toLocaleString('en-IN')}
                             </span>
                           )}
                         </div>
 
                         {discountPercentage > 0 && (
-                          <span className="text-[10.5px] font-bold text-[#176B68] bg-[#EBF7F5] px-2 py-0.5 rounded">
+                          <span className="text-[10.5px] font-bold text-[#094860] bg-[#E6F4F8] px-2 py-0.5 rounded">
                             {discountPercentage}% OFF
                           </span>
                         )}
@@ -509,7 +509,7 @@ export function CourseMarketplaceView({
                       <div className="grid grid-cols-2 gap-2">
                         <Link
                           href={`/courses/${course.slug}`}
-                          className="flex items-center justify-center py-2.5 px-3 rounded-xl text-xs font-semibold text-[#176B68] bg-[#F8FAFA] hover:bg-[#E3ECEA]/40 border border-[#E3ECEA] transition-colors text-center"
+                          className="flex items-center justify-center py-2.5 px-3 rounded-xl text-xs font-semibold text-[#094860] bg-[#F2F8FA] hover:bg-[#D7E7ED]/40 border border-[#D7E7ED] transition-colors text-center"
                         >
                           Curriculum
                         </Link>
@@ -519,8 +519,8 @@ export function CourseMarketplaceView({
                           onClick={() => addToCart(course)}
                           className={`flex items-center justify-center py-2.5 px-3 rounded-xl text-xs font-bold transition-all shadow-xs ${
                             isInCart(course.id)
-                              ? 'bg-[#EBF7F5] text-[#176B68] border border-[#16B6B8]'
-                              : 'bg-[#176B68] text-white hover:bg-[#104E4D]'
+                              ? 'bg-[#E6F4F8] text-[#094860] border border-[#0EA5B7]'
+                              : 'bg-[#094860] text-white hover:bg-[#073649]'
                           }`}
                         >
                           {isInCart(course.id) ? '✓ In Cart' : 'Add to Cart'}

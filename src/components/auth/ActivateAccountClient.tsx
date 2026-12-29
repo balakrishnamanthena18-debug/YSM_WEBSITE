@@ -33,16 +33,16 @@ export function ActivateAccountClient({
         : 'This activation link is invalid or incomplete.';
 
     return (
-      <div className="bg-white rounded-2xl border border-[#E3ECEA] p-8 shadow-sm text-center space-y-4">
+      <div className="bg-white rounded-2xl border border-[#D7E7ED] p-8 shadow-sm text-center space-y-4">
         <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto font-bold text-lg">
           !
         </div>
-        <h1 className="text-xl font-bold text-[#111817]">Account Activation Unavailable</h1>
-        <p className="text-sm text-[#586765] leading-relaxed">{message}</p>
+        <h1 className="text-xl font-bold text-[#082734]">Account Activation Unavailable</h1>
+        <p className="text-sm text-[#4C6670] leading-relaxed">{message}</p>
         <div className="pt-2">
           <Link
             href="/login"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#176B68] text-white text-sm font-semibold hover:bg-[#104E4D] transition-colors"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#094860] text-white text-sm font-semibold hover:bg-[#073649] transition-colors"
           >
             Go to Sign In
           </Link>
@@ -52,16 +52,16 @@ export function ActivateAccountClient({
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E3ECEA] p-8 shadow-sm space-y-5">
+    <div className="bg-white rounded-2xl border border-[#D7E7ED] p-8 shadow-sm space-y-5">
       <div>
-        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#176B68]">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#094860]">
           YSM INFOTECH &bull; ACCOUNT ACTIVATION
         </span>
-        <h1 className="text-2xl font-bold text-[#111817] mt-1">
+        <h1 className="text-2xl font-bold text-[#082734] mt-1">
           Set Your Student Password
         </h1>
-        <p className="text-sm text-[#586765] mt-1">
-          Welcome{name ? `, ${name}` : ''}. Confirming <strong className="text-[#111817]">{email}</strong>.
+        <p className="text-sm text-[#4C6670] mt-1">
+          Welcome{name ? `, ${name}` : ''}. Confirming <strong className="text-[#082734]">{email}</strong>.
           Choose a strong password to activate your account.
         </p>
       </div>
@@ -76,7 +76,7 @@ export function ActivateAccountClient({
         <input type="hidden" name="token" value={token} />
 
         <div>
-          <label htmlFor="act-password" className="block text-xs font-semibold text-[#111817] mb-1">
+          <label htmlFor="act-password" className="block text-xs font-semibold text-[#082734] mb-1">
             New Password *
           </label>
           <input
@@ -87,12 +87,12 @@ export function ActivateAccountClient({
             minLength={8}
             autoComplete="new-password"
             placeholder="Minimum 8 characters"
-            className="w-full h-11 px-3.5 rounded-xl border border-[#E3ECEA] text-sm focus:outline-none focus:border-[#176B68]"
+            className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] text-sm focus:outline-none focus:border-[#094860]"
           />
         </div>
 
         <div>
-          <label htmlFor="act-confirm" className="block text-xs font-semibold text-[#111817] mb-1">
+          <label htmlFor="act-confirm" className="block text-xs font-semibold text-[#082734] mb-1">
             Confirm Password *
           </label>
           <input
@@ -103,14 +103,14 @@ export function ActivateAccountClient({
             minLength={8}
             autoComplete="new-password"
             placeholder="Re-enter your password"
-            className="w-full h-11 px-3.5 rounded-xl border border-[#E3ECEA] text-sm focus:outline-none focus:border-[#176B68]"
+            className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] text-sm focus:outline-none focus:border-[#094860]"
           />
         </div>
 
         <button
           type="submit"
           disabled={isPending}
-          className="w-full h-11 rounded-xl bg-[#176B68] hover:bg-[#104E4D] text-white text-sm font-bold transition-colors disabled:opacity-60 cursor-pointer"
+          className="w-full h-11 rounded-xl bg-[#094860] hover:bg-[#073649] text-white text-sm font-bold transition-colors disabled:opacity-60 cursor-pointer"
         >
           {isPending ? 'Activating Account...' : 'Activate Account & Continue'}
         </button>

@@ -67,11 +67,11 @@ export function MfaEnrollmentPanel({
 
   return (
     <form onSubmit={handleConfirm} className="space-y-4">
-      <div className="text-xs text-[#586765] leading-relaxed">
+      <div className="text-xs text-[#4C6670] leading-relaxed">
         Scan this QR code with Google Authenticator, Microsoft Authenticator, or any RFC 6238 authenticator app, then enter the 6-digit code to activate two-factor authentication.
       </div>
       {qrMatrix && (
-        <div className="flex justify-center p-3 bg-[#F8FAFA] rounded-xl border border-[#E3ECEA]">
+        <div className="flex justify-center p-3 bg-[#F2F8FA] rounded-xl border border-[#D7E7ED]">
           <svg
             width={160}
             height={160}
@@ -81,20 +81,20 @@ export function MfaEnrollmentPanel({
             <rect width={qrMatrix.length + 2} height={qrMatrix.length + 2} fill="#FFFFFF" />
             {qrMatrix.map((row, r) =>
               row.map((cell, c) =>
-                cell ? <rect key={`${r}-${c}`} x={c + 1} y={r + 1} width={1} height={1} fill="#102B46" /> : null
+                cell ? <rect key={`${r}-${c}`} x={c + 1} y={r + 1} width={1} height={1} fill="#082734" /> : null
               )
             )}
           </svg>
         </div>
       )}
       {manualKey && (
-        <div className="p-2.5 rounded-lg bg-[#F8FAFA] border border-[#E3ECEA] text-center">
-          <span className="block text-[10px] font-mono uppercase text-[#586765]">Manual Setup Key</span>
-          <code className="text-xs font-mono font-bold text-[#102B46] select-all break-all">{manualKey}</code>
+        <div className="p-2.5 rounded-lg bg-[#F2F8FA] border border-[#D7E7ED] text-center">
+          <span className="block text-[10px] font-mono uppercase text-[#4C6670]">Manual Setup Key</span>
+          <code className="text-xs font-mono font-bold text-[#082734] select-all break-all">{manualKey}</code>
         </div>
       )}
       <div>
-        <label htmlFor="enrollOtpCode" className="block text-xs font-bold uppercase tracking-wider text-[#586765] mb-1 font-mono">
+        <label htmlFor="enrollOtpCode" className="block text-xs font-bold uppercase tracking-wider text-[#4C6670] mb-1 font-mono">
           Confirm 6-Digit Code
         </label>
         <input
@@ -107,13 +107,13 @@ export function MfaEnrollmentPanel({
           value={otpCode}
           onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
           placeholder="000000"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-center font-mono text-lg tracking-[0.35em] text-[#111817] focus:outline-hidden focus:ring-2 focus:ring-[#16B6B8]"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E7ED] text-center font-mono text-lg tracking-[0.35em] text-[#082734] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]"
         />
       </div>
       <button
         type="submit"
         disabled={loading || otpCode.length !== 6}
-        className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors shadow-sm disabled:opacity-60 cursor-pointer"
+        className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-sm disabled:opacity-60 cursor-pointer"
       >
         {loading ? 'Activating MFA...' : 'Enable MFA & Continue'}
       </button>

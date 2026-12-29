@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#111817] selection:bg-[#16B6B8]/20 selection:text-[#176B68]">
+    <div className="min-h-screen flex flex-col bg-white text-[#082734] selection:bg-[#0EA5B7]/20 selection:text-[#094860]">
       {/* Universal Navigation Header */}
       <Navbar />
 

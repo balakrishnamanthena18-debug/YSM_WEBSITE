@@ -18,18 +18,18 @@ export function CourseFAQ({ course }: CourseFAQProps) {
   };
 
   return (
-    <section className="py-16 sm:py-20 bg-white border-b border-[#E3ECEA]">
+    <section className="py-16 sm:py-20 bg-white border-b border-[#D7E7ED]">
       <Container>
         <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F9F8] text-[#176B68] border border-[#E3ECEA] mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2F8FA] text-[#094860] border border-[#D7E7ED] mb-3">
             <span>FREQUENTLY ASKED QUESTIONS</span>
             <span>&bull;</span>
             <span>CLARITY &amp; ADMISSIONS</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-[#111817]">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-[#082734]">
             Frequently Asked Questions
           </h2>
-          <p className="mt-3 text-base text-[#586765] leading-relaxed">
+          <p className="mt-3 text-base text-[#4C6670] leading-relaxed">
             Everything you need to know about the curriculum, schedule, mentorship, and career support.
           </p>
         </div>
@@ -42,23 +42,23 @@ export function CourseFAQ({ course }: CourseFAQProps) {
               <div
                 key={idx}
                 className={`rounded-2xl border transition-all duration-200 overflow-hidden ${isOpen
-                    ? 'border-[#16B6B8]/50 bg-[#F5F9F8]'
-                    : 'border-[#E3ECEA] bg-white hover:border-[#16B6B8]/30'
+                    ? 'border-[#0EA5B7]/50 bg-[#F2F8FA]'
+                    : 'border-[#D7E7ED] bg-white hover:border-[#0EA5B7]/30'
                   }`}
               >
                 <button
                   type="button"
                   onClick={() => toggle(idx)}
                   aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between p-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16B6B8]"
+                  className="w-full flex items-center justify-between p-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5B7]"
                 >
-                  <span className="text-sm sm:text-base font-bold text-[#111817] pr-4">
+                  <span className="text-sm sm:text-base font-bold text-[#082734] pr-4">
                     {faq.question}
                   </span>
                   <div
                     className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 ${isOpen
-                        ? 'rotate-180 bg-[#176B68] text-white'
-                        : 'bg-[#F5F9F8] text-[#586765]'
+                        ? 'rotate-180 bg-[#094860] text-white'
+                        : 'bg-[#F2F8FA] text-[#4C6670]'
                       }`}
                   >
                     <svg
@@ -77,7 +77,7 @@ export function CourseFAQ({ course }: CourseFAQProps) {
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 pb-5 pt-1 text-sm text-[#586765] leading-relaxed border-t border-[#E3ECEA]/60">
+                  <div className="px-5 pb-5 pt-1 text-sm text-[#4C6670] leading-relaxed border-t border-[#D7E7ED]/60">
                     {faq.answer}
                   </div>
                 )}

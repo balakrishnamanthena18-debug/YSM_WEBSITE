@@ -25,7 +25,7 @@ function evaluatePasswordStrength(pwd: string): {
 
   if (pwd.length < 8) return { score: 1, label: 'Minimum 8 characters required', color: 'bg-red-500' };
   if (score <= 2) return { score: 2, label: 'Fair', color: 'bg-amber-500' };
-  if (score === 3) return { score: 3, label: 'Good', color: 'bg-[#1769AA]' };
+  if (score === 3) return { score: 3, label: 'Good', color: 'bg-[#094860]' };
   return { score: 4, label: 'Strong', color: 'bg-emerald-600' };
 }
 
@@ -208,7 +208,7 @@ export function ForgotPasswordView() {
   return (
     <div className="min-h-screen bg-white grid grid-cols-1 lg:grid-cols-12">
       {/* Left Enterprise Brand & Security Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 bg-[#102B46] text-white px-12 py-12 flex-col justify-between border-r border-[#1E3A5F]">
+      <aside className="hidden lg:flex lg:col-span-5 bg-[#082734] text-white px-12 py-12 flex-col justify-between border-r border-[#1E3A5F]">
         <div>
           <Link
             href="/"
@@ -299,10 +299,10 @@ export function ForgotPasswordView() {
           </div>
 
           <div className="mb-7">
-            <p className="text-xs font-semibold text-[#1769AA] mb-1.5">
+            <p className="text-xs font-semibold text-[#094860] mb-1.5">
               {step === 'request' ? 'Step 1 of 2' : 'Step 2 of 2'}
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#102B46]">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#082734]">
               {step === 'request' ? 'Account recovery' : 'Verify your identity'}
             </h1>
             <p className="text-sm text-[#475569] mt-2 leading-relaxed">
@@ -322,7 +322,7 @@ export function ForgotPasswordView() {
           )}
 
           {infoMessage && step === 'verify' && !error && (
-            <div className="mb-5 px-3.5 py-3 rounded-lg bg-[#F3F6FA] border border-[#E2E8F0] text-xs text-[#102B46] leading-relaxed">
+            <div className="mb-5 px-3.5 py-3 rounded-lg bg-[#F3F6FA] border border-[#E2E8F0] text-xs text-[#082734] leading-relaxed">
               {infoMessage}
             </div>
           )}
@@ -332,7 +332,7 @@ export function ForgotPasswordView() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-sm font-medium text-[#102B46] mb-1.5"
+                  className="block text-sm font-medium text-[#082734] mb-1.5"
                 >
                   Work or registered email address
                 </label>
@@ -345,14 +345,14 @@ export function ForgotPasswordView() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#102B46] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] transition-colors"
+                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#082734] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#094860] focus:border-[#094860] transition-colors"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 px-4 rounded-lg font-semibold text-sm bg-[#102B46] text-white hover:bg-[#1769AA] transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                className="w-full h-11 px-4 rounded-lg font-semibold text-sm bg-[#082734] text-white hover:bg-[#094860] transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 {loading ? 'Sending verification code...' : 'Continue securely'}
               </button>
@@ -360,7 +360,7 @@ export function ForgotPasswordView() {
           ) : (
             <form onSubmit={handleVerifySubmit} className="space-y-5">
               <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-[#F3F6FA] border border-[#E2E8F0] text-xs">
-                <span className="truncate font-medium text-[#102B46]">{email}</span>
+                <span className="truncate font-medium text-[#082734]">{email}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -368,7 +368,7 @@ export function ForgotPasswordView() {
                     setError(null);
                     setInfoMessage(null);
                   }}
-                  className="font-semibold text-[#1769AA] hover:underline shrink-0 cursor-pointer"
+                  className="font-semibold text-[#094860] hover:underline shrink-0 cursor-pointer"
                 >
                   Change
                 </button>
@@ -376,7 +376,7 @@ export function ForgotPasswordView() {
 
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <label className="text-sm font-medium text-[#102B46]">
+                  <label className="text-sm font-medium text-[#082734]">
                     Six-digit verification code
                   </label>
                   <span
@@ -406,9 +406,9 @@ export function ForgotPasswordView() {
                       onChange={(e) => handleDigitChange(idx, e.target.value)}
                       onKeyDown={(e) => handleDigitKeyDown(idx, e)}
                       onPaste={handleOtpPaste}
-                      className={`w-full h-12 text-center text-lg font-semibold tabular-nums text-[#102B46] rounded-lg border transition-colors focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] ${
+                      className={`w-full h-12 text-center text-lg font-semibold tabular-nums text-[#082734] rounded-lg border transition-colors focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#094860] focus:border-[#094860] ${
                         digit
-                          ? 'bg-white border-[#1769AA]'
+                          ? 'bg-white border-[#094860]'
                           : 'bg-[#F8FAFC] border-slate-300'
                       }`}
                     />
@@ -421,7 +421,7 @@ export function ForgotPasswordView() {
                     type="button"
                     disabled={resendCooldown > 0 || resending}
                     onClick={() => sendOtpRequest(true)}
-                    className="font-semibold text-[#1769AA] hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer whitespace-nowrap"
+                    className="font-semibold text-[#094860] hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer whitespace-nowrap"
                   >
                     {resending
                       ? 'Resending...'
@@ -436,14 +436,14 @@ export function ForgotPasswordView() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="new-password"
-                    className="block text-sm font-medium text-[#102B46]"
+                    className="block text-sm font-medium text-[#082734]"
                   >
                     New password
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="text-xs font-medium text-[#1769AA] hover:underline cursor-pointer"
+                    className="text-xs font-medium text-[#094860] hover:underline cursor-pointer"
                   >
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
@@ -458,7 +458,7 @@ export function ForgotPasswordView() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#102B46] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] transition-colors"
+                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#082734] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#094860] focus:border-[#094860] transition-colors"
                 />
 
                 {password.length > 0 && (
@@ -474,7 +474,7 @@ export function ForgotPasswordView() {
                       ))}
                     </div>
                     <span className="text-xs text-[#475569] mt-1.5 block">
-                      Password strength: <span className="font-medium text-[#102B46]">{strength.label}</span>
+                      Password strength: <span className="font-medium text-[#082734]">{strength.label}</span>
                     </span>
                   </div>
                 )}
@@ -483,7 +483,7 @@ export function ForgotPasswordView() {
               <div>
                 <label
                   htmlFor="confirm-password"
-                  className="block text-sm font-medium text-[#102B46] mb-1.5"
+                  className="block text-sm font-medium text-[#082734] mb-1.5"
                 >
                   Confirm new password
                 </label>
@@ -497,7 +497,7 @@ export function ForgotPasswordView() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#102B46] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] transition-colors"
+                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#082734] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#094860] focus:border-[#094860] transition-colors"
                 />
                 {confirmPassword.length > 0 && (
                   <span
@@ -513,7 +513,7 @@ export function ForgotPasswordView() {
               <button
                 type="submit"
                 disabled={loading || expiryRemaining === 0}
-                className="w-full h-11 px-4 rounded-lg font-semibold text-sm bg-[#102B46] text-white hover:bg-[#1769AA] transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                className="w-full h-11 px-4 rounded-lg font-semibold text-sm bg-[#082734] text-white hover:bg-[#094860] transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 {loading ? 'Updating password...' : 'Update password'}
               </button>
@@ -522,7 +522,7 @@ export function ForgotPasswordView() {
 
           <div className="mt-8 pt-6 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#475569]">
             <span>Remembered your password?</span>
-            <Link href="/login" className="font-semibold text-[#1769AA] hover:underline whitespace-nowrap">
+            <Link href="/login" className="font-semibold text-[#094860] hover:underline whitespace-nowrap">
               Return to sign in
             </Link>
           </div>

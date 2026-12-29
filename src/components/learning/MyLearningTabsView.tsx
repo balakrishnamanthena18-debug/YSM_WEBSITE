@@ -41,15 +41,15 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
   return (
     <div className="space-y-6">
       {/* Tab Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-[#E3ECEA]">
-        <div className="inline-flex p-1 rounded-xl bg-white border border-[#E3ECEA] text-xs font-semibold shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-[#D7E7ED]">
+        <div className="inline-flex p-1 rounded-xl bg-white border border-[#D7E7ED] text-xs font-semibold shadow-2xs">
           <button
             type="button"
             onClick={() => setActiveTab('all')}
             className={`px-4 py-2 rounded-lg transition-colors cursor-pointer ${
               activeTab === 'all'
-                ? 'bg-[#176B68] text-white shadow-xs font-bold'
-                : 'text-[#586765] hover:text-[#111817]'
+                ? 'bg-[#094860] text-white shadow-xs font-bold'
+                : 'text-[#4C6670] hover:text-[#082734]'
             }`}
           >
             All Programs ({items.length})
@@ -60,11 +60,11 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
             onClick={() => setActiveTab('live')}
             className={`px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'live'
-                ? 'bg-emerald-700 text-white shadow-xs font-bold'
-                : 'text-[#586765] hover:text-emerald-700'
+                ? 'bg-[#094860] text-white shadow-xs font-bold'
+                : 'text-[#4C6670] hover:text-[#094860]'
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#22D3EE] animate-pulse" />
             <span>My Live Training ({liveItems.length})</span>
           </button>
 
@@ -73,24 +73,24 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
             onClick={() => setActiveTab('recorded')}
             className={`px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'recorded'
-                ? 'bg-indigo-700 text-white shadow-xs font-bold'
-                : 'text-[#586765] hover:text-indigo-700'
+                ? 'bg-[#0EA5B7] text-white shadow-xs font-bold'
+                : 'text-[#4C6670] hover:text-[#094860]'
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />
             <span>My E-Learning ({recordedItems.length})</span>
           </button>
         </div>
 
-        <div className="text-xs text-[#8A9795] font-mono hidden sm:block">
+        <div className="text-xs text-[#6D858E] font-mono hidden sm:block">
           Showing <strong>{displayedItems.length}</strong> enrolled program{displayedItems.length === 1 ? '' : 's'}
         </div>
       </div>
 
       {/* Grid of Enrolled Programs */}
       {displayedItems.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-[#E3ECEA] p-12 text-center max-w-lg mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-[#E8F5F3] text-[#176B68] flex items-center justify-center mx-auto mb-3">
+        <div className="bg-white rounded-3xl border border-[#D7E7ED] p-12 text-center max-w-lg mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-[#E6F4F8] text-[#094860] flex items-center justify-center mx-auto mb-3">
             <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
               <line x1="16" y1="2" x2="16" y2="6" />
@@ -98,21 +98,21 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
           </div>
-          <h3 className="text-base font-bold text-[#111817] mb-1">
+          <h3 className="text-base font-bold text-[#082734] mb-1">
             {activeTab === 'live'
               ? 'No live instructor-led cohorts enrolled'
               : activeTab === 'recorded'
               ? 'No self-paced e-learning courses enrolled'
               : 'No enrolled programs yet'}
           </h3>
-          <p className="text-xs text-[#586765] mb-5">
+          <p className="text-xs text-[#4C6670] mb-5">
             {activeTab === 'live'
               ? 'Browse our live training catalog to join upcoming cohorts in AI, Data Science, and Cloud Architecture.'
               : 'Browse our on-demand e-learning catalog to study recorded video courses at your own schedule.'}
           </p>
           <Link
             href={activeTab === 'recorded' ? '/e-learning' : '/courses'}
-            className="inline-flex items-center justify-center py-2.5 px-6 rounded-xl font-bold text-xs bg-[#176B68] text-white hover:bg-[#104E4D]"
+            className="inline-flex items-center justify-center py-2.5 px-6 rounded-xl font-bold text-xs bg-[#094860] text-white hover:bg-[#073649]"
           >
             {activeTab === 'recorded' ? 'Browse E-Learning Courses' : 'Browse Live Training Batches'}
           </Link>
@@ -139,14 +139,14 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
                 key={course.id}
                 className={`rounded-3xl bg-white border p-6 shadow-xs transition-all flex flex-col justify-between space-y-4 ${
                   isLive
-                    ? 'border-emerald-200/80 hover:border-emerald-500'
-                    : 'border-indigo-200/80 hover:border-indigo-500'
+                    ? 'border-[#D7E7ED] hover:border-[#094860]'
+                    : 'border-[#D7E7ED] hover:border-[#0EA5B7]'
                 }`}
               >
                 <div className="space-y-3">
                   {/* Model & Category Header */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#176B68] bg-[#EBF7F5] px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#094860] bg-[#E6F4F8] px-2 py-0.5 rounded">
                       {course.categoryName}
                     </span>
 
@@ -165,27 +165,27 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
 
                   {/* Title & Mentor */}
                   <div>
-                    <h3 className="text-base font-bold text-[#111817] leading-snug line-clamp-2">
+                    <h3 className="text-base font-bold text-[#082734] leading-snug line-clamp-2">
                       {course.title}
                     </h3>
-                    <span className="text-xs text-[#586765] mt-1 block">
+                    <span className="text-xs text-[#4C6670] mt-1 block">
                       Lead Faculty: {course.instructorName || 'Dr. Rajesh Varma'}
                     </span>
                   </div>
 
                   {/* Model Specific Content */}
                   {isLive ? (
-                    <div className="p-3 bg-[#F8FAFA] rounded-2xl border border-[#E3ECEA] space-y-2 text-xs">
+                    <div className="p-3 bg-[#F2F8FA] rounded-2xl border border-[#D7E7ED] space-y-2 text-xs">
                       {batch ? (
                         <>
                           <div className="flex items-center justify-between text-[11px] font-mono">
-                            <span className="font-bold text-[#111817]">{batch.title}</span>
+                            <span className="font-bold text-[#082734]">{batch.title}</span>
                             <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.2 rounded">
                               {attendanceRate ?? 100}% Attended
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1.5 text-[11.5px] text-[#586765]">
+                          <div className="flex items-center gap-1.5 text-[11.5px] text-[#4C6670]">
                             <svg className="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <circle cx="12" cy="12" r="10" />
                               <polyline points="12 6 12 12 16 14" />
@@ -193,25 +193,25 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
                             <span className="line-clamp-1">{batch.scheduleDescription}</span>
                           </div>
 
-                          <div className="text-[10.5px] font-mono text-[#8A9795]">
+                          <div className="text-[10.5px] font-mono text-[#6D858E]">
                             Dates: {batch.startDate} &rarr; {batch.endDate}
                           </div>
                         </>
                       ) : (
-                        <div className="text-[11px] text-[#8A9795]">
+                        <div className="text-[11px] text-[#6D858E]">
                           Cohort assignment pending faculty verification.
                         </div>
                       )}
                     </div>
                   ) : (
-                    <div className="p-3 bg-[#F8FAFA] rounded-2xl border border-[#E3ECEA] space-y-2 text-xs">
-                      <div className="flex items-center justify-between text-[11px] text-[#586765]">
+                    <div className="p-3 bg-[#F2F8FA] rounded-2xl border border-[#D7E7ED] space-y-2 text-xs">
+                      <div className="flex items-center justify-between text-[11px] text-[#4C6670]">
                         <span>Lesson Progress</span>
-                        <span className="font-bold text-[#111817]">
+                        <span className="font-bold text-[#082734]">
                           {completedLessons || 0} / {totalLessons || 0} ({completionPercentage || 0}%)
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-[#E3ECEA] overflow-hidden">
+                      <div className="w-full h-1.5 rounded-full bg-[#D7E7ED] overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-300 ${
                             isCompleted ? 'bg-emerald-600' : 'bg-indigo-600'
@@ -220,7 +220,7 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
                         />
                       </div>
                       <div className="flex items-center justify-between gap-2 text-[10.5px] font-mono">
-                        <span className="text-[#8A9795]">Access: Lifetime On-Demand</span>
+                        <span className="text-[#6D858E]">Access: Lifetime On-Demand</span>
                         {lifecycleState === 'CERTIFICATE_ISSUED' ? (
                           <span className="text-emerald-700 font-bold">Certificate Issued</span>
                         ) : lifecycleState === 'CERTIFICATE_PENDING' ? (
@@ -262,8 +262,8 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
                         href={`/learning/courses/${course.id}`}
                         className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs text-white transition-colors shadow-xs ${
                           isCompleted
-                            ? 'bg-[#102B46] hover:bg-[#173A5E]'
-                            : 'bg-[#176B68] hover:bg-[#104E4D]'
+                            ? 'bg-[#082734] hover:bg-[#173A5E]'
+                            : 'bg-[#094860] hover:bg-[#073649]'
                         }`}
                       >
                         {isCompleted ? (
@@ -280,7 +280,7 @@ export function MyLearningTabsView({ items }: MyLearningTabsViewProps) {
                       {lifecycleState === 'CERTIFICATE_ISSUED' && (
                         <Link
                           href="/learning/certificates"
-                          className="w-full inline-flex items-center justify-center py-2 px-4 rounded-xl font-semibold text-xs text-[#176B68] bg-[#EBF7F5] hover:bg-[#DDF2EE] transition-colors"
+                          className="w-full inline-flex items-center justify-center py-2 px-4 rounded-xl font-semibold text-xs text-[#094860] bg-[#E6F4F8] hover:bg-[#DDF2EE] transition-colors"
                         >
                           View Certificate
                         </Link>

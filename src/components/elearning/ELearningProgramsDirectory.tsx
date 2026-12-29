@@ -41,20 +41,20 @@ export function ELearningProgramsDirectory() {
   });
 
   return (
-    <section id="programs" className="py-20 sm:py-24 md:py-28 bg-[#F8FAFA] border-b border-[#E3ECEA] scroll-mt-12">
+    <section id="programs" className="py-20 sm:py-24 md:py-28 bg-[#F2F8FA] border-b border-[#D7E7ED] scroll-mt-12">
       <Container>
         {/* Editorial Section Masthead */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-[#E3ECEA] mb-12 sm:mb-14">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-[#D7E7ED] mb-12 sm:mb-14">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 font-mono text-[11px] sm:text-xs text-[#586765] uppercase tracking-widest mb-2 font-semibold">
-              <span className="text-[#176B68]">{programsSection.eyebrow}</span>
+            <div className="flex items-center gap-2 font-mono text-[11px] sm:text-xs text-[#4C6670] uppercase tracking-widest mb-2 font-semibold">
+              <span className="text-[#094860]">{programsSection.eyebrow}</span>
               <span>&bull;</span>
               <span>13 PROFESSIONAL TRACKS</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight text-[#111817] leading-[1.15]">
+            <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight text-[#082734] leading-[1.15]">
               {programsSection.heading}
             </h2>
-            <p className="text-sm sm:text-base text-[#586765] font-normal leading-relaxed mt-3">
+            <p className="text-sm sm:text-base text-[#4C6670] font-normal leading-relaxed mt-3">
               {programsSection.subheading}
             </p>
           </div>
@@ -68,8 +68,8 @@ export function ELearningProgramsDirectory() {
                 onClick={() => setFilter(cat)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   filter === cat
-                    ? 'bg-[#176B68] text-white shadow-xs'
-                    : 'bg-white text-[#586765] border border-[#E3ECEA] hover:bg-[#F5F8F7]'
+                    ? 'bg-[#094860] text-white shadow-xs'
+                    : 'bg-white text-[#4C6670] border border-[#D7E7ED] hover:bg-[#F2F8FA]'
                 }`}
               >
                 {cat}
@@ -83,22 +83,22 @@ export function ELearningProgramsDirectory() {
           {filteredPrograms.map((program) => (
             <div
               key={program.id}
-              className="flex flex-col justify-between bg-white rounded-2xl border border-[#E3ECEA] p-6 hover:border-[#16B6B8]/60 hover:shadow-md transition-all duration-200 group text-left"
+              className="flex flex-col justify-between bg-white rounded-2xl border border-[#D7E7ED] p-6 hover:border-[#0EA5B7]/60 hover:shadow-md transition-all duration-200 group text-left"
             >
               <div>
                 {/* Header: Track Number, Badge & Official Tech Logo */}
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div className="space-y-1">
-                    <span className="font-mono text-[10px] font-bold text-[#586765] uppercase tracking-wider block">
+                    <span className="font-mono text-[10px] font-bold text-[#4C6670] uppercase tracking-wider block">
                       Track {program.number} of 13
                     </span>
-                    <span className="inline-block text-[10.5px] font-semibold text-[#176B68] bg-[#F5F9F8] px-2 py-0.5 rounded">
+                    <span className="inline-block text-[10.5px] font-semibold text-[#094860] bg-[#F2F8FA] px-2 py-0.5 rounded">
                       {program.badge}
                     </span>
                   </div>
 
                   {/* Authentic Official Vector Logo without Borders */}
-                  <div className="w-12 h-12 rounded-xl bg-[#F8FAFA] flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-[#F2F8FA] flex items-center justify-center shrink-0">
                     <Image
                       src={program.logo}
                       alt={program.logoAlt}
@@ -111,20 +111,20 @@ export function ELearningProgramsDirectory() {
                 </div>
 
                 {/* Program Title */}
-                <h3 className="text-lg sm:text-[19px] font-bold text-[#111817] group-hover:text-[#176B68] transition-colors leading-snug mb-2.5">
+                <h3 className="text-lg sm:text-[19px] font-bold text-[#082734] group-hover:text-[#094860] transition-colors leading-snug mb-2.5">
                   {program.title}
                 </h3>
 
                 {/* Description */}
-                <p className="text-xs sm:text-[13px] text-[#586765] leading-relaxed line-clamp-3 mb-5">
+                <p className="text-xs sm:text-[13px] text-[#4C6670] leading-relaxed line-clamp-3 mb-5">
                   {program.description}
                 </p>
               </div>
 
               {/* Footer Meta Strip & Action */}
-              <div className="pt-4 border-t border-[#E3ECEA] flex items-center justify-between">
-                <div className="text-[11px] text-[#586765] space-x-2">
-                  <span className="font-semibold text-[#111817]">{program.duration}</span>
+              <div className="pt-4 border-t border-[#D7E7ED] flex items-center justify-between">
+                <div className="text-[11px] text-[#4C6670] space-x-2">
+                  <span className="font-semibold text-[#082734]">{program.duration}</span>
                   <span>&bull;</span>
                   <span>{program.level}</span>
                 </div>
@@ -132,7 +132,7 @@ export function ELearningProgramsDirectory() {
                 {program.hasCoursePage && program.slug ? (
                   <Link
                     href={`/courses/${program.slug}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#176B68] hover:text-[#104E4D] group-hover:translate-x-0.5 transition-all"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#094860] hover:text-[#073649] group-hover:translate-x-0.5 transition-all"
                   >
                     <span>View Curriculum</span>
                     <svg
@@ -151,7 +151,7 @@ export function ELearningProgramsDirectory() {
                     href="https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20would%20like%20to%20inquire%20about%20the%20Microsoft%20Fabric%20training%20track."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#176B68] hover:text-[#104E4D]"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#094860] hover:text-[#073649]"
                   >
                     <span>Inquire Cohort</span>
                     <svg

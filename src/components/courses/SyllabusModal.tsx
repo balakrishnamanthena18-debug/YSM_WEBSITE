@@ -56,17 +56,17 @@ export function SyllabusModal({ course, isOpen, onClose }: SyllabusModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#111817]/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#082734]/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="syllabus-modal-title"
     >
-      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-[#E3ECEA] shadow-[0_24px_64px_rgba(17,24,23,0.2)] p-6 sm:p-8 overflow-hidden">
+      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-[#D7E7ED] shadow-[0_24px_64px_rgba(17,24,23,0.2)] p-6 sm:p-8 overflow-hidden">
         {/* Close Button */}
         <button
           type="button"
           onClick={handleClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#F5F9F8] text-[#586765] hover:text-[#111817] flex items-center justify-center transition-colors"
+          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#F2F8FA] text-[#4C6670] hover:text-[#082734] flex items-center justify-center transition-colors"
           aria-label="Close modal"
         >
           <svg
@@ -85,25 +85,25 @@ export function SyllabusModal({ course, isOpen, onClose }: SyllabusModalProps) {
 
         {!submitted ? (
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#F5F9F8] text-[#176B68] border border-[#E3ECEA] mb-3">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#F2F8FA] text-[#094860] border border-[#D7E7ED] mb-3">
               <span>OFFICIAL BROCHURE REQUEST</span>
             </div>
 
             <h3
               id="syllabus-modal-title"
-              className="text-xl sm:text-2xl font-extrabold text-[#111817] tracking-tight leading-snug"
+              className="text-xl sm:text-2xl font-extrabold text-[#082734] tracking-tight leading-snug"
             >
               Download Full Syllabus Booklet
             </h3>
-            <p className="text-xs sm:text-sm text-[#586765] mt-1 mb-6 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4C6670] mt-1 mb-6 leading-relaxed">
               Receive the complete {course.modules.length}-module curriculum for{' '}
-              <strong className="text-[#111817] font-semibold">{course.title}</strong>{' '}
+              <strong className="text-[#082734] font-semibold">{course.title}</strong>{' '}
               including coding assignments, real capstone requirements, and schedule breakdown.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#111817] mb-1">
+                <label className="block text-xs font-semibold text-[#082734] mb-1">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -112,12 +112,12 @@ export function SyllabusModal({ course, isOpen, onClose }: SyllabusModalProps) {
                   placeholder="e.g. Rahul Sharma"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-sm text-[#111817] focus:outline-none focus:border-[#16B6B8] focus:ring-1 focus:ring-[#16B6B8] transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E7ED] text-sm text-[#082734] focus:outline-none focus:border-[#0EA5B7] focus:ring-1 focus:ring-[#0EA5B7] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#111817] mb-1">
+                <label className="block text-xs font-semibold text-[#082734] mb-1">
                   Email Address <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -126,12 +126,12 @@ export function SyllabusModal({ course, isOpen, onClose }: SyllabusModalProps) {
                   placeholder="e.g. rahul.sharma@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-sm text-[#111817] focus:outline-none focus:border-[#16B6B8] focus:ring-1 focus:ring-[#16B6B8] transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E7ED] text-sm text-[#082734] focus:outline-none focus:border-[#0EA5B7] focus:ring-1 focus:ring-[#0EA5B7] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#111817] mb-1">
+                <label className="block text-xs font-semibold text-[#082734] mb-1">
                   WhatsApp / Phone Number <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -140,18 +140,18 @@ export function SyllabusModal({ course, isOpen, onClose }: SyllabusModalProps) {
                   placeholder="e.g. +91 98765 43210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-sm text-[#111817] focus:outline-none focus:border-[#16B6B8] focus:ring-1 focus:ring-[#16B6B8] transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E7ED] text-sm text-[#082734] focus:outline-none focus:border-[#0EA5B7] focus:ring-1 focus:ring-[#0EA5B7] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#111817] mb-1">
+                <label className="block text-xs font-semibold text-[#082734] mb-1">
                   Current Profile
                 </label>
                 <select
                   value={experience}
                   onChange={(e) => setExperience(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3ECEA] text-sm text-[#111817] focus:outline-none focus:border-[#16B6B8] focus:ring-1 focus:ring-[#16B6B8] transition-colors bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E7ED] text-sm text-[#082734] focus:outline-none focus:border-[#0EA5B7] focus:ring-1 focus:ring-[#0EA5B7] transition-colors bg-white"
                 >
                   <option value="Working Professional">Working IT Professional</option>
                   <option value="Non-IT Professional">Non-IT Professional (Career Switch)</option>
@@ -162,7 +162,7 @@ export function SyllabusModal({ course, isOpen, onClose }: SyllabusModalProps) {
 
               <button
                 type="submit"
-                className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-sm bg-[#176B68] hover:bg-[#104E4D] text-white shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-sm bg-[#094860] hover:bg-[#073649] text-white shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
               >
                 <span>Download &amp; Receive via WhatsApp</span>
                 <svg
@@ -179,7 +179,7 @@ export function SyllabusModal({ course, isOpen, onClose }: SyllabusModalProps) {
                 </svg>
               </button>
 
-              <p className="text-[11px] text-center text-[#586765] mt-2">
+              <p className="text-[11px] text-center text-[#4C6670] mt-2">
                 🔒 We respect your privacy. No spam. You will also receive immediate WhatsApp counselor assistance.
               </p>
             </form>
@@ -200,17 +200,17 @@ export function SyllabusModal({ course, isOpen, onClose }: SyllabusModalProps) {
               </svg>
             </div>
 
-            <h3 className="text-xl font-bold text-[#111817] mb-2">
+            <h3 className="text-xl font-bold text-[#082734] mb-2">
               Syllabus Request Received!
             </h3>
-            <p className="text-sm text-[#586765] leading-relaxed mb-6">
-              Thank you, <strong className="text-[#111817]">{name}</strong>. Opening WhatsApp to deliver the {course.title} PDF syllabus directly to your device.
+            <p className="text-sm text-[#4C6670] leading-relaxed mb-6">
+              Thank you, <strong className="text-[#082734]">{name}</strong>. Opening WhatsApp to deliver the {course.title} PDF syllabus directly to your device.
             </p>
 
             <button
               type="button"
               onClick={handleClose}
-              className="px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider bg-[#F5F9F8] text-[#176B68] border border-[#E3ECEA] hover:bg-white transition-colors"
+              className="px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider bg-[#F2F8FA] text-[#094860] border border-[#D7E7ED] hover:bg-white transition-colors"
             >
               Close Window
             </button>

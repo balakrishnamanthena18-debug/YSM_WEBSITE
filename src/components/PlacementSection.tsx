@@ -36,9 +36,9 @@ function SlideImage({
 
   if (errored || !src) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-[#EAECEF] text-[#102B46]">
+      <div className="w-full h-full flex flex-col items-center justify-center bg-[#EAECEF] text-[#082734]">
         <span className="text-3xl font-bold tracking-tight">{initials || 'YSM'}</span>
-        <span className="mt-1 text-[11px] font-medium text-[#586765]">Verified Graduate</span>
+        <span className="mt-1 text-[11px] font-medium text-[#4C6670]">Verified Graduate</span>
       </div>
     );
   }
@@ -60,7 +60,7 @@ function CompanyLogo({ src, companyName }: { src: string | null; companyName: st
   if (!src || errored) return null;
 
   return (
-    <div className="relative w-5 h-5 shrink-0 rounded bg-white border border-[#E3ECEA] overflow-hidden flex items-center justify-center">
+    <div className="relative w-5 h-5 shrink-0 rounded bg-white border border-[#D7E7ED] overflow-hidden flex items-center justify-center">
       <Image
         src={src}
         alt={companyName}
@@ -240,20 +240,20 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
   return (
     <section
       id="placements"
-      className="py-16 sm:py-20 bg-[#FAF8F4] border-y border-[#E3ECEA] overflow-x-hidden"
+      className="py-16 sm:py-20 bg-[#FAF8F4] border-y border-[#D7E7ED] overflow-x-hidden"
       aria-labelledby="placements-heading"
     >
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* LEFT COLUMN — Editorial Storytelling */}
           <div className="lg:col-span-6 space-y-5">
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#176B68]">
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#094860]">
               CAREERS &amp; STUDENT SUCCESS
             </span>
 
             <h2
               id="placements-heading"
-              className="text-3xl sm:text-[2.35rem] font-bold tracking-tight text-[#071B1C] leading-[1.14]"
+              className="text-3xl sm:text-[2.35rem] font-bold tracking-tight text-[#062C3C] leading-[1.14]"
             >
               Where learning becomes opportunity.
             </h2>
@@ -264,7 +264,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
               opportunities.
             </p>
 
-            <p className="text-xs sm:text-sm text-[#586765] border-l-2 border-[#176B68] pl-3.5">
+            <p className="text-xs sm:text-sm text-[#4C6670] border-l-2 border-[#094860] pl-3.5">
               Skills built through practice. Careers shaped through opportunity.
             </p>
 
@@ -272,7 +272,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
               <button
                 type="button"
                 onClick={handleExploreClick}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#102B46] hover:text-[#176B68] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#082734] hover:text-[#094860] transition-colors cursor-pointer"
               >
                 <span>Explore placement stories</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -283,7 +283,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                   type="button"
                   onClick={handleLoadAll}
                   disabled={loadingMore}
-                  className="px-3.5 py-1.5 rounded-lg border border-[#D4E2E0] bg-white text-xs font-semibold text-[#102B46] hover:border-[#102B46] transition-colors disabled:opacity-60 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg border border-[#D7E7ED] bg-white text-xs font-semibold text-[#082734] hover:border-[#082734] transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   {loadingMore ? 'Loading...' : `View All Placements (${total})`}
                 </button>
@@ -314,8 +314,8 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
             aria-label="Student placement stories"
           >
             {count === 0 ? (
-              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-[#E3ECEA] bg-white px-7 py-10 sm:px-8 sm:py-11 shadow-xs flex flex-col justify-center">
-                <div className="w-9 h-9 rounded-lg border border-[#D4E2E0] bg-[#FAF8F4] flex items-center justify-center text-[#176B68] mb-4">
+              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-[#D7E7ED] bg-white px-7 py-10 sm:px-8 sm:py-11 shadow-xs flex flex-col justify-center">
+                <div className="w-9 h-9 rounded-lg border border-[#D7E7ED] bg-[#FAF8F4] flex items-center justify-center text-[#094860] mb-4">
                   <svg
                     className="w-4 h-4"
                     viewBox="0 0 24 24"
@@ -330,15 +330,15 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                     <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12" />
                   </svg>
                 </div>
-                <p className="text-[15px] font-semibold text-[#071B1C] leading-snug">
+                <p className="text-[15px] font-semibold text-[#062C3C] leading-snug">
                   Verified placement stories will appear here as profiles are published.
                 </p>
-                <p className="mt-2 text-xs sm:text-sm text-[#586765] leading-relaxed">
+                <p className="mt-2 text-xs sm:text-sm text-[#4C6670] leading-relaxed">
                   Only published graduate placements with documented candidate consent are displayed.
                 </p>
               </div>
             ) : (
-              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-[#E3ECEA] bg-white shadow-xs overflow-hidden">
+              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-[#D7E7ED] bg-white shadow-xs overflow-hidden">
                 {/* Controlled 4:3 Photograph Viewport */}
                 <div className="relative overflow-hidden bg-[#EAECEF]">
                   <div
@@ -366,16 +366,16 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                   <div className="p-5 sm:p-6">
                     <div className="min-h-[82px] flex flex-col justify-between">
                       <div>
-                        <h3 className="text-[17px] sm:text-lg font-bold text-[#071B1C] tracking-tight leading-snug truncate">
+                        <h3 className="text-[17px] sm:text-lg font-bold text-[#062C3C] tracking-tight leading-snug truncate">
                           {active.candidateName}
                         </h3>
-                        <p className="text-sm font-semibold text-[#176B68] mt-0.5 truncate">
+                        <p className="text-sm font-semibold text-[#094860] mt-0.5 truncate">
                           {active.jobTitle}
                         </p>
                       </div>
 
-                      <div className="mt-3 pt-3 border-t border-[#F0F4F3] flex items-center justify-between gap-3">
-                        <span className="text-xs text-[#586765] truncate">
+                      <div className="mt-3 pt-3 border-t border-[#F2F8FA] flex items-center justify-between gap-3">
+                        <span className="text-xs text-[#4C6670] truncate">
                           {active.courseTitle} &middot; Class of {active.placementYear}
                         </span>
 
@@ -384,7 +384,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                             src={active.companyLogoUrl}
                             companyName={active.companyName}
                           />
-                          <span className="text-xs font-semibold text-[#102B46] truncate max-w-[130px]">
+                          <span className="text-xs font-semibold text-[#082734] truncate max-w-[130px]">
                             {active.companyName}
                           </span>
                         </div>
@@ -393,8 +393,8 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
 
                     {/* Discreet Progress & Navigation Bar (hidden for single story) */}
                     {hasMultiple && (
-                      <div className="mt-4 pt-3.5 border-t border-[#E3ECEA] flex items-center justify-between gap-3">
-                        <span className="text-[11px] font-mono font-semibold text-[#586765] tabular-nums">
+                      <div className="mt-4 pt-3.5 border-t border-[#D7E7ED] flex items-center justify-between gap-3">
+                        <span className="text-[11px] font-mono font-semibold text-[#4C6670] tabular-nums">
                           {pad2(activeIndex + 1)} / {pad2(count)}
                         </span>
 
@@ -413,7 +413,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                               onClick={() => setActiveIndex(idx)}
                               className={`h-1.5 rounded-full transition-all cursor-pointer ${
                                 idx === activeIndex
-                                  ? 'w-5 bg-[#176B68]'
+                                  ? 'w-5 bg-[#094860]'
                                   : 'w-1.5 bg-[#CBD5E1] hover:bg-[#94A3B8]'
                               }`}
                             />
@@ -425,7 +425,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                             type="button"
                             onClick={goPrev}
                             aria-label="Previous placement story"
-                            className="w-8 h-8 rounded-full border border-[#D4E2E0] bg-white flex items-center justify-center text-[#102B46] hover:border-[#176B68] hover:text-[#176B68] transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full border border-[#D7E7ED] bg-white flex items-center justify-center text-[#082734] hover:border-[#094860] hover:text-[#094860] transition-colors cursor-pointer"
                           >
                             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M15 18l-6-6 6-6" />
@@ -435,7 +435,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                             type="button"
                             onClick={goNext}
                             aria-label="Next placement story"
-                            className="w-8 h-8 rounded-full border border-[#D4E2E0] bg-white flex items-center justify-center text-[#102B46] hover:border-[#176B68] hover:text-[#176B68] transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full border border-[#D7E7ED] bg-white flex items-center justify-center text-[#082734] hover:border-[#094860] hover:text-[#094860] transition-colors cursor-pointer"
                           >
                             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M9 18l6-6-6-6" />

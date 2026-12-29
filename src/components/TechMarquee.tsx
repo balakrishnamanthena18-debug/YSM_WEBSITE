@@ -249,7 +249,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
   {
     id: 'github',
     name: 'GitHub',
-    hoverColor: 'hover:text-[#071B1C]',
+    hoverColor: 'hover:text-[#062C3C]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
       <img src="/logos/tools/github.svg" alt="" className="w-5 h-5 object-contain shrink-0" />

@@ -47,12 +47,12 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
   return (
     <div className="bg-white">
       {/* 1. EDITORIAL HERO STAGE */}
-      <section className="relative bg-[#0B201F] text-white pt-8 pb-14 sm:pt-12 sm:pb-20 border-b border-[#163635]">
+      <section className="relative bg-[#062C3C] text-white pt-8 pb-14 sm:pt-12 sm:pb-20 border-b border-[#094860]">
         <Container>
           {/* Breadcrumb Navigation */}
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs sm:text-[13px] text-[#9CBDBA] mb-8 font-sans"
+            className="flex items-center gap-2 text-xs sm:text-[13px] text-[#9CC7D4] mb-8 font-sans"
           >
             <Link
               href="/"
@@ -67,11 +67,11 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
           <div className="max-w-3xl space-y-5 text-left">
             {/* Accreditation Badge */}
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-[#5BC4CC] bg-white/5 px-2.5 py-1 rounded border border-white/10">
+              <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-[#38BDF8] bg-white/5 px-2.5 py-1 rounded border border-white/10">
                 ISO 9001:2015 ACCREDITED
               </span>
               <span className="text-white/30">&bull;</span>
-              <span className="text-xs font-medium text-[#D8E6E4]">
+              <span className="text-xs font-medium text-[#D7E7ED]">
                 Admissions &amp; Academic Support
               </span>
             </div>
@@ -82,7 +82,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
             </h1>
 
             {/* Verbatim Page Subtitle */}
-            <p className="text-base sm:text-lg text-[#D8E6E4] font-normal leading-relaxed max-w-2xl">
+            <p className="text-base sm:text-lg text-[#D7E7ED] font-normal leading-relaxed max-w-2xl">
               You are just a step away from us. You can fill the form or directly contact us through one of this way.
             </p>
           </div>
@@ -90,13 +90,13 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
       </section>
 
       {/* 2. THREE DIRECT CONTACT CARDS */}
-      <section className="py-12 sm:py-16 bg-[#F8FAFA] border-b border-[#E3ECEA]">
+      <section className="py-12 sm:py-16 bg-[#F2F8FA] border-b border-[#D7E7ED]">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Card 1: Chat with us */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E3ECEA] hover:border-[#176B68] transition-all duration-200 shadow-2xs flex flex-col justify-between">
+            <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#D7E7ED] hover:border-[#094860] transition-all duration-200 shadow-2xs flex flex-col justify-between">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-[#E8F5F3] text-[#176B68] flex items-center justify-center mb-5">
+                <div className="w-12 h-12 rounded-xl bg-[#E6F4F8] text-[#094860] flex items-center justify-center mb-5">
                   <svg
                     className="w-6 h-6"
                     viewBox="0 0 24 24"
@@ -109,32 +109,32 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </svg>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#176B68] uppercase tracking-wider block mb-1">
+                <span className="font-mono text-xs font-bold text-[#094860] uppercase tracking-wider block mb-1">
                   DIRECT LINE &amp; WHATSAPP
                 </span>
-                <h3 className="text-xl font-bold text-[#111817] mb-2">
+                <h3 className="text-xl font-bold text-[#082734] mb-2">
                   Chat with us
                 </h3>
-                <p className="text-2xl font-bold text-[#176B68] tracking-tight mb-2">
+                <p className="text-2xl font-bold text-[#094860] tracking-tight mb-2">
                   7997791456
                 </p>
-                <p className="text-xs text-[#586765] leading-relaxed mb-6">
+                <p className="text-xs text-[#4C6670] leading-relaxed mb-6">
                   Available for immediate chat, admissions counseling, and cohort schedules.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2.5 pt-4 border-t border-[#E3ECEA]">
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-4 border-t border-[#D7E7ED]">
                 <a
                   href="https://wa.me/917997791456?text=Hi%20YSM%20Infotech%2C%20I%20would%20like%20to%20know%20more%20about%20your%20courses."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-bold bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-bold bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors"
                 >
                   <span>Chat on WhatsApp</span>
                 </a>
                 <a
                   href="tel:+917997791456"
-                  className="inline-flex items-center justify-center py-2.5 px-4 rounded-lg text-xs font-semibold bg-[#F5F8F7] text-[#111817] border border-[#E3ECEA] hover:bg-white transition-colors"
+                  className="inline-flex items-center justify-center py-2.5 px-4 rounded-lg text-xs font-semibold bg-[#F2F8FA] text-[#082734] border border-[#D7E7ED] hover:bg-white transition-colors"
                 >
                   <span>Call Directly</span>
                 </a>
@@ -142,9 +142,9 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
             </div>
 
             {/* Card 2: Email Address */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E3ECEA] hover:border-[#176B68] transition-all duration-200 shadow-2xs flex flex-col justify-between">
+            <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#D7E7ED] hover:border-[#094860] transition-all duration-200 shadow-2xs flex flex-col justify-between">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-[#E8F5F3] text-[#176B68] flex items-center justify-center mb-5">
+                <div className="w-12 h-12 rounded-xl bg-[#E6F4F8] text-[#094860] flex items-center justify-center mb-5">
                   <svg
                     className="w-6 h-6"
                     viewBox="0 0 24 24"
@@ -158,24 +158,24 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     <polyline points="22,6 12,13 2,6" />
                   </svg>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#176B68] uppercase tracking-wider block mb-1">
+                <span className="font-mono text-xs font-bold text-[#094860] uppercase tracking-wider block mb-1">
                   OFFICIAL CORRESPONDENCE
                 </span>
-                <h3 className="text-xl font-bold text-[#111817] mb-2">
+                <h3 className="text-xl font-bold text-[#082734] mb-2">
                   Email Address
                 </h3>
-                <p className="text-lg font-bold text-[#111817] tracking-tight mb-2 break-all">
+                <p className="text-lg font-bold text-[#082734] tracking-tight mb-2 break-all">
                   info@ysminfotech.com
                 </p>
-                <p className="text-xs text-[#586765] leading-relaxed mb-6">
+                <p className="text-xs text-[#4C6670] leading-relaxed mb-6">
                   Send your technical, corporate training, or certification inquiries.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#E3ECEA]">
+              <div className="pt-4 border-t border-[#D7E7ED]">
                 <a
                   href="mailto:info@ysminfotech.com"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-bold bg-[#176B68] text-white hover:bg-[#104E4D] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-bold bg-[#094860] text-white hover:bg-[#073649] transition-colors"
                 >
                   <span>Send an Email</span>
                 </a>
@@ -183,9 +183,9 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
             </div>
 
             {/* Card 3: Reach Us */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E3ECEA] hover:border-[#176B68] transition-all duration-200 shadow-2xs flex flex-col justify-between">
+            <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#D7E7ED] hover:border-[#094860] transition-all duration-200 shadow-2xs flex flex-col justify-between">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-[#E8F5F3] text-[#176B68] flex items-center justify-center mb-5">
+                <div className="w-12 h-12 rounded-xl bg-[#E6F4F8] text-[#094860] flex items-center justify-center mb-5">
                   <svg
                     className="w-6 h-6"
                     viewBox="0 0 24 24"
@@ -199,22 +199,22 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     <circle cx="12" cy="10" r="3" />
                   </svg>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#176B68] uppercase tracking-wider block mb-1">
+                <span className="font-mono text-xs font-bold text-[#094860] uppercase tracking-wider block mb-1">
                   OFFICE LOCATION
                 </span>
-                <h3 className="text-xl font-bold text-[#111817] mb-2">
+                <h3 className="text-xl font-bold text-[#082734] mb-2">
                   Reach Us
                 </h3>
-                <p className="text-base font-bold text-[#111817] leading-snug mb-2">
+                <p className="text-base font-bold text-[#082734] leading-snug mb-2">
                   31 Sunset Road, Gales Ferry
                 </p>
-                <p className="text-xs text-[#586765] leading-relaxed mb-6">
+                <p className="text-xs text-[#4C6670] leading-relaxed mb-6">
                   Enterprise Training Labs &bull; Online Live Operations &bull; Student Support
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#E3ECEA]">
-                <div className="flex items-center gap-2 text-xs font-mono text-[#176B68] font-semibold">
+              <div className="pt-4 border-t border-[#D7E7ED]">
+                <div className="flex items-center gap-2 text-xs font-mono text-[#094860] font-semibold">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   <span>Open Mon – Sat: 9:00 AM – 7:00 PM IST</span>
                 </div>
@@ -225,46 +225,46 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
       </section>
 
       {/* 3. INTERACTIVE CONTACT FORM & SUPPORT ARCHITECTURE */}
-      <section className="py-16 sm:py-24 bg-white border-b border-[#E3ECEA]">
+      <section className="py-16 sm:py-24 bg-white border-b border-[#D7E7ED]">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             
             {/* Left Column (5 cols): Context & Support Overview */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-[#F5F9F8] text-[#176B68] border border-[#E3ECEA]">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-[#F2F8FA] text-[#094860] border border-[#D7E7ED]">
                 <span>INQUIRY FORM</span>
                 <span>&bull;</span>
                 <span>QUICK RESPONSE</span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#111817] leading-tight">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#082734] leading-tight">
                 Send a Message to Our Academic Team
               </h2>
 
-              <p className="text-[15px] sm:text-base text-[#4A5755] leading-relaxed">
+              <p className="text-[15px] sm:text-base text-[#4C6670] leading-relaxed">
                 Whether you want to explore career transition paths, request detailed module syllabi, or check live cohort schedules, our advisors are here to help.
               </p>
 
               {/* What to Expect List */}
-              <div className="p-6 rounded-2xl bg-[#F8FAFA] border border-[#E3ECEA] space-y-4">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#111817] font-mono">
+              <div className="p-6 rounded-2xl bg-[#F2F8FA] border border-[#D7E7ED] space-y-4">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[#082734] font-mono">
                   Why Inquire with YSM Infotech?
                 </h3>
-                <ul className="space-y-3 text-xs sm:text-[13px] text-[#4A5755]">
+                <ul className="space-y-3 text-xs sm:text-[13px] text-[#4C6670]">
                   <li className="flex items-start gap-2.5">
-                    <span className="text-[#176B68] font-bold">✓</span>
+                    <span className="text-[#094860] font-bold">✓</span>
                     <span>Direct discussion with senior industry instructors.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="text-[#176B68] font-bold">✓</span>
+                    <span className="text-[#094860] font-bold">✓</span>
                     <span>Customized learning roadmap based on your current technical background.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="text-[#176B68] font-bold">✓</span>
+                    <span className="text-[#094860] font-bold">✓</span>
                     <span>Full schedule of upcoming weekday and weekend batches.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="text-[#176B68] font-bold">✓</span>
+                    <span className="text-[#094860] font-bold">✓</span>
                     <span>ISO 9001:2015 accredited certification details and evaluation criteria.</span>
                   </li>
                 </ul>
@@ -272,7 +272,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
 
               {/* Social Channels Strip */}
               <div className="pt-2">
-                <span className="text-xs font-mono uppercase tracking-wider text-[#586765] block mb-3 font-semibold">
+                <span className="text-xs font-mono uppercase tracking-wider text-[#4C6670] block mb-3 font-semibold">
                   Connect on Social Channels
                 </span>
                 <div className="flex items-center gap-3">
@@ -280,7 +280,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     href="https://wa.me/917997791456"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-xl bg-[#F5F8F7] border border-[#E3ECEA] flex items-center justify-center text-[#176B68] hover:bg-[#176B68] hover:text-white transition-all shadow-2xs"
+                    className="w-10 h-10 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] flex items-center justify-center text-[#094860] hover:bg-[#094860] hover:text-white transition-all shadow-2xs"
                     aria-label="WhatsApp"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -291,7 +291,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     href="https://www.linkedin.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-xl bg-[#F5F8F7] border border-[#E3ECEA] flex items-center justify-center text-[#176B68] hover:bg-[#176B68] hover:text-white transition-all shadow-2xs"
+                    className="w-10 h-10 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] flex items-center justify-center text-[#094860] hover:bg-[#094860] hover:text-white transition-all shadow-2xs"
                     aria-label="LinkedIn"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -302,7 +302,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     href="https://www.instagram.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-xl bg-[#F5F8F7] border border-[#E3ECEA] flex items-center justify-center text-[#176B68] hover:bg-[#176B68] hover:text-white transition-all shadow-2xs"
+                    className="w-10 h-10 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] flex items-center justify-center text-[#094860] hover:bg-[#094860] hover:text-white transition-all shadow-2xs"
                     aria-label="Instagram"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -313,7 +313,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     href="https://www.facebook.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-xl bg-[#F5F8F7] border border-[#E3ECEA] flex items-center justify-center text-[#176B68] hover:bg-[#176B68] hover:text-white transition-all shadow-2xs"
+                    className="w-10 h-10 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] flex items-center justify-center text-[#094860] hover:bg-[#094860] hover:text-white transition-all shadow-2xs"
                     aria-label="Facebook"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -326,19 +326,19 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
 
             {/* Right Column (7 cols): The Authentic Contact Form */}
             <div className="lg:col-span-7">
-              <div className="bg-[#FBFDFD] border border-[#E3ECEA] rounded-3xl p-6 sm:p-10 shadow-sm">
-                <div className="mb-8 pb-5 border-b border-[#E3ECEA]">
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#176B68] font-bold block mb-1">
+              <div className="bg-[#FBFDFD] border border-[#D7E7ED] rounded-3xl p-6 sm:p-10 shadow-sm">
+                <div className="mb-8 pb-5 border-b border-[#D7E7ED]">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#094860] font-bold block mb-1">
                     GET IN TOUCH
                   </span>
-                  <h3 className="text-2xl font-bold text-[#111817]">
+                  <h3 className="text-2xl font-bold text-[#082734]">
                     Contact Us
                   </h3>
                 </div>
 
                 {submitted ? (
-                  <div className="p-8 rounded-2xl bg-[#E8F5F3] border border-[#16B6B8]/40 text-center space-y-4">
-                    <div className="w-12 h-12 rounded-full bg-[#176B68] text-white flex items-center justify-center mx-auto">
+                  <div className="p-8 rounded-2xl bg-[#E6F4F8] border border-[#0EA5B7]/40 text-center space-y-4">
+                    <div className="w-12 h-12 rounded-full bg-[#094860] text-white flex items-center justify-center mx-auto">
                       <svg
                         className="w-6 h-6"
                         viewBox="0 0 24 24"
@@ -351,16 +351,16 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
                     </div>
-                    <h4 className="text-lg font-bold text-[#111817]">
+                    <h4 className="text-lg font-bold text-[#082734]">
                       Inquiry Received!
                     </h4>
-                    <p className="text-sm text-[#4A5755] max-w-md mx-auto leading-relaxed">
-                      Thank you, <strong className="text-[#111817]">{name}</strong>. Opening WhatsApp to connect directly with our admissions coordinator.
+                    <p className="text-sm text-[#4C6670] max-w-md mx-auto leading-relaxed">
+                      Thank you, <strong className="text-[#082734]">{name}</strong>. Opening WhatsApp to connect directly with our admissions coordinator.
                     </p>
                     <button
                       type="button"
                       onClick={() => setSubmitted(false)}
-                      className="inline-flex items-center gap-2 text-xs font-bold text-[#176B68] hover:underline cursor-pointer pt-2"
+                      className="inline-flex items-center gap-2 text-xs font-bold text-[#094860] hover:underline cursor-pointer pt-2"
                     >
                       <span>Send Another Inquiry &rarr;</span>
                     </button>
@@ -371,7 +371,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     <div>
                       <label
                         htmlFor="user-name"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#111817] mb-2 font-mono"
+                        className="block text-xs font-bold uppercase tracking-wider text-[#082734] mb-2 font-mono"
                       >
                         Your Name *
                       </label>
@@ -382,7 +382,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Enter your full name"
-                        className="w-full px-4 py-3.5 rounded-xl border border-[#E3ECEA] bg-white text-sm text-[#111817] placeholder:text-[#586765]/50 focus:outline-hidden focus:border-[#176B68] focus:ring-1 focus:ring-[#176B68] transition-all"
+                        className="w-full px-4 py-3.5 rounded-xl border border-[#D7E7ED] bg-white text-sm text-[#082734] placeholder:text-[#4C6670]/50 focus:outline-hidden focus:border-[#094860] focus:ring-1 focus:ring-[#094860] transition-all"
                       />
                     </div>
 
@@ -391,7 +391,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                       <div>
                         <label
                           htmlFor="user-phone"
-                          className="block text-xs font-bold uppercase tracking-wider text-[#111817] mb-2 font-mono"
+                          className="block text-xs font-bold uppercase tracking-wider text-[#082734] mb-2 font-mono"
                         >
                           Number (WhatsApp) *
                         </label>
@@ -402,7 +402,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="+91 98765 43210"
-                          className="w-full px-4 py-3.5 rounded-xl border border-[#E3ECEA] bg-white text-sm text-[#111817] placeholder:text-[#586765]/50 focus:outline-hidden focus:border-[#176B68] focus:ring-1 focus:ring-[#176B68] transition-all"
+                          className="w-full px-4 py-3.5 rounded-xl border border-[#D7E7ED] bg-white text-sm text-[#082734] placeholder:text-[#4C6670]/50 focus:outline-hidden focus:border-[#094860] focus:ring-1 focus:ring-[#094860] transition-all"
                         />
                       </div>
 
@@ -410,7 +410,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                       <div>
                         <label
                           htmlFor="user-email"
-                          className="block text-xs font-bold uppercase tracking-wider text-[#111817] mb-2 font-mono"
+                          className="block text-xs font-bold uppercase tracking-wider text-[#082734] mb-2 font-mono"
                         >
                           Contact Email *
                         </label>
@@ -421,7 +421,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="name@example.com"
-                          className="w-full px-4 py-3.5 rounded-xl border border-[#E3ECEA] bg-white text-sm text-[#111817] placeholder:text-[#586765]/50 focus:outline-hidden focus:border-[#176B68] focus:ring-1 focus:ring-[#176B68] transition-all"
+                          className="w-full px-4 py-3.5 rounded-xl border border-[#D7E7ED] bg-white text-sm text-[#082734] placeholder:text-[#4C6670]/50 focus:outline-hidden focus:border-[#094860] focus:ring-1 focus:ring-[#094860] transition-all"
                         />
                       </div>
                     </div>
@@ -430,7 +430,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     <div>
                       <label
                         htmlFor="user-course"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#111817] mb-2 font-mono"
+                        className="block text-xs font-bold uppercase tracking-wider text-[#082734] mb-2 font-mono"
                       >
                         Program of Interest
                       </label>
@@ -438,7 +438,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                         id="user-course"
                         value={course}
                         onChange={(e) => setCourse(e.target.value)}
-                        className="w-full px-4 py-3.5 rounded-xl border border-[#E3ECEA] bg-white text-sm text-[#111817] focus:outline-hidden focus:border-[#176B68] focus:ring-1 focus:ring-[#176B68] transition-all"
+                        className="w-full px-4 py-3.5 rounded-xl border border-[#D7E7ED] bg-white text-sm text-[#082734] focus:outline-hidden focus:border-[#094860] focus:ring-1 focus:ring-[#094860] transition-all"
                       >
                         {COURSES_LIST.map((c) => (
                           <option key={c} value={c}>
@@ -452,7 +452,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     <div>
                       <label
                         htmlFor="user-message"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#111817] mb-2 font-mono"
+                        className="block text-xs font-bold uppercase tracking-wider text-[#082734] mb-2 font-mono"
                       >
                         Your Message / Questions (Optional)
                       </label>
@@ -462,7 +462,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder="Tell us about your learning goals or batch timing preferences..."
-                        className="w-full px-4 py-3.5 rounded-xl border border-[#E3ECEA] bg-white text-sm text-[#111817] placeholder:text-[#586765]/50 focus:outline-hidden focus:border-[#176B68] focus:ring-1 focus:ring-[#176B68] transition-all resize-none"
+                        className="w-full px-4 py-3.5 rounded-xl border border-[#D7E7ED] bg-white text-sm text-[#082734] placeholder:text-[#4C6670]/50 focus:outline-hidden focus:border-[#094860] focus:ring-1 focus:ring-[#094860] transition-all resize-none"
                       />
                     </div>
 
@@ -470,7 +470,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                     <div className="pt-2">
                       <button
                         type="submit"
-                        className="w-full py-4 px-6 rounded-xl font-bold text-sm bg-[#16B6B8] text-[#0A201F] hover:bg-[#5BC4CC] transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2"
+                        className="w-full py-4 px-6 rounded-xl font-bold text-sm bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2"
                       >
                         <span>Submit Inquiry</span>
                         <svg
@@ -486,7 +486,7 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
                           <polyline points="12 5 19 12 12 19" />
                         </svg>
                       </button>
-                      <p className="text-[11px] text-[#586765] text-center mt-3">
+                      <p className="text-[11px] text-[#4C6670] text-center mt-3">
                         By submitting, you agree to receive training curriculum details and admissions support.
                       </p>
                     </div>
@@ -499,20 +499,20 @@ Message: ${message || 'I would like more information on upcoming cohorts and cur
       </section>
 
       {/* 4. INSTITUTIONAL COMMITMENT BANNER (Verbatim from source) */}
-      <section className="bg-[#0F2827] text-white py-14 sm:py-18 border-t border-[#1A3D3C]">
+      <section className="bg-[#073649] text-white py-12 sm:py-16 border-t border-[#094860]/60">
         <Container className="text-center max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-[#5BC4CC] border border-white/15 mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16B6B8]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-[#38BDF8] border border-white/15 mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
             <span className="tracking-wider uppercase font-mono font-bold">
               ISO 9001:2015 CERTIFIED ACADEMY
             </span>
           </div>
 
-          <p className="text-base sm:text-lg text-[#D8E6E4] leading-relaxed mb-6">
+          <p className="text-base sm:text-lg text-[#D7E7ED] leading-relaxed mb-6">
             Empowering learners with industry-leading tech skills. As an ISO-certified organization, we are committed to delivering high-quality, hands-on training with real time projects . Join us and take the next step in your tech career!
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#5BC4CC]">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#38BDF8]">
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               Live Interactive Instructor-Led Sessions
