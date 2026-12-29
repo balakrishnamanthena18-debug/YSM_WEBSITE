@@ -2,37 +2,21 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { PlacementCandidatePhoto } from './placements/PlacementCandidatePhoto';
 import type { PublicPlacementProfile } from '@/lib/placements/placement-queries';
 
 export function PlacementCard({ profile }: { profile: PublicPlacementProfile }) {
-  const [photoError, setPhotoError] = useState(false);
   const [logoError, setLogoError] = useState(false);
-
-  const initials = profile.candidateName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || '')
-    .join('');
 
   return (
     <article className="bg-white border border-[#D7E7ED] rounded-2xl overflow-hidden flex flex-col h-full">
-      {/* 1. Candidate photograph at the top */}
-      <div className="relative w-full aspect-[4/3] bg-[#F4F7F6] overflow-hidden border-b border-[#D7E7ED]">
-        {!photoError && profile.candidateImageUrl ? (
-          <Image
-            src={profile.candidateImageUrl}
-            alt={profile.candidateName}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover object-top"
-            onError={() => setPhotoError(true)}
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[#E6F4F8] text-[#094860] text-2xl font-bold">
-            {initials || 'YSM'}
-          </div>
-        )}
+      {/* 1. Candidate photograph at the top (unified framing contract) */}
+      <div className="relative w-full aspect-[4/3] bg-[#EBF6F9] overflow-hidden border-b border-[#D7E7ED]">
+        <PlacementCandidatePhoto
+          src={profile.candidateImageUrl}
+          alt={profile.candidateName}
+          candidateName={profile.candidateName}
+        />
       </div>
 
       <div className="p-5 flex-1 flex flex-col">

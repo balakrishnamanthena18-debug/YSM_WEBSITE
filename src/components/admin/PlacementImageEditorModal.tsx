@@ -57,7 +57,7 @@ function createDefaultState(kind: EditorKind): EditorState {
   return {
     crop:
       kind === 'candidate'
-        ? { x: 0.08, y: 0.06, w: 0.84, h: 0.84 }
+        ? { x: 0.08, y: 0.08, w: 0.84, h: 0.84 }
         : { x: 0.05, y: 0.05, w: 0.9, h: 0.9 },
     aspectKey: kind === 'candidate' ? '4:3' : 'free',
     zoom: 1,
@@ -606,7 +606,7 @@ export function PlacementImageEditorModal({
               onPointerDown={(e) => startDrag('pan', e)}
               onPointerMove={onPointerMove}
               onPointerUp={endDrag}
-              className="relative w-full aspect-[4/3] max-h-[54vh] bg-[#FFFFFF] rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing"
+              className="relative w-full max-w-[680px] aspect-[4/3] bg-[#FFFFFF] rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing"
             >
               <canvas ref={canvasRef} className="w-full h-full block" />
 

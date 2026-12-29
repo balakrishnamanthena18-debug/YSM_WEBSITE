@@ -49,13 +49,13 @@ export function ELearningWhyChoose() {
           {/* Left Side (5 cols): Authentic Corporate Training Environment Photo Card */}
           <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-[#D7E7ED] bg-[#073649] shadow-md relative min-h-[380px] lg:min-h-full flex flex-col justify-end p-8 text-white">
             <Image
-              src="/images/hero/Modern Open-Plan Office with City Views.png"
-              alt="Professional corporate technology environment representing modern enterprise standards"
+              src="/images/elearning/enterprise-collaboration.jpg"
+              alt="Software and data engineers collaborating in a modern enterprise tech office"
               fill
               sizes="(max-width: 1024px) 100vw, 480px"
               className="object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#091D1C] via-[#091D1C]/60 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#062C3C] via-[#062C3C]/65 to-transparent" />
 
             <div className="relative z-10 space-y-3">
               <span className="font-mono text-xs text-[#38BDF8] font-bold uppercase tracking-wider block">

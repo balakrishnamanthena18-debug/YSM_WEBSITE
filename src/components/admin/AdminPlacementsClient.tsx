@@ -11,6 +11,7 @@ import {
   type PlacementFormInput,
 } from '@/app/actions/admin-placements';
 import { PlacementCard } from '@/components/PlacementCard';
+import { PlacementCandidatePhoto } from '@/components/placements/PlacementCandidatePhoto';
 import {
   PlacementImageEditorModal,
   type EditorKind,
@@ -866,13 +867,12 @@ export function AdminPlacementsClient({
 
                   {previewMode === 'slider' ? (
                     <div>
-                      <div className="relative w-full aspect-[4/3] rounded-[10px] overflow-hidden border border-[#E3ECEA] bg-[#EAECEF]">
+                      <div className="relative w-full aspect-[4/3] rounded-[10px] overflow-hidden border border-[#E3ECEA] bg-[#EBF6F9]">
                         {form.candidateImageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <PlacementCandidatePhoto
                             src={form.candidateImageUrl}
                             alt={form.candidateName || 'Candidate preview'}
-                            className="w-full h-full object-cover object-top"
+                            candidateName={form.candidateName || 'Candidate Preview'}
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-xs text-[#586765]">

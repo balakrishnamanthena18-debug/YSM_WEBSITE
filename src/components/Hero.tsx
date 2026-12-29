@@ -11,15 +11,22 @@ export function Hero() {
       className="relative w-full min-h-[calc(100svh-68px)] sm:min-h-[calc(100svh-73px)] lg:h-[calc(100svh-73px)] lg:min-h-[580px] bg-[#094860] flex flex-col justify-between overflow-x-hidden"
     >
       {/* Full-Bleed Photographic Hero Stage sized so Navbar + Hero + TechMarquee fit in 100vh */}
-      <div className="relative w-full flex-1 min-h-[480px] lg:min-h-0 flex items-center overflow-hidden bg-[#094860]">
+      <div className="relative w-full flex-1 min-h-[480px] lg:min-h-0 flex items-stretch overflow-hidden bg-[#094860]">
         {/* Centered Full-Height Photographic Stage */}
-        <div className="ysm-hero-stage relative w-full h-full mx-auto flex items-center">
-          {/* Background Image filling full 100vh hero stage cleanly */}
+        <div className="ysm-hero-stage relative flex-1 w-full mx-auto flex items-center">
+          {/* Mobile / Tablet Background Image (< 1024px) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/hero/Data Engineering Online Learning Setup.png"
+            alt="YSM Infotech student attending a live Data Engineer online training session"
+            className="lg:hidden absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
+          />
+          {/* Desktop Background Image (>= 1024px) */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/hero/Data Engineering Online Learning Desk (1).png"
             alt="YSM Infotech student attending a live Data Engineer online training session"
-            className="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none"
+            className="hidden lg:block absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none"
           />
 
           {/* Subtle right-edge fade when stage is narrower than ultrawide/4K viewport */}

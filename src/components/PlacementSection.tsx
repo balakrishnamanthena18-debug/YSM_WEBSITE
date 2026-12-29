@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Container } from './ui/Container';
+import { PlacementCandidatePhoto } from './placements/PlacementCandidatePhoto';
 import type { PublicPlacementProfile } from '@/lib/placements/placement-queries';
 
 interface PlacementSectionProps {
@@ -25,34 +26,7 @@ function SlideImage({
   alt: string;
   candidateName: string;
 }) {
-  const [errored, setErrored] = useState(false);
-
-  const initials = candidateName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || '')
-    .join('');
-
-  if (errored || !src) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-[#EAECEF] text-[#082734]">
-        <span className="text-3xl font-bold tracking-tight">{initials || 'YSM'}</span>
-        <span className="mt-1 text-[11px] font-medium text-[#4C6670]">Verified Graduate</span>
-      </div>
-    );
-  }
-
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      sizes="(max-width: 768px) 100vw, 440px"
-      className="object-cover object-top"
-      onError={() => setErrored(true)}
-    />
-  );
+  return <PlacementCandidatePhoto src={src} alt={alt} candidateName={candidateName} />;
 }
 
 function CompanyLogo({ src, companyName }: { src: string | null; companyName: string }) {

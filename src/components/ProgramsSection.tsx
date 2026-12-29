@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Container } from './ui/Container';
-import { CourseExplorerIllustration } from './CourseExplorerIllustration';
 import { CourseCard } from './CourseCard';
 import {
   PROGRAM_CATEGORIES,
@@ -141,7 +140,14 @@ export function ProgramsSection() {
           </div>
 
           <div className="lg:col-span-5 w-full">
-            <CourseExplorerIllustration />
+            <div className="relative rounded-2xl overflow-hidden border border-[#D7E7ED] bg-[#062C3C] shadow-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/hero/Data Engineering Lab Dashboard.png"
+                alt="YSM Infotech Data Engineering Lab Dashboard"
+                className="w-full h-auto block object-cover"
+              />
+            </div>
           </div>
         </div>
 

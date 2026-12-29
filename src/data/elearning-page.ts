@@ -270,7 +270,7 @@ export const ELEARNING_DATA = {
           'Self-paced learning with pause, rewind, and bookmarking',
           'Lifetime access with 24/7 video availability',
         ],
-        image: '/images/courses/learning-classroom.jpg',
+        image: '/images/elearning/on-demand-video.jpg',
         imageAlt: 'High definition on demand technology video learning environment',
       },
       {
@@ -285,7 +285,7 @@ export const ELEARNING_DATA = {
           'Unlimited re-watching throughout your enrollment window',
           'Downloadable session transcripts and code assets',
         ],
-        image: '/images/hero/Focused Remote Work Setup.png',
+        image: '/images/elearning/recorded-sessions.jpg',
         imageAlt: 'Engineer reviewing recorded session and coding on remote workstation',
       },
       {
@@ -300,7 +300,7 @@ export const ELEARNING_DATA = {
           'Organized weekly reading materials and lab guidebooks',
           'Integrated progress tracking and milestone indicators',
         ],
-        image: '/images/courses/python-workspace.png',
+        image: '/images/elearning/lms-portal.jpg',
         imageAlt: 'LMS dashboard displaying coding curriculum and course materials',
       },
       {
@@ -315,7 +315,7 @@ export const ELEARNING_DATA = {
           'Step-by-step practice manuals for independent lab work',
           'Code review and architectural feedback from mentors',
         ],
-        image: '/images/courses/ai-analytics-lab.webp',
+        image: '/images/elearning/hands-on-lab.jpg',
         imageAlt: 'Data science workstation running enterprise analytics code',
       },
       {
@@ -330,7 +330,7 @@ export const ELEARNING_DATA = {
           'Comprehensive capstone project evaluations',
           'Detailed qualitative mentor feedback on submissions',
         ],
-        image: '/images/hero/Modern Open-Plan Office with City Views.png',
+        image: '/images/elearning/assignments-assessment.jpg',
         imageAlt: 'Professional reviewing technical assignment specifications',
       },
       {
@@ -345,7 +345,7 @@ export const ELEARNING_DATA = {
           'Subject matter experts in Cloud, Data, and AI',
           'Practical insights beyond standard textbook theory',
         ],
-        image: '/images/hero/ysm-about-learning-hero.jpg',
+        image: '/images/elearning/expert-trainers.jpg',
         imageAlt: 'Senior mentor guiding learner in modern technology lab',
       },
       {
@@ -360,7 +360,7 @@ export const ELEARNING_DATA = {
           '1-on-1 technical and HR mock interview sessions',
           'Portfolio building on GitHub, Kaggle, and LinkedIn',
         ],
-        image: '/images/hero/image.png',
+        image: '/images/elearning/career-learning.jpg',
         imageAlt: 'Professional career mentoring and interview preparation discussion',
       },
     ] as ELearningFeature[],

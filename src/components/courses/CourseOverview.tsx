@@ -56,8 +56,8 @@ export function CourseOverview({ course }: CourseOverviewProps) {
             <div className="relative rounded-xl overflow-hidden border border-[#D7E7ED] shadow-xs bg-[#062C3C]">
               <div className="relative h-48 sm:h-52 w-full">
                 <Image
-                  src="/images/courses/ai-analytics-lab.webp"
-                  alt="Enterprise AI and technology technical training laboratory"
+                  src="/images/elearning/hands-on-lab.jpg"
+                  alt="Data analytics and software engineering hands-on lab workstation"
                   fill
                   sizes="(max-width: 768px) 100vw, 450px"
                   className="object-cover object-center"
