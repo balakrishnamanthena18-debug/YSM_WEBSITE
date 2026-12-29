@@ -8,35 +8,46 @@ export function Hero() {
   return (
     <section
       aria-label="Introduction"
-      className="relative w-full bg-[#094860] flex flex-col justify-between lg:min-h-[calc(100dvh-76px)] overflow-x-hidden"
+      className="relative w-full bg-[#094860] flex flex-col justify-between overflow-x-hidden"
     >
-      {/* Full-Bleed Photographic Hero Stage */}
-      <div className="relative w-full flex-1 flex items-center overflow-hidden bg-[#094860]">
-        {/* Existing Background Image (uncropped original proportions on desktop) */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero/Data Engineering Online Learning Desk (1).png"
-          alt="YSM Infotech student attending a live Data Engineer online training session"
-          className="absolute inset-0 w-full h-full object-cover object-right lg:object-contain lg:object-right select-none pointer-events-none"
-        />
+      {/* Full-Bleed Photographic Hero Stage (capped height & centered stage on 2K/4K) */}
+      <div className="relative w-full flex-1 flex items-center overflow-hidden bg-[#094860] lg:min-h-[580px] lg:max-h-[780px] xl:h-[680px] 2xl:h-[740px]">
+        {/* Centered Max-Width Photographic Stage so text & image stay visually connected on 2K/4K */}
+        <div className="relative w-full max-w-[1920px] h-full mx-auto flex items-center">
+          {/* Existing Background Image (never stretched beyond 1920px stage) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/hero/Data Engineering Online Learning Desk (1).png"
+            alt="YSM Infotech student attending a live Data Engineer online training session"
+            className="absolute inset-0 w-full h-full object-cover object-right lg:object-contain lg:object-right select-none pointer-events-none"
+          />
 
-        {/* Deep Ocean Teal-Blue Left Gradient Scrim for Seamless Blend & Readability */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          aria-hidden="true"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(8, 70, 95, 1) 0%, rgba(10, 86, 114, 1) 28%, rgba(13, 102, 134, 0.86) 44%, rgba(17, 118, 150, 0.28) 62%, rgba(17, 118, 150, 0) 78%)',
-          }}
-        />
-        {/* Extra mobile readability overlay */}
-        <div
-          className="absolute inset-0 bg-[#08465F]/65 lg:hidden pointer-events-none"
-          aria-hidden="true"
-        />
+          {/* Subtle right-edge fade when stage is narrower than ultrawide/4K viewport */}
+          <div
+            className="hidden min-[1921px]:block absolute inset-y-0 right-0 w-36 pointer-events-none"
+            aria-hidden="true"
+            style={{
+              background: 'linear-gradient(270deg, #094860 0%, rgba(9, 72, 96, 0) 100%)',
+            }}
+          />
 
-        <div className="relative z-10 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-10 lg:pb-20">
-          <div className="max-w-[540px] flex flex-col items-start text-left">
+          {/* Deep Ocean Teal-Blue Left Gradient Scrim for Seamless Blend & Readability */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            aria-hidden="true"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(8, 70, 95, 1) 0%, rgba(10, 86, 114, 1) 28%, rgba(13, 102, 134, 0.86) 44%, rgba(17, 118, 150, 0.28) 62%, rgba(17, 118, 150, 0) 78%)',
+            }}
+          />
+          {/* Extra mobile readability overlay */}
+          <div
+            className="absolute inset-0 bg-[#08465F]/65 lg:hidden pointer-events-none"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 w-full max-w-[1320px] 2xl:max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-10 lg:pb-20">
+            <div className="max-w-[540px] 2xl:max-w-[600px] flex flex-col items-start text-left">
             {/* ISO Pill Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0C5E7B]/65 border border-[#22D3EE]/35 backdrop-blur-xs mb-5">
               <svg
@@ -58,7 +69,7 @@ export function Hero() {
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-heading font-bold text-white text-[30px] sm:text-[38px] lg:text-[44px] leading-[1.12] tracking-[-0.02em] mb-4">
+            <h1 className="font-heading font-bold text-white text-[30px] sm:text-[38px] lg:text-[44px] 2xl:text-[50px] leading-[1.12] tracking-[-0.02em] mb-4">
               Become an <span className="text-[#22D3EE]">expert</span> in
               <br />
               Data Science &amp; Cloud Computing
@@ -175,6 +186,7 @@ export function Hero() {
                 Full Catalog
               </Link>
             </div>
+          </div>
           </div>
         </div>
 

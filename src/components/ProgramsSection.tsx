@@ -239,7 +239,7 @@ export function ProgramsSection() {
           id="course-collection-grid"
           role="tabpanel"
           key={selectedCategory}
-          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6 items-stretch transition-opacity duration-700 ${hasScrolledIntoView ? 'opacity-100' : 'opacity-0'
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6 items-stretch transition-opacity duration-700 motion-reduce:opacity-100 ${hasScrolledIntoView ? 'opacity-100' : 'opacity-0'
             }`}
         >
           {visibleCourses.map((course, idx) => (

@@ -159,7 +159,7 @@ export function ContactSection() {
               LEFT COLUMN — CONTACT INFORMATION & EDITORIAL HIERARCHY
               ========================================================================= */}
           <div
-            className={`lg:col-span-5 flex flex-col justify-start transition-all duration-700 ${
+            className={`lg:col-span-5 flex flex-col justify-start transition-all duration-700 motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
               hasEnteredView
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 translate-y-4'
@@ -334,7 +334,7 @@ export function ContactSection() {
               RIGHT COLUMN — PREMIUM CONTACT FORM
               ========================================================= */}
           <div
-            className={`lg:col-span-7 transition-all duration-700 delay-150 ${
+            className={`lg:col-span-7 transition-all duration-700 delay-150 motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
               hasEnteredView
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 translate-y-4'
