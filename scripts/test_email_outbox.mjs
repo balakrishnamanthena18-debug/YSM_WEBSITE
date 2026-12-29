@@ -102,6 +102,58 @@ async function runDirectOutboxIntegrationTests() {
     const { formatEnrollmentOutcomeMessage, formatResendActivationMessage } = await import(
       '../src/lib/admin/enrollment-feedback.ts'
     );
+    const { getAppBaseUrl } = await import('../src/lib/email/mailer.ts');
+
+    // 0a. Verify getAppBaseUrl validates each candidate in production without short-circuiting on localhost
+    const savedEnv = {
+      NODE_ENV: process.env.NODE_ENV,
+      APP_URL: process.env.APP_URL,
+      NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+      VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      VERCEL_URL: process.env.VERCEL_URL,
+    };
+    try {
+      process.env.NODE_ENV = 'production';
+      process.env.APP_URL = 'http://localhost:3000';
+      process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
+      process.env.VERCEL_PROJECT_PRODUCTION_URL = 'ysmdemo.vercel.app';
+      process.env.VERCEL_URL = 'ysmdemo-preview.vercel.app';
+      assert.equal(getAppBaseUrl(), 'https://ysmdemo.vercel.app');
+
+      process.env.APP_URL = 'not-a-url';
+      process.env.NEXT_PUBLIC_APP_URL = 'https://ysmdemo.vercel.app/';
+      assert.equal(getAppBaseUrl(), 'https://ysmdemo.vercel.app');
+
+      // IPv6 loopback [::1] rejected in production -> falls back to Vercel production URL
+      process.env.APP_URL = 'https://[::1]:3000';
+      process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
+      process.env.VERCEL_PROJECT_PRODUCTION_URL = 'ysmdemo.vercel.app';
+      process.env.VERCEL_URL = 'ysmdemo-preview.vercel.app';
+      assert.equal(getAppBaseUrl(), 'https://ysmdemo.vercel.app');
+
+      // Valid APP_URL takes priority over NEXT_PUBLIC_APP_URL
+      process.env.APP_URL = 'https://primary.ysmdemo.vercel.app/';
+      process.env.NEXT_PUBLIC_APP_URL = 'https://secondary.ysmdemo.vercel.app/';
+      assert.equal(getAppBaseUrl(), 'https://primary.ysmdemo.vercel.app');
+
+      // VERCEL_URL fallback when VERCEL_PROJECT_PRODUCTION_URL is absent
+      process.env.APP_URL = 'http://localhost:3000';
+      process.env.NEXT_PUBLIC_APP_URL = 'https://[::1]:3000';
+      delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      process.env.VERCEL_URL = 'ysmdemo-preview.vercel.app';
+      assert.equal(getAppBaseUrl(), 'https://ysmdemo-preview.vercel.app');
+
+      process.env.APP_URL = 'http://localhost:3000';
+      process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
+      delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      delete process.env.VERCEL_URL;
+      assert.equal(getAppBaseUrl(), null);
+    } finally {
+      for (const [k, v] of Object.entries(savedEnv)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
 
     // 0. Verify enrollment feedback messages never claim "sent" or "dispatched" when queued/failed
     assert.equal(

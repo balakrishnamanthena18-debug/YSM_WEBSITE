@@ -76,39 +76,61 @@ function hasHeaderInjection(value: string): boolean {
 
 /**
  * Validate and return trusted application base URL from environment configuration.
+ * Evaluates each candidate in priority order so an invalid/localhost value in one
+ * variable does not prevent falling back to another valid HTTPS production origin.
  * Never reads Host or X-Forwarded-Host headers.
  */
 export function getAppBaseUrl(): string | null {
-  const raw =
-    process.env.APP_URL?.trim() ||
-    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-    (process.env.VERCEL_URL?.trim()
-      ? `https://${process.env.VERCEL_URL.trim()}`
-      : '');
+  const isProd = process.env.NODE_ENV === 'production';
+  const candidates: Array<{ name: string; raw: string }> = [
+    { name: 'APP_URL', raw: process.env.APP_URL?.trim() || '' },
+    { name: 'NEXT_PUBLIC_APP_URL', raw: process.env.NEXT_PUBLIC_APP_URL?.trim() || '' },
+    {
+      name: 'VERCEL_PROJECT_PRODUCTION_URL',
+      raw: process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/^https?:\/\//i, '')}`
+        : '',
+    },
+    {
+      name: 'VERCEL_URL',
+      raw: process.env.VERCEL_URL?.trim()
+        ? `https://${process.env.VERCEL_URL.trim().replace(/^https?:\/\//i, '')}`
+        : '',
+    },
+  ];
 
-  if (!raw) return null;
-
-  try {
-    const parsed = new URL(raw);
-    const isProd = process.env.NODE_ENV === 'production';
-
-    if (isProd) {
-      if (parsed.protocol !== 'https:') return null;
-      if (
-        parsed.hostname === 'localhost' ||
-        parsed.hostname === '127.0.0.1' ||
-        parsed.hostname === '0.0.0.0'
-      ) {
-        return null;
+  for (const candidate of candidates) {
+    if (!candidate.raw) continue;
+    try {
+      const parsed = new URL(candidate.raw);
+      if (isProd) {
+        if (parsed.protocol !== 'https:') {
+          console.warn(`[EMAIL_CONFIG] Skipping ${candidate.name}: non-HTTPS protocol in production.`);
+          continue;
+        }
+        if (
+          parsed.hostname === 'localhost' ||
+          parsed.hostname === '127.0.0.1' ||
+          parsed.hostname === '0.0.0.0' ||
+          parsed.hostname === '[::1]' ||
+          parsed.hostname === '::1'
+        ) {
+          console.warn(`[EMAIL_CONFIG] Skipping ${candidate.name}: localhost origin disallowed in production.`);
+          continue;
+        }
+      } else if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        console.warn(`[EMAIL_CONFIG] Skipping ${candidate.name}: unsupported URL protocol.`);
+        continue;
       }
-    } else if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return null;
-    }
 
-    return parsed.origin;
-  } catch {
-    return null;
+      return parsed.origin;
+    } catch {
+      console.warn(`[EMAIL_CONFIG] Skipping ${candidate.name}: malformed URL.`);
+      continue;
+    }
   }
+
+  return null;
 }
 
 export function getValidatedSmtpConfig(): SmtpConfig | null {
