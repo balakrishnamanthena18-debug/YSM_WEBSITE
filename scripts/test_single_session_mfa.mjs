@@ -243,7 +243,36 @@ async function main() {
     'Admin with optional MFA enabled still verifies TOTP'
   );
 
-  console.log('ALL 16 SINGLE-SESSION & MANDATORY MFA SECURITY CHECKS PASSED.');
+  // 17. Client-side recovery code TXT & PDF download verification
+  const dlMod = await import(new URL('../src/lib/auth/recovery-codes-download.ts', import.meta.url).href);
+  const sampleCodes = totp.generateRecoveryCodes(8);
+  const txtOut = dlMod.buildRecoveryCodesText(sampleCodes);
+  const pdfBytes = dlMod.buildRecoveryCodesPdfBytes(sampleCodes);
+  const pdfText = new TextDecoder().decode(pdfBytes);
+  assert.ok(pdfText.startsWith('%PDF-1.4') && pdfText.includes('%%EOF'), 'Must generate valid PDF 1.4 bytes');
+  for (const code of sampleCodes) {
+    assert.ok(txtOut.includes(code), `TXT download must include code ${code}`);
+    assert.ok(pdfText.includes(code), `PDF download must include code ${code}`);
+  }
+  assert.ok(txtOut.includes('shown ONLY ONCE') && pdfText.includes('Shown ONLY ONCE'));
+
+  const dlSource = readFile('src/lib/auth/recovery-codes-download.ts');
+  const cardSource = readFile('src/components/auth/RecoveryCodesSuccessCard.tsx');
+  assert.ok(
+    !dlSource.includes('localStorage') &&
+      !dlSource.includes('sessionStorage') &&
+      !dlSource.includes('document.cookie') &&
+      !cardSource.includes('localStorage') &&
+      !cardSource.includes('sessionStorage'),
+    'Recovery code download UI and helpers must never persist codes to browser storage'
+  );
+  assert.ok(
+    dlSource.includes('YSM-INFOTECH-Recovery-Codes.txt') &&
+      dlSource.includes('YSM-INFOTECH-Recovery-Codes.pdf'),
+    'Safe filenames must be used for TXT and PDF downloads'
+  );
+
+  console.log('ALL 17 SINGLE-SESSION & MANDATORY MFA SECURITY CHECKS PASSED.');
 }
 
 main().catch((err) => {

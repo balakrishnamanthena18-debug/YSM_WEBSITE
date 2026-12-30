@@ -22,7 +22,7 @@ const migSql = fs.readFileSync(path.join(root, 'supabase/migrations/202612240000
 
 // 1. Registration & Welcome Email Non-Blocking + Admin Notification
 assert.match(authActions, /role:\s*'student'/);
-assert.match(authActions, /An account with this email already exists/);
+assert.match(authActions, /Unable to complete registration with these details/);
 assert.match(authActions, /sendWelcomeEmail[\s\S]*\.catch\(\(\) => \{\}\)/);
 assert.match(authActions, /recordAdminNotification\([\s\S]*NEW_REGISTRATION/);
 assert.match(authActions, /sendAdminLifecycleAlertEmail/);

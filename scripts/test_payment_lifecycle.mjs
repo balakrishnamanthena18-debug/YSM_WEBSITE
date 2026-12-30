@@ -9,6 +9,10 @@ const checkoutPage = fs.readFileSync(path.join(root, 'src/app/checkout/page.tsx'
 const authActions = fs.readFileSync(path.join(root, 'src/app/actions/auth.ts'), 'utf8');
 const razorpayLib = fs.readFileSync(path.join(root, 'src/lib/payments/razorpay.ts'), 'utf8');
 const lifecycleLib = fs.readFileSync(path.join(root, 'src/lib/payments/lifecycle.ts'), 'utf8');
+const couponReservationsLib = fs.readFileSync(
+  path.join(root, 'src/lib/payments/coupon-reservations.ts'),
+  'utf8'
+);
 const webhookRoute = fs.readFileSync(path.join(root, 'src/app/api/webhooks/razorpay/route.ts'), 'utf8');
 const supportActions = fs.readFileSync(path.join(root, 'src/app/actions/payment-support.ts'), 'utf8');
 const ordersPage = fs.readFileSync(path.join(root, 'src/app/learning/orders/page.tsx'), 'utf8');
@@ -29,7 +33,7 @@ assert.match(checkoutPage, /if \(!session\)\s*\{\s*redirect\('\/register\?redire
 assert.doesNotMatch(checkoutActions, /findUserByEmail|createUser|generatedPassword/);
 assert.match(authActions, /sanitizeRedirectPath/);
 assert.match(authActions, /trimmed\.includes\('\\\\'\)/);
-assert.match(authActions, /An account with this email already exists/);
+assert.match(authActions, /Unable to complete registration with these details/);
 assert.match(checkoutSuccess, /if \(!session\)\s*\{\s*redirect\('\/login'\);/);
 assert.match(checkoutSuccess, /if \(order\.studentId !== session\.user\.id && session\.user\.role !== 'admin'\)/);
 assert.match(registerView, /\/login\?redirectTo=\$\{encodeURIComponent\(redirectTo\)\}/);
@@ -66,12 +70,12 @@ assert.match(lifecycleLib, /Payment verification is in progress\. Please do not 
 assert.match(lifecycleLib, /Payment amount mismatch/);
 assert.match(lifecycleLib, /Currency mismatch/);
 assert.match(lifecycleLib, /ON CONFLICT \(student_id, course_id\) DO UPDATE/);
-assert.match(lifecycleLib, /usage_count = usage_count \+ 1[\s\S]*usage_count < max_uses/);
+assert.match(couponReservationsLib, /usage_count = usage_count \+ 1[\s\S]*usage_count < max_uses/);
 assert.match(postgresLib, /SELECT \* FROM orders WHERE id = \$1 FOR UPDATE/);
 assert.match(postgresLib, /isPartialRefund/);
 assert.match(postgresLib, /SELECT course_id FROM public\.order_items WHERE order_id = \$1/);
 assert.match(postgresLib, /UPDATE payment_attempts SET status = 'refunded'/);
-assert.match(postgresLib, /usage_count = GREATEST\(0, usage_count - 1\)/);
+assert.match(couponReservationsLib, /usage_count = GREATEST\(0, usage_count - 1\)/);
 
 // 5. Student /learning/orders & Support Request Safety
 assert.match(ordersPage, /requireAuth\(\)/);
