@@ -21,7 +21,7 @@ export default async function CertificatesPage() {
   ]);
 
   return (
-    <div className="py-10 sm:py-14 bg-[#F8FAFA] min-h-[85vh] print:bg-white print:py-0">
+    <div className="py-10 sm:py-14 bg-[#F8FAFA] min-h-[85vh] print:min-h-0 print:h-[209mm] print:overflow-hidden print:bg-white print:py-0">
       <Container>
         <div className="max-w-4xl mx-auto mb-10 pb-6 border-b border-[#E3ECEA] text-left print:hidden">
           <span className="font-mono text-xs font-bold text-[#176B68] uppercase tracking-wider block mb-1">

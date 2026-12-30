@@ -3,6 +3,7 @@
 import React from 'react';
 import { DetailedCourse } from '@/data/courses/types';
 import { Container } from '@/components/ui/Container';
+import { YsmBrandedCertificate } from '@/components/certificates/YsmBrandedCertificate';
 
 interface CourseCertificationProps {
   course: DetailedCourse;
@@ -10,12 +11,12 @@ interface CourseCertificationProps {
 
 export function CourseCertification({ course }: CourseCertificationProps) {
   return (
-    <section className="py-14 sm:py-20 bg-white border-b border-[#D7E7ED]">
+    <section className="py-14 sm:py-20 bg-[#F2F8FA] border-b border-[#D7E7ED]">
       <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: Authentic Certification Details */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-[#F2F8FA] text-[#094860] border border-[#D7E7ED]">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white text-[#094860] border border-[#D7E7ED]">
               <span>CERTIFICATION</span>
               <span>&bull;</span>
               <span>ISO 9001:2015</span>
@@ -29,13 +30,13 @@ export function CourseCertification({ course }: CourseCertificationProps) {
               <p className="text-sm font-semibold text-[#094860] uppercase tracking-wider font-mono">
                 Students will receive:
               </p>
-              <div className="inline-flex items-center gap-3 px-4 py-3 rounded-lg bg-[#F2F8FA] border border-[#D7E7ED] text-base font-bold text-[#082734]">
+              <div className="inline-flex items-center gap-3 px-4 py-3 rounded-lg bg-white border border-[#D7E7ED] text-base font-bold text-[#082734]">
                 <span className="w-2 h-2 rounded-full bg-[#0EA5B7]" />
                 <span>Course Completion Certificate</span>
               </div>
             </div>
 
-            <div className="bg-[#F2F8FA] rounded-xl border border-[#D7E7ED] p-5 sm:p-6">
+            <div className="bg-white rounded-xl border border-[#D7E7ED] p-5 sm:p-6">
               <div className="text-xs font-mono font-bold uppercase tracking-wider text-[#094860] mb-1">
                 ISO 9001:2015 Certified
               </div>
@@ -45,42 +46,21 @@ export function CourseCertification({ course }: CourseCertificationProps) {
             </div>
           </div>
 
-          {/* Right Column: Realistic Academic Credential Document */}
-          <div className="lg:col-span-6">
-            <div className="bg-[#FBFDFD] rounded-xl border border-[#D7E7ED] p-6 sm:p-8 shadow-xs">
-              <div className="border border-[#D1E0DD] rounded-lg p-6 sm:p-7 bg-white space-y-5 text-center">
-                {/* Academic Header */}
-                <div className="pb-4 border-b border-[#D7E7ED]">
-                  <div className="font-mono text-[10.5px] font-bold uppercase tracking-widest text-[#4C6670]">
-                    YSM INFOTECH &bull; ISO 9001:2015 CERTIFIED
-                  </div>
-                  <div className="text-xs uppercase font-bold tracking-wider text-[#094860] mt-1.5">
-                    CERTIFICATE OF COMPLETION
-                  </div>
-                </div>
-
-                {/* Candidate Content */}
-                <div className="space-y-2 py-3">
-                  <div className="text-[10.5px] font-mono text-[#4C6670] uppercase tracking-wider">
-                    THIS CERTIFICATE IS AWARDED TO
-                  </div>
-                  <div className="text-xl font-serif italic font-bold text-[#082734]">
-                    Student Candidate Name
-                  </div>
-                  <div className="text-xs text-[#4C6670] max-w-xs mx-auto leading-relaxed pt-1">
-                    for successful completion of training and practical implementation in:
-                  </div>
-                  <div className="text-base sm:text-lg font-bold text-[#094860] pt-1">
-                    {course.title}
-                  </div>
-                </div>
-
-                {/* Verification Footer */}
-                <div className="pt-4 border-t border-[#D7E7ED] flex items-center justify-between text-xs text-[#4C6670]">
-                  <span className="font-mono text-[11px]">YSM Infotech</span>
-                  <span className="font-mono text-[11px] font-semibold text-[#094860]">ISO 9001:2015 Certified</span>
-                </div>
-              </div>
+          {/* Right Column: Official Institutional Certificate Preview */}
+          <div className="lg:col-span-7">
+            <div className="rounded-xl border border-[#D7E7ED] bg-white p-2.5 sm:p-4 shadow-sm">
+              <YsmBrandedCertificate
+                studentName="Student Name"
+                courseTitle={course.title}
+                certificateNumber="SAMPLE-PREVIEW"
+                verificationCode="YSM-VERIFY"
+                issuedAt="Upon Course Completion"
+                accreditationBadge="ISO 9001:2015 Certified"
+                isPreviewDraft
+              />
+              <p className="mt-2.5 text-center text-[11px] font-mono text-[#526A73]">
+                Sample layout preview &bull; Issued credentials include your unique Certificate ID &amp; verification QR code.
+              </p>
             </div>
           </div>
         </div>

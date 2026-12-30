@@ -191,6 +191,15 @@ h6 {
     margin: 0 !important;
     overflow: visible !important;
   }
+
+  .ysm-cert-sheet {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    max-height: 209.5mm !important;
+    overflow: hidden !important;
+  }
 }
 
 .delay-4 {
