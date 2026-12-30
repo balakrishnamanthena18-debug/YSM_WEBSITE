@@ -326,9 +326,9 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                 </p>
               </div>
             ) : (
-              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-white/15 bg-white shadow-[0_24px_60px_-16px_rgba(2,18,26,0.55)] ring-1 ring-white/10 overflow-hidden">
-                {/* Controlled 4:3 Photograph Viewport */}
-                <div className="relative overflow-hidden bg-[#EAECEF]">
+              <div className="max-w-[368px] sm:max-w-[392px] w-full mx-auto lg:ml-auto lg:mr-0 rounded-[24px] border border-[#E5EAEC] bg-white p-3.5 sm:p-4 shadow-[0_20px_52px_-16px_rgba(6,44,60,0.34),0_2px_10px_rgba(6,44,60,0.06)] overflow-hidden">
+                {/* Apple-Inspired Gallery-Matted Portrait Frame (4:5 preserved exactly) */}
+                <div className="relative rounded-[14px] border border-[#E5E7EB] bg-white overflow-hidden">
                   <div
                     className={`flex ${
                       prefersReducedMotion ? '' : 'transition-transform duration-500 ease-out'
@@ -337,7 +337,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                   >
                     {items.map((profile) => (
                       <div key={profile.id} className="w-full shrink-0">
-                        <div className="relative w-full aspect-[4/3] bg-[#EAECEF]">
+                        <div className="relative w-full aspect-[4/5] bg-white">
                           <SlideImage
                             src={profile.candidateImageUrl}
                             alt={`${profile.candidateName} — ${profile.jobTitle} at ${profile.companyName}`}
@@ -349,21 +349,25 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                   </div>
                 </div>
 
-                {/* Refined Caption Block (fixed layout to prevent shifts) */}
+                {/* Editorial Candidate Profile Block */}
                 {active && (
-                  <div className="p-5 sm:p-6">
-                    <div className="min-h-[82px] flex flex-col justify-between">
+                  <div className="px-2 pt-5 pb-2">
+                    <div className="min-h-[86px] flex flex-col justify-between">
                       <div>
-                        <h3 className="text-[17px] sm:text-lg font-bold text-[#062C3C] tracking-tight leading-snug truncate">
+                        <span
+                          className="block h-[2px] w-7 rounded-full bg-[#0EA5B7] mb-3"
+                          aria-hidden="true"
+                        />
+                        <h3 className="text-[19px] sm:text-[20px] font-bold text-[#123B49] tracking-[-0.02em] leading-[1.2] truncate">
                           {active.candidateName}
                         </h3>
-                        <p className="text-sm font-semibold text-[#094860] mt-0.5 truncate">
+                        <p className="text-[13.5px] font-medium text-[#526A73] mt-1 truncate">
                           {active.jobTitle}
                         </p>
                       </div>
 
-                      <div className="mt-3 pt-3 border-t border-[#F2F8FA] flex items-center justify-between gap-3">
-                        <span className="text-xs text-[#4C6670] truncate">
+                      <div className="mt-4 pt-3.5 border-t border-[#E5EAEC] flex items-center justify-between gap-3">
+                        <span className="text-[12px] text-[#526A73] truncate">
                           {active.courseTitle} &middot; Class of {active.placementYear}
                         </span>
 
@@ -372,7 +376,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                             src={active.companyLogoUrl}
                             companyName={active.companyName}
                           />
-                          <span className="text-xs font-semibold text-[#082734] truncate max-w-[130px]">
+                          <span className="text-[12px] font-bold tracking-[0.02em] text-[#123B49] truncate max-w-[120px]">
                             {active.companyName}
                           </span>
                         </div>
@@ -381,7 +385,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
 
                     {/* Discreet Progress & Navigation Bar (hidden for single story) */}
                     {hasMultiple && (
-                      <div className="mt-4 pt-3.5 border-t border-[#D7E7ED] flex items-center justify-between gap-3">
+                      <div className="mt-4 pt-3.5 border-t border-[#E5EAEC] flex items-center justify-between gap-3">
                         <span className="text-[11px] font-mono font-semibold text-[#4C6670] tabular-nums">
                           {pad2(activeIndex + 1)} / {pad2(count)}
                         </span>

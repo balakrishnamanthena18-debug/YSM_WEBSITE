@@ -882,7 +882,7 @@ export function AdminPlacementsClient({
 
                   {previewMode === 'slider' ? (
                     <div>
-                      <div className="relative w-full aspect-[4/3] rounded-[10px] overflow-hidden border border-[#E3ECEA] bg-[#EBF6F9]">
+                      <div className="relative w-full max-w-[360px] mx-auto aspect-[4/5] rounded-[10px] overflow-hidden border border-[#E3ECEA] bg-white">
                         {form.candidateImageUrl ? (
                           <PlacementCandidatePhoto
                             src={form.candidateImageUrl}

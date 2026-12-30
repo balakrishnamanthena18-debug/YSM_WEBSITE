@@ -840,24 +840,29 @@ export function PlacementImageEditorModal({
                   </div>
 
                   {state.fitMode === 'fit' && (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-[#64748B]">Frame BG</span>
-                      <div className="flex items-center gap-1.5">
-                        {BG_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => commitState((p) => ({ ...p, bgColor: opt.value }))}
-                            className={`px-2 py-0.5 rounded-md text-[10.5px] font-medium border cursor-pointer ${
-                              state.bgColor === opt.value
-                                ? 'border-[#168C83] text-[#102B46] bg-[#E6F4F8]'
-                                : 'border-[#E2E8F0] text-[#64748B] bg-white'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-[#64748B]">Frame BG</span>
+                        <div className="flex items-center gap-1.5">
+                          {BG_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => commitState((p) => ({ ...p, bgColor: opt.value }))}
+                              className={`px-2 py-0.5 rounded-md text-[10.5px] font-medium border cursor-pointer ${
+                                state.bgColor === opt.value
+                                  ? 'border-[#168C83] text-[#102B46] bg-[#E6F4F8]'
+                                  : 'border-[#E2E8F0] text-[#64748B] bg-white'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
+                      <p className="text-[10.5px] leading-snug text-[#64748B]">
+                        Fit preserves the full photo inside side margins. Switch to <strong>Fill (Crop)</strong> for edge-to-edge placement cards without empty sides.
+                      </p>
                     </div>
                   )}
 

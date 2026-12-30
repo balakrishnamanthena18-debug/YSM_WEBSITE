@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface PlacementCandidatePhotoProps {
   src: string;
@@ -15,11 +15,9 @@ interface PlacementCandidatePhotoProps {
  * - Public Homepage Placement Slider
  * - Public Placement Card View
  *
- * Uses a consistent 4:3 edge-to-edge frame with intelligent vertical focal positioning:
- * - Portrait photos (ratio < 1.15): object-cover anchored slightly above center (50% 14%)
- *   so the candidate fills the viewport width naturally with head, face, tie/collar, and
- *   shoulders clearly framed and zero ID-card side margins or blurred backgrounds.
- * - Square / 4:3 / landscape photos (ratio >= 1.15): object-cover object-center (50% 50%).
+ * Uses a natural portrait-oriented 4:5 frame with object-contain and zero zoom
+ * or artificial scaling so the complete photograph — hair, face, shoulders, and
+ * upper body — always remains visible without clipping or distortion.
  */
 export function PlacementCandidatePhoto({
   src,
@@ -27,22 +25,10 @@ export function PlacementCandidatePhoto({
   candidateName,
   className = '',
 }: PlacementCandidatePhotoProps) {
-  const imgRef = useRef<HTMLImageElement | null>(null);
   const [errored, setErrored] = useState(false);
-  // Default to portrait focal framing until natural ratio is evaluated (prevents flash on SSR/cache)
-  const [isPortrait, setIsPortrait] = useState(true);
-
-  const evaluateRatio = (img: HTMLImageElement | null) => {
-    if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
-    const ratio = img.naturalWidth / img.naturalHeight;
-    setIsPortrait(ratio < 1.15);
-  };
 
   useEffect(() => {
     setErrored(false);
-    if (imgRef.current?.complete) {
-      evaluateRatio(imgRef.current);
-    }
   }, [src]);
 
   const initials = candidateName
@@ -64,18 +50,13 @@ export function PlacementCandidatePhoto({
   }
 
   return (
-    <div className={`relative w-full h-full overflow-hidden bg-white ${className}`}>
+    <div className={`relative w-full h-full overflow-hidden bg-white flex items-center justify-center ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        ref={imgRef}
         src={src}
         alt={alt}
-        onLoad={(e) => evaluateRatio(e.currentTarget)}
         onError={() => setErrored(true)}
-        style={{
-          objectPosition: isPortrait ? '50% 14%' : '50% 50%',
-        }}
-        className="w-full h-full object-cover transition-opacity duration-200"
+        className="w-full h-full object-contain object-center transition-opacity duration-200"
       />
     </div>
   );
