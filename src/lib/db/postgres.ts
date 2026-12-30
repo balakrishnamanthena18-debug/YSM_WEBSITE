@@ -1472,11 +1472,12 @@ export async function pgGetCategories(): Promise<CourseCategory[]> {
 
 export async function pgGetAllInstructors(): Promise<InstructorViewRecord[]> {
   const rows = await query<any>(`
-    SELECT u.id, u.name, u.email, u.avatar_url,
+    SELECT u.id, u.name, u.email, u.avatar_url, u.is_active, u.role,
            p.title, p.bio, p.expertise
     FROM users u
     LEFT JOIN instructor_profiles p ON u.id = p.user_id
-    WHERE u.role IN ('instructor', 'admin');
+    WHERE u.role IN ('instructor', 'admin')
+    ORDER BY u.is_active DESC, u.name ASC;
   `);
   const courseRows = await query<any>('SELECT id, instructor_id FROM courses;');
 
@@ -1491,9 +1492,11 @@ export async function pgGetAllInstructors(): Promise<InstructorViewRecord[]> {
       email: u.email,
       title: u.title || 'Senior Corporate Faculty',
       bio: u.bio || 'Senior technology professional with deep industry expertise in enterprise deployments.',
-      expertise: u.expertise || ['Artificial Intelligence', 'Data Engineering'],
-      avatarUrl: u.avatar_url,
+      expertise: Array.isArray(u.expertise) ? u.expertise : ['Artificial Intelligence', 'Data Engineering'],
+      avatarUrl: u.avatar_url || undefined,
       assignedCourseIds,
+      isActive: typeof u.is_active === 'boolean' ? u.is_active : true,
+      role: u.role === 'admin' ? 'admin' : 'instructor',
     };
   });
 }

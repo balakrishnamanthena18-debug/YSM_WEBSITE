@@ -146,6 +146,8 @@ export interface InstructorViewRecord {
   expertise: string[];
   avatarUrl?: string;
   assignedCourseIds: string[];
+  isActive?: boolean;
+  role?: 'instructor' | 'admin';
 }
 
 export interface CourseCategory {
