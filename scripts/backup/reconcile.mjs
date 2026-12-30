@@ -57,6 +57,83 @@ export function createStrictSupabasePoolConfig(
   };
 }
 
+const PLACEMENT_PUBLIC_MARKER = '/storage/v1/object/public/placement-assets/';
+
+/**
+ * Safely parses a `placement_profiles` asset URL.
+ * - Returns `{ kind: 'storage', bucket: 'placement-assets', path }` for valid Supabase placement URLs.
+ * - Returns `{ kind: 'local' }` for allowlisted local `/logos/...` paths.
+ * - Returns `{ kind: 'external' }` for valid external HTTPS URLs (never leaked with query params).
+ * - Returns `{ kind: 'malformed', reason }` for unsafe or broken URLs.
+ */
+export function extractPlacementAssetRef(rawUrl) {
+  if (rawUrl === null || rawUrl === undefined) return { kind: 'empty' };
+  const trimmed = String(rawUrl).trim();
+  if (!trimmed) return { kind: 'empty' };
+
+  if (trimmed.includes('\0') || trimmed.includes('\\') || trimmed.includes('..')) {
+    return { kind: 'malformed', reason: 'unsafe_path_sequence' };
+  }
+  if (/^\/logos\/(?:tools\/)?[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp|svg)$/.test(trimmed)) {
+    return { kind: 'local' };
+  }
+
+  // L-02: Decode raw URL BEFORE `new URL()` can silently normalize `%2e%2e` away!
+  let decodedRaw;
+  try {
+    decodedRaw = decodeURIComponent(trimmed.split('?')[0].split('#')[0]);
+  } catch {
+    return { kind: 'malformed', reason: 'invalid_percent_encoding' };
+  }
+  if (decodedRaw.includes('\0') || decodedRaw.includes('\\')) {
+    return { kind: 'malformed', reason: 'unsafe_decoded_character' };
+  }
+  if (decodedRaw.split('/').some((seg) => seg === '..' || seg === '.')) {
+    return { kind: 'malformed', reason: 'encoded_path_traversal' };
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return { kind: 'malformed', reason: 'invalid_url' };
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return { kind: 'malformed', reason: 'disallowed_protocol' };
+  }
+
+  // L-02: Decode URL path safely to catch percent-encoded traversal (e.g. %2e%2e, %5c, %00)
+  let decodedPathname;
+  try {
+    decodedPathname = decodeURIComponent(parsed.pathname);
+  } catch {
+    return { kind: 'malformed', reason: 'invalid_percent_encoding' };
+  }
+
+  if (decodedPathname.includes('\0') || decodedPathname.includes('\\')) {
+    return { kind: 'malformed', reason: 'unsafe_decoded_character' };
+  }
+  if (decodedPathname.split('/').some((seg) => seg === '..' || seg === '.')) {
+    return { kind: 'malformed', reason: 'encoded_path_traversal' };
+  }
+
+  const markerIdx = decodedPathname.indexOf(PLACEMENT_PUBLIC_MARKER);
+  if (markerIdx !== -1) {
+    const objectPath = decodedPathname.slice(markerIdx + PLACEMENT_PUBLIC_MARKER.length);
+    if (
+      !objectPath ||
+      objectPath.startsWith('/') ||
+      objectPath.split('/').some((s) => !s || s === '.' || s === '..')
+    ) {
+      return { kind: 'malformed', reason: 'invalid_storage_path' };
+    }
+    return { kind: 'storage', bucket: 'placement-assets', path: objectPath };
+  }
+
+  return { kind: 'external' };
+}
+
 /**
  * Creates a read-only DB references provider for `executeBackupRun` using strict CA-pinned TLS.
  */
@@ -67,9 +144,23 @@ export function createDbReferencesProvider(directDatabaseUrl, options = {}) {
     try {
       const lr = await pool.query('SELECT storage_bucket, storage_path FROM public.lesson_resources;');
       const cq = await pool.query('SELECT storage_bucket, storage_path FROM public.storage_cleanup_queue;');
+
+      let placementUrls = [];
+      const ppReg = await pool.query(`SELECT to_regclass('public.placement_profiles')::text AS reg;`);
+      if (ppReg.rows[0]?.reg) {
+        const pp = await pool.query(
+          'SELECT candidate_image_url, company_logo_url FROM public.placement_profiles;'
+        );
+        for (const row of pp.rows) {
+          if (row.candidate_image_url) placementUrls.push(row.candidate_image_url);
+          if (row.company_logo_url) placementUrls.push(row.company_logo_url);
+        }
+      }
+
       return {
         dbReferences: lr.rows.map((r) => ({ bucket: r.storage_bucket, path: r.storage_path })),
         pendingCleanupPaths: cq.rows.map((r) => ({ bucket: r.storage_bucket, path: r.storage_path })),
+        placementUrls,
       };
     } finally {
       await pool.end();
@@ -78,13 +169,14 @@ export function createDbReferencesProvider(directDatabaseUrl, options = {}) {
 }
 
 /**
- * Reconciles database Storage references against exported Storage manifest items.
- * Accounts for objects queued in storage_cleanup_queue.
+ * Reconciles database Storage references (lesson_resources + optional placement_profiles)
+ * against exported Storage manifest items. Strictly read-only.
  */
 export function reconcileDbAndStorage({
   dbReferences = [],
   storageObjects = [],
   pendingCleanupPaths = [],
+  placementUrls = [],
 }) {
   const exportedSet = new Set(storageObjects.map((o) => `${o.bucket}/${o.path}`));
   const cleanupSet = new Set(pendingCleanupPaths.map((p) => `${p.bucket}/${p.path}`));
@@ -97,10 +189,46 @@ export function reconcileDbAndStorage({
     }
   }
 
+  // Reconcile placement_profiles URLs against placement-assets objects
+  const referencedPlacementSet = new Set();
+  const malformedPlacementUrls = [];
+  let externalPlacementUrlsCount = 0;
+
+  for (const rawUrl of placementUrls) {
+    const parsed = extractPlacementAssetRef(rawUrl);
+    if (parsed.kind === 'storage') {
+      const key = `${parsed.bucket}/${parsed.path}`;
+      referencedPlacementSet.add(key);
+      if (!exportedSet.has(key) && !cleanupSet.has(key)) {
+        missingReferences.push(key);
+      }
+    } else if (parsed.kind === 'external') {
+      externalPlacementUrlsCount++;
+    } else if (parsed.kind === 'malformed') {
+      malformedPlacementUrls.push(parsed.reason);
+    }
+  }
+
+  const orphanedPlacementObjects = [];
+  for (const obj of storageObjects) {
+    if (obj.bucket === 'placement-assets') {
+      const key = `${obj.bucket}/${obj.path}`;
+      if (!referencedPlacementSet.has(key) && !cleanupSet.has(key)) {
+        orphanedPlacementObjects.push(key);
+      }
+    }
+  }
+
   return {
-    ok: missingReferences.length === 0,
-    totalReferenced: dbReferences.length,
+    ok: missingReferences.length === 0 && malformedPlacementUrls.length === 0,
+    totalReferenced: dbReferences.length + referencedPlacementSet.size,
     totalExported: storageObjects.length,
-    missingReferences,
+    missingReferences: Array.from(new Set(missingReferences)),
+    placementSummary: {
+      referencedStorageCount: referencedPlacementSet.size,
+      externalUrlsCount: externalPlacementUrlsCount,
+      malformedUrls: malformedPlacementUrls,
+      orphanedObjects: orphanedPlacementObjects,
+    },
   };
 }

@@ -55,6 +55,10 @@ export async function sendBackupNotification({
         secure: cfg.secure,
         requireTLS: !cfg.secure,
         auth: { user: cfg.user, pass: cfg.pass },
+        tls: {
+          rejectUnauthorized: true,
+          minVersion: 'TLSv1.2',
+        },
         connectionTimeout: 10_000,
         socketTimeout: 15_000,
       });
