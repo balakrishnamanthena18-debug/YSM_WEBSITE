@@ -2,20 +2,20 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_PLACEMENT_UPLOAD_BYTES } from '@/lib/storage/placement-constants';
+import {
+  computeSmartCrop,
+  type CropRect,
+  type FitMode,
+} from '@/lib/placements/crop-math';
 
 export type EditorKind = 'candidate' | 'logo';
 export type ExportFormat = 'image/webp' | 'image/jpeg' | 'image/png';
 
-interface CropRect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
 interface EditorState {
   crop: CropRect;
   aspectKey: string;
+  fitMode: FitMode;
+  bgColor: string;
   zoom: number;
   panX: number;
   panY: number;
@@ -53,13 +53,43 @@ const LOGO_PRESETS: Array<{ key: string; label: string; ratio: number | null }> 
   { key: '16:9', label: '16:9', ratio: 16 / 9 },
 ];
 
-function createDefaultState(kind: EditorKind): EditorState {
+const BG_OPTIONS: Array<{ label: string; value: string }> = [
+  { label: 'White', value: '#FFFFFF' },
+  { label: 'Neutral', value: '#F4F6F8' },
+  { label: 'Ice', value: '#EBF6F9' },
+];
+
+function createDefaultState(kind: EditorKind, img?: HTMLImageElement | null, ws?: HTMLElement | null): EditorState {
+  const aspectKey = kind === 'candidate' ? '4:3' : 'free';
+  const fitMode: FitMode = 'fit';
+  const presets = kind === 'candidate' ? CANDIDATE_PRESETS : LOGO_PRESETS;
+  const ratio = presets.find((p) => p.key === aspectKey)?.ratio ?? null;
+
+  let crop: CropRect =
+    kind === 'candidate'
+      ? { x: 0.04, y: 0.04, w: 0.92, h: 0.92 }
+      : { x: 0.04, y: 0.04, w: 0.92, h: 0.92 };
+
+  if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+    const wsW = ws?.clientWidth || 680;
+    const wsH = ws?.clientHeight || 510;
+    crop = computeSmartCrop({
+      natW: img.naturalWidth,
+      natH: img.naturalHeight,
+      wsW,
+      wsH,
+      rotation: 0,
+      ratio,
+      fitMode,
+      isCandidate: kind === 'candidate',
+    }).crop;
+  }
+
   return {
-    crop:
-      kind === 'candidate'
-        ? { x: 0.08, y: 0.08, w: 0.84, h: 0.84 }
-        : { x: 0.05, y: 0.05, w: 0.9, h: 0.9 },
-    aspectKey: kind === 'candidate' ? '4:3' : 'free',
+    crop,
+    aspectKey,
+    fitMode,
+    bgColor: '#FFFFFF',
     zoom: 1,
     panX: 0,
     panY: 0,
@@ -160,7 +190,7 @@ export function PlacementImageEditorModal({
     img.onload = () => {
       if (!cancelled) {
         setImgEl(img);
-        setState(createDefaultState(kind));
+        setState(createDefaultState(kind, img, workspaceRef.current));
         setHistory([]);
         setRedoStack([]);
       }
@@ -180,6 +210,24 @@ export function PlacementImageEditorModal({
     () => presets.find((p) => p.key === state.aspectKey)?.ratio ?? null,
     [presets, state.aspectKey]
   );
+
+  const isCroppingUnavoidable = useMemo(() => {
+    if (!imgEl || !activeRatio) return false;
+    const ws = workspaceRef.current;
+    const wsW = ws?.clientWidth || 680;
+    const wsH = ws?.clientHeight || 510;
+    const res = computeSmartCrop({
+      natW: imgEl.naturalWidth,
+      natH: imgEl.naturalHeight,
+      wsW,
+      wsH,
+      rotation: state.rotation,
+      ratio: activeRatio,
+      fitMode: state.fitMode,
+      isCandidate: kind === 'candidate',
+    });
+    return res.isCropping || state.zoom > 1.02;
+  }, [imgEl, activeRatio, state.rotation, state.fitMode, state.zoom, kind]);
 
   const commitState = useCallback((updater: (prev: EditorState) => EditorState) => {
     setState((prev) => {
@@ -212,31 +260,55 @@ export function PlacementImageEditorModal({
 
   const handleSelectAspect = (key: string, ratio: number | null) => {
     commitState((prev) => {
-      if (!ratio) return { ...prev, aspectKey: key };
-      const cx = prev.crop.x + prev.crop.w / 2;
-      const cy = prev.crop.y + prev.crop.h / 2;
+      if (!imgEl) return { ...prev, aspectKey: key };
       const ws = workspaceRef.current;
-      const wsRatio = ws ? ws.clientWidth / Math.max(1, ws.clientHeight) : 4 / 3;
-      const normRatio = ratio / wsRatio;
-      let w = prev.crop.w;
-      let h = w / normRatio;
-      if (h > 0.9) {
-        h = 0.9;
-        w = h * normRatio;
-      }
-      if (w > 0.92) {
-        w = 0.92;
-        h = w / normRatio;
-      }
+      const wsW = ws?.clientWidth || 680;
+      const wsH = ws?.clientHeight || 510;
+      const { crop } = computeSmartCrop({
+        natW: imgEl.naturalWidth,
+        natH: imgEl.naturalHeight,
+        wsW,
+        wsH,
+        rotation: prev.rotation,
+        ratio,
+        fitMode: prev.fitMode,
+        isCandidate: kind === 'candidate',
+      });
       return {
         ...prev,
         aspectKey: key,
-        crop: {
-          x: clamp(cx - w / 2, 0.02, 0.98 - w),
-          y: clamp(cy - h / 2, 0.02, 0.98 - h),
-          w,
-          h,
-        },
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        crop,
+      };
+    });
+  };
+
+  const handleSelectFitMode = (nextMode: FitMode) => {
+    commitState((prev) => {
+      if (!imgEl) return { ...prev, fitMode: nextMode };
+      const ws = workspaceRef.current;
+      const wsW = ws?.clientWidth || 680;
+      const wsH = ws?.clientHeight || 510;
+      const ratio = presets.find((p) => p.key === prev.aspectKey)?.ratio ?? null;
+      const { crop } = computeSmartCrop({
+        natW: imgEl.naturalWidth,
+        natH: imgEl.naturalHeight,
+        wsW,
+        wsH,
+        rotation: prev.rotation,
+        ratio,
+        fitMode: nextMode,
+        isCandidate: kind === 'candidate',
+      });
+      return {
+        ...prev,
+        fitMode: nextMode,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        crop,
       };
     });
   };
@@ -269,6 +341,10 @@ export function PlacementImageEditorModal({
         targetCanvas.width = wsWidth;
         targetCanvas.height = wsHeight;
         ctx.clearRect(0, 0, wsWidth, wsHeight);
+        if (!compareOriginal && kind === 'candidate' && state.fitMode === 'fit') {
+          ctx.fillStyle = state.bgColor;
+          ctx.fillRect(0, 0, wsWidth, wsHeight);
+        }
         ctx.save();
         if (!compareOriginal) {
           ctx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturation}%)`;
@@ -305,8 +381,8 @@ export function PlacementImageEditorModal({
       targetCanvas.height = outH;
       ctx.clearRect(0, 0, outW, outH);
 
-      if (formatForFill === 'image/jpeg') {
-        ctx.fillStyle = '#FFFFFF';
+      if (formatForFill === 'image/jpeg' || (kind === 'candidate' && state.fitMode === 'fit')) {
+        ctx.fillStyle = kind === 'candidate' && state.fitMode === 'fit' ? state.bgColor : '#FFFFFF';
         ctx.fillRect(0, 0, outW, outH);
       }
 
@@ -325,7 +401,7 @@ export function PlacementImageEditorModal({
         applySharpen(ctx, outW, outH, state.sharpness);
       }
     },
-    [imgEl, state, compareOriginal]
+    [imgEl, state, compareOriginal, kind]
   );
 
   // Automatic progressive compression under 1 MB (never converts transparent logo to JPEG)
@@ -563,10 +639,8 @@ export function PlacementImageEditorModal({
             </button>
             <button
               type="button"
-              onMouseDown={() => setCompareOriginal(true)}
-              onMouseUp={() => setCompareOriginal(false)}
-              onMouseLeave={() => setCompareOriginal(false)}
               onClick={() => setCompareOriginal((v) => !v)}
+              aria-pressed={compareOriginal}
               className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${
                 compareOriginal
                   ? 'border-[#168C83] bg-[#168C83] text-white'
@@ -705,7 +779,7 @@ export function PlacementImageEditorModal({
               </button>
               <button
                 type="button"
-                onClick={() => commitState(() => createDefaultState(kind))}
+                onClick={() => commitState(() => createDefaultState(kind, imgEl, workspaceRef.current))}
                 className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-xs font-medium text-[#168C83] hover:bg-[#F7F8FA] cursor-pointer"
               >
                 Reset All
@@ -735,6 +809,65 @@ export function PlacementImageEditorModal({
                   </button>
                 ))}
               </div>
+
+              {kind === 'candidate' && (
+                <div className="mt-3 space-y-2.5">
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectFitMode('fit')}
+                      aria-pressed={state.fitMode === 'fit'}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-semibold border cursor-pointer ${
+                        state.fitMode === 'fit'
+                          ? 'border-[#102B46] bg-[#102B46] text-white'
+                          : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#142B3A] hover:bg-[#EEF1F4]'
+                      }`}
+                    >
+                      Fit (Full Photo)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectFitMode('fill')}
+                      aria-pressed={state.fitMode === 'fill'}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-semibold border cursor-pointer ${
+                        state.fitMode === 'fill'
+                          ? 'border-[#102B46] bg-[#102B46] text-white'
+                          : 'border-[#E2E8F0] bg-[#F7F8FA] text-[#142B3A] hover:bg-[#EEF1F4]'
+                      }`}
+                    >
+                      Fill (Crop)
+                    </button>
+                  </div>
+
+                  {state.fitMode === 'fit' && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-[#64748B]">Frame BG</span>
+                      <div className="flex items-center gap-1.5">
+                        {BG_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => commitState((p) => ({ ...p, bgColor: opt.value }))}
+                            className={`px-2 py-0.5 rounded-md text-[10.5px] font-medium border cursor-pointer ${
+                              state.bgColor === opt.value
+                                ? 'border-[#168C83] text-[#102B46] bg-[#E6F4F8]'
+                                : 'border-[#E2E8F0] text-[#64748B] bg-white'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {isCroppingUnavoidable && (
+                    <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-900">
+                      This preset crops part of the original image. Switch to <strong>Fit (Full Photo)</strong> or drag the frame to preserve head &amp; shoulders.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
