@@ -22,6 +22,7 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     qualities: [75, 90, 92, 95],
     remotePatterns: [

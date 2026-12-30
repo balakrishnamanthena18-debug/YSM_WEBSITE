@@ -278,22 +278,57 @@ export function validateLearningResourceFile(
   };
 }
 
+const STORAGE_FETCH_TIMEOUT_MS = 30_000;
+
+async function safeLearningStorageFetch(
+  url: string,
+  init: RequestInit,
+  serviceRoleKey: string
+): Promise<Response> {
+  try {
+    return await fetch(url, {
+      ...init,
+      redirect: 'error',
+      signal: AbortSignal.timeout(STORAGE_FETCH_TIMEOUT_MS),
+    });
+  } catch (err) {
+    const name = err instanceof Error ? err.name : 'Error';
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const causeMsg =
+      err && typeof err === 'object' && 'cause' in err && err.cause instanceof Error
+        ? err.cause.message
+        : '';
+    const redacted = (serviceRoleKey ? rawMsg.split(serviceRoleKey).join('[REDACTED]') : rawMsg).slice(0, 200);
+    if (name === 'TimeoutError' || name === 'AbortError') {
+      throw new Error(`Storage request timed out after ${STORAGE_FETCH_TIMEOUT_MS}ms.`);
+    }
+    if (/redirect/i.test(rawMsg) || /redirect/i.test(causeMsg)) {
+      throw new Error('Storage request blocked: unexpected redirect rejected.');
+    }
+    throw new Error(`Storage network error: ${redacted}`);
+  }
+}
+
 export async function uploadLearningResourceObject(
   storagePath: string,
   buf: Buffer,
   contentType: string
 ): Promise<void> {
   const { url, key } = getSupabaseStorageConfig();
-  const res = await fetch(`${url}/storage/v1/object/${LEARNING_RESOURCES_BUCKET}/${storagePath}`, {
-    method: 'POST',
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      'Content-Type': contentType,
-      'x-upsert': 'false',
+  const res = await safeLearningStorageFetch(
+    `${url}/storage/v1/object/${LEARNING_RESOURCES_BUCKET}/${storagePath}`,
+    {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        'Content-Type': contentType,
+        'x-upsert': 'false',
+      },
+      body: new Uint8Array(buf),
     },
-    body: new Uint8Array(buf),
-  });
+    key
+  );
 
   if (!res.ok) {
     const errText = await res.text();
@@ -307,7 +342,7 @@ export async function createSignedLearningResourceUrl(
   expiresInSeconds = 60
 ): Promise<string> {
   const { url, key } = getSupabaseStorageConfig();
-  const res = await fetch(
+  const res = await safeLearningStorageFetch(
     `${url}/storage/v1/object/sign/${LEARNING_RESOURCES_BUCKET}/${storagePath}`,
     {
       method: 'POST',
@@ -320,7 +355,8 @@ export async function createSignedLearningResourceUrl(
         expiresIn: expiresInSeconds,
         download: downloadFilename,
       }),
-    }
+    },
+    key
   );
 
   if (!res.ok) {
@@ -337,15 +373,19 @@ export async function createSignedLearningResourceUrl(
 
 export async function deleteLearningResourceObject(storagePath: string): Promise<void> {
   const { url, key } = getSupabaseStorageConfig();
-  const res = await fetch(`${url}/storage/v1/object/${LEARNING_RESOURCES_BUCKET}`, {
-    method: 'DELETE',
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
+  const res = await safeLearningStorageFetch(
+    `${url}/storage/v1/object/${LEARNING_RESOURCES_BUCKET}`,
+    {
+      method: 'DELETE',
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ prefixes: [storagePath] }),
     },
-    body: JSON.stringify({ prefixes: [storagePath] }),
-  });
+    key
+  );
 
   if (!res.ok) {
     const errText = await res.text();

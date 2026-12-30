@@ -90,6 +90,37 @@ export function isAllowedCompanyLogoUrl(url: string, supabaseBaseOverride?: stri
   return UUID_ASSET_REGEX.test(fileName);
 }
 
+const STORAGE_FETCH_TIMEOUT_MS = 30_000;
+
+async function safePlacementStorageFetch(
+  url: string,
+  init: RequestInit,
+  serviceRoleKey: string
+): Promise<Response> {
+  try {
+    return await fetch(url, {
+      ...init,
+      redirect: 'error',
+      signal: AbortSignal.timeout(STORAGE_FETCH_TIMEOUT_MS),
+    });
+  } catch (err) {
+    const name = err instanceof Error ? err.name : 'Error';
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const causeMsg =
+      err && typeof err === 'object' && 'cause' in err && err.cause instanceof Error
+        ? err.cause.message
+        : '';
+    const redacted = (serviceRoleKey ? rawMsg.split(serviceRoleKey).join('[REDACTED]') : rawMsg).slice(0, 200);
+    if (name === 'TimeoutError' || name === 'AbortError') {
+      throw new Error(`Storage request timed out after ${STORAGE_FETCH_TIMEOUT_MS}ms.`);
+    }
+    if (/redirect/i.test(rawMsg) || /redirect/i.test(causeMsg)) {
+      throw new Error('Storage request blocked: unexpected redirect rejected.');
+    }
+    throw new Error(`Storage network error: ${redacted}`);
+  }
+}
+
 export async function uploadPlacementImage(params: {
   fileBuffer: Buffer;
   mimeType: string;
@@ -117,13 +148,17 @@ export async function uploadPlacementImage(params: {
 
   const { supabaseUrl, serviceRoleKey } = getStorageCredentials();
 
-  const checkRes = await fetch(`${supabaseUrl}/storage/v1/bucket/${PLACEMENT_BUCKET}`, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${serviceRoleKey}`,
-      apikey: serviceRoleKey,
+  const checkRes = await safePlacementStorageFetch(
+    `${supabaseUrl}/storage/v1/bucket/${PLACEMENT_BUCKET}`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${serviceRoleKey}`,
+        apikey: serviceRoleKey,
+      },
     },
-  });
+    serviceRoleKey
+  );
   if (!checkRes.ok) {
     throw new Error(`Storage bucket "${PLACEMENT_BUCKET}" is not provisioned yet.`);
   }
@@ -132,16 +167,20 @@ export async function uploadPlacementImage(params: {
   const safeName = `${crypto.randomUUID()}.${ext}`;
   const objectPath = `${folder}/${safeName}`;
 
-  const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/${PLACEMENT_BUCKET}/${objectPath}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${serviceRoleKey}`,
-      apikey: serviceRoleKey,
-      'Content-Type': detectedMime,
-      'x-upsert': 'false',
+  const uploadRes = await safePlacementStorageFetch(
+    `${supabaseUrl}/storage/v1/object/${PLACEMENT_BUCKET}/${objectPath}`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceRoleKey}`,
+        apikey: serviceRoleKey,
+        'Content-Type': detectedMime,
+        'x-upsert': 'false',
+      },
+      body: new Uint8Array(params.fileBuffer),
     },
-    body: new Uint8Array(params.fileBuffer),
-  });
+    serviceRoleKey
+  );
 
   if (!uploadRes.ok) {
     const errText = await uploadRes.text().catch(() => '');
@@ -166,13 +205,17 @@ export async function deletePlacementAssetByUrl(url?: string | null): Promise<vo
 
   try {
     const { supabaseUrl, serviceRoleKey } = getStorageCredentials();
-    await fetch(`${supabaseUrl}/storage/v1/object/${PLACEMENT_BUCKET}/${objectPath}`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: `Bearer ${serviceRoleKey}`,
-        apikey: serviceRoleKey,
+    await safePlacementStorageFetch(
+      `${supabaseUrl}/storage/v1/object/${PLACEMENT_BUCKET}/${objectPath}`,
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${serviceRoleKey}`,
+          apikey: serviceRoleKey,
+        },
       },
-    });
+      serviceRoleKey
+    );
   } catch {
     // Non-blocking cleanup
   }
