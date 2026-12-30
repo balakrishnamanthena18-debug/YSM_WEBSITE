@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { getSessionSecret } from '@/lib/auth/session';
 import { requirePool, withTransaction } from './postgres';
 import {
   AllowedResourceExtension,
@@ -398,7 +399,7 @@ export async function recordResourceDownloadAudit(input: {
   ipAddress?: string;
 }): Promise<void> {
   const pool = requirePool();
-  const salt = process.env.SESSION_SECRET || 'ysm_download_audit';
+  const salt = getSessionSecret();
   const ipHash = input.ipAddress
     ? crypto.createHmac('sha256', salt).update(input.ipAddress).digest('hex')
     : null;

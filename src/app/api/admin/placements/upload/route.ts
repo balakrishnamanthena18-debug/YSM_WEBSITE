@@ -45,7 +45,26 @@ export async function POST(req: NextRequest) {
       objectPath: uploaded.objectPath,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Image upload failed.';
-    return NextResponse.json({ error: message }, { status: 400 });
+    const rawMessage = err instanceof Error ? err.message : '';
+    const isValidationError =
+      rawMessage.startsWith('SVG uploads are disabled') ||
+      rawMessage.startsWith('Only JPEG, PNG, and WebP') ||
+      rawMessage.startsWith('Image file size must be') ||
+      rawMessage.startsWith('File signature does not match');
+
+    if (isValidationError) {
+      return NextResponse.json({ error: rawMessage }, { status: 400 });
+    }
+
+    // Log diagnostic details server-side without exposing internals or secrets to the client.
+    console.error('[PLACEMENT_UPLOAD_ERROR]', {
+      errorName: err instanceof Error ? err.name : 'UnknownError',
+      message: rawMessage.slice(0, 200),
+    });
+
+    return NextResponse.json(
+      { error: 'Image upload failed. Please try again later.' },
+      { status: 500 }
+    );
   }
 }

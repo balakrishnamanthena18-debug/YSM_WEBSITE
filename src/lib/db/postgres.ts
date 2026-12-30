@@ -881,7 +881,7 @@ export async function pgRecordPaymentAndFulfill(
       `INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id, metadata, timestamp)
        VALUES ($1, $2, 'PAYMENT_CAPTURED_AND_FULFILLED', 'Order', $3, $4, NOW());`,
       [
-        `aud_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        `aud_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
         order.user_id,
         orderId,
         JSON.stringify({
@@ -1714,7 +1714,7 @@ export async function pgMarkLessonCompleteTransactional(
     } else if (userRow.role === 'admin' || userRow.role === 'instructor') {
       const courseRes = await client.query('SELECT delivery_type FROM courses WHERE id = $1 LIMIT 1;', [courseId]);
       const deliveryType = courseRes.rows[0]?.delivery_type || 'RECORDED_SELF_PACED';
-      enrollmentId = `enr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      enrollmentId = `enr_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
       await client.query(
         `INSERT INTO enrollments (id, student_id, course_id, delivery_type, source, status, enrolled_at, completion_percentage, last_accessed_at)
          VALUES ($1, $2, $3, $4, 'manual_admin', 'active', NOW(), 0, NOW());`,
@@ -1729,7 +1729,7 @@ export async function pgMarkLessonCompleteTransactional(
       [studentId, lessonId]
     );
     const existingLp = existingLpRes.rows[0];
-    const lpId = existingLp?.id || `lp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    const lpId = existingLp?.id || `lp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
     const videoProgressSeconds = Number(existingLp?.video_progress_seconds || 0);
 
     await client.query(
@@ -2292,7 +2292,7 @@ export async function pgRefundOrder(
           `INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id, metadata, timestamp)
            VALUES ($1, $2, 'ORDER_PARTIAL_REFUNDED', 'Order', $3, $4, NOW());`,
           [
-            `aud_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+            `aud_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
             adminUserId,
             orderId,
             JSON.stringify({
@@ -2404,7 +2404,7 @@ export async function pgRefundOrder(
         `INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id, metadata, timestamp)
          VALUES ($1, $2, 'ORDER_REFUNDED', 'Order', $3, $4, NOW());`,
         [
-          `aud_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          `aud_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
           adminUserId,
           orderId,
           JSON.stringify({ orderNumber: row.order_number, amount: totalAmount, refundedCourses: courseIds, reason: reason || 'Customer refund requested' })
@@ -2447,7 +2447,7 @@ export async function pgLogAuditAction(
     `INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id, metadata, timestamp)
      VALUES ($1, $2, $3, $4, $5, $6, NOW());`,
     [
-      `aud_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      `aud_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       userId,
       action,
       entityType,
@@ -2822,7 +2822,7 @@ export async function pgCreateEnrollmentAtomic(params: {
     const now = new Date().toISOString();
     const enrollmentId =
       existingRes.rows[0]?.id ||
-      `enr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      `enr_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
 
     const batchIdValue =
       params.deliveryType === 'LIVE_INSTRUCTOR_LED' && resolvedBatch

@@ -276,7 +276,7 @@ export function saveDatabase(db: LMSDatabase): void {
     }
   }
 
-  const tempFile = `${DB_FILE}.${Date.now()}.${Math.random().toString(36).substring(2, 6)}.tmp`;
+  const tempFile = `${DB_FILE}.${Date.now()}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   fs.writeFileSync(tempFile, JSON.stringify(db, null, 2), 'utf-8');
   fs.renameSync(tempFile, DB_FILE);
 
@@ -680,7 +680,7 @@ export async function duplicateCourse(courseId: string): Promise<Course | undefi
     await pgUpsertCourse(duplicatedCourse);
     const sourceSections = await getSectionsByCourseId(courseId);
     for (const sec of sourceSections) {
-      const newSectionId = `sec_${newId}_${Math.random().toString(36).substring(2, 7)}`;
+      const newSectionId = `sec_${newId}_${crypto.randomBytes(4).toString('hex')}`;
       const clonedSection: CourseSection = {
         ...sec,
         id: newSectionId,
@@ -694,7 +694,7 @@ export async function duplicateCourse(courseId: string): Promise<Course | undefi
       for (const les of sectionLessons) {
         const clonedLesson: Lesson = {
           ...les,
-          id: `les_${newSectionId}_${Math.random().toString(36).substring(2, 7)}`,
+          id: `les_${newSectionId}_${crypto.randomBytes(4).toString('hex')}`,
           sectionId: newSectionId,
           courseId: newId,
           createdAt: now,
@@ -711,7 +711,7 @@ export async function duplicateCourse(courseId: string): Promise<Course | undefi
 
   const sourceSections = db.sections.filter((s) => s.courseId === courseId);
   for (const sec of sourceSections) {
-    const newSectionId = `sec_${newId}_${Math.random().toString(36).substring(2, 7)}`;
+    const newSectionId = `sec_${newId}_${crypto.randomBytes(4).toString('hex')}`;
     const clonedSection: CourseSection = {
       ...sec,
       id: newSectionId,
@@ -724,7 +724,7 @@ export async function duplicateCourse(courseId: string): Promise<Course | undefi
     for (const les of sourceLessons) {
       const clonedLesson: Lesson = {
         ...les,
-        id: `les_${newSectionId}_${Math.random().toString(36).substring(2, 7)}`,
+        id: `les_${newSectionId}_${crypto.randomBytes(4).toString('hex')}`,
         sectionId: newSectionId,
         courseId: newId,
         createdAt: now,
@@ -1150,7 +1150,7 @@ export async function createEnrollment(
   const course = await getCourseById(courseId);
   const deliveryType: CourseDeliveryType =
     options?.deliveryType || course?.deliveryType || 'LIVE_INSTRUCTOR_LED';
-  const enrollmentId = `enr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const enrollmentId = `enr_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
 
   let expiresAt: string | undefined = undefined;
   if (course && course.validityType === 'fixed_duration' && course.validityDuration) {
@@ -1321,7 +1321,7 @@ export async function markLessonComplete(studentId: string, courseId: string, le
   let lp = db.lessonProgress.find((p) => p.studentId === studentId && p.lessonId === lessonId);
   if (!lp) {
     lp = {
-      id: `lp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: `lp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       enrollmentId: `enr_${studentId}_${courseId}`,
       studentId,
       courseId,
@@ -1410,7 +1410,7 @@ export async function saveVideoProgress(
     }
 
     const lp: LessonProgress = {
-      id: existingLp?.id || `lp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: existingLp?.id || `lp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       enrollmentId,
       studentId,
       courseId,
@@ -1428,7 +1428,7 @@ export async function saveVideoProgress(
   let lp = db.lessonProgress.find((p) => p.studentId === studentId && p.lessonId === lessonId);
   if (!lp) {
     lp = {
-      id: `lp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: `lp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       enrollmentId: `enr_${studentId}_${courseId}`,
       studentId,
       courseId,
@@ -1490,7 +1490,7 @@ export async function createOrder(
     total += itemDiscount;
 
     orderItems.push({
-      id: `oit_${Math.random().toString(36).substring(2, 9)}`,
+      id: `oit_${crypto.randomBytes(5).toString('hex')}`,
       orderId,
       courseId: it.courseId,
       courseTitle: course.title,
@@ -2173,7 +2173,7 @@ export function logAuditAction(
   const user = db.users.find((u) => u.id === userId);
 
   db.auditLogs.unshift({
-    id: `aud_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+    id: `aud_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
     userId,
     userEmail: user?.email || 'system@ysminfotech.com',
     action,
@@ -2248,7 +2248,7 @@ export async function createLiveBatch(
 ): Promise<LiveBatch> {
   const course = await getCourseById(input.courseId);
   const now = new Date().toISOString();
-  const batchId = input.id || `bat_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+  const batchId = input.id || `bat_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
 
   const newBatch: LiveBatch = {
     ...input,
@@ -2495,7 +2495,7 @@ export async function enrollStudentInBatch(batchId: string, studentId: string, c
   if (existingList.length > 0) return existingList[0];
 
   const newEnrollment: BatchEnrollment = {
-    id: `benr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+    id: `benr_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
     batchId,
     studentId,
     courseId,
@@ -2579,7 +2579,7 @@ export async function recordAttendance(
       db.attendanceRecords[existingIdx].sessionTopic = rec.sessionTopic;
     } else {
       const newRec: AttendanceRecord = {
-        id: `att_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        id: `att_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
         batchId,
         studentId: rec.studentId,
         sessionDate: rec.sessionDate,

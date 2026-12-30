@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
-import Script from 'next/script';
 import { siteConfig } from '@/data/site';
 import { CartProvider } from '@/context/CartContext';
 import { AppDialogProvider } from '@/components/ui/AppDialogProvider';
+import { LegacyHashRedirect } from '@/components/navigation/LegacyHashRedirect';
 import './globals.css';
 
 const inter = Inter({
@@ -48,14 +48,7 @@ export default function RootLayout({
         className="min-h-full flex flex-col bg-[#FFFFFF] text-[#082734] antialiased selection:bg-[#0EA5B7]/20 selection:text-[#094860]"
         suppressHydrationWarning
       >
-        {/* Instant client-side redirect for legacy #about links */}
-        <Script
-          id="legacy-about-redirect"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(window.location.hash==='#about'){window.location.replace('/about');}window.addEventListener('hashchange',function(){if(window.location.hash==='#about'){window.location.replace('/about');}});}catch(e){}})();`,
-          }}
-        />
+        <LegacyHashRedirect />
         <AppDialogProvider>
           <CartProvider>
             {children}

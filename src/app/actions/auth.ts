@@ -1,5 +1,6 @@
 'use server';
 
+import crypto from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { findUserByEmail, findUserById, createUser, logAuditAction } from '@/lib/db';
@@ -585,7 +586,7 @@ export async function registerAction(
   let newUser;
   try {
     newUser = await createUser({
-      id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      id: `usr_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       email,
       passwordHash: hash,
       salt,
