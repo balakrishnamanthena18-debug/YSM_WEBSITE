@@ -110,12 +110,12 @@ export function CourseHero({ course }: CourseHeroProps) {
   )}`;
 
   return (
-    <section className="relative bg-[#062C3C] text-white pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24 border-b border-[#094860]/60">
+    <section className="relative bg-[#062C3C] text-white pt-6 pb-10 sm:pt-8 sm:pb-12 lg:py-5 lg:min-h-[calc(100vh-76px)] lg:flex lg:items-center border-b border-[#094860]/60">
       <Container>
         {/* Editorial Breadcrumb Navigation */}
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs sm:text-[13px] text-[#9CC7D4] mb-8 font-sans"
+          className="flex items-center gap-2 text-xs sm:text-[13px] text-[#9CC7D4] mb-5 lg:mb-4 font-sans"
         >
           <Link
             href="/"
@@ -137,7 +137,7 @@ export function CourseHero({ course }: CourseHeroProps) {
         </nav>
 
         {/* 12-Column Editorial Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Left Column (7 cols): Editorial Typography, Academic Credentials & CTAs */}
           <div className="lg:col-span-7 space-y-6 text-left">
@@ -254,20 +254,20 @@ export function CourseHero({ course }: CourseHeroProps) {
             <div className="rounded-xl overflow-hidden border border-white/15 bg-[#082734] shadow-xl">
               
               {/* Natural Full-Width Architectural Photograph */}
-              <div className="relative aspect-[16/11] w-full bg-[#082734]">
+              <div className="relative aspect-[16/10] lg:aspect-[16/7.6] w-full bg-[#082734]">
                 <Image
                   src="/images/courses/python-workspace.webp"
                   alt="Senior software engineer programming in Python with data science tools in modern development laboratory"
                   fill
                   sizes="(max-width: 768px) 100vw, 520px"
-                  className="object-cover object-center"
+                  className="object-cover object-top"
                   priority
                 />
               </div>
 
               {/* Architectural Course Specification Dossier */}
-              <div className="p-5 sm:p-6 bg-[#082734] border-t border-white/10">
-                <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-white/10">
+              <div className="p-5 sm:p-6 lg:px-5 lg:py-3.5 bg-[#082734] border-t border-white/10">
+                <div className="flex items-center justify-between pb-3 mb-3 lg:pb-2 lg:mb-2 border-b border-white/10">
                   <span className="font-mono text-xs uppercase tracking-wider text-[#38BDF8] font-bold">
                     PROGRAM SPECIFICATIONS
                   </span>
@@ -277,13 +277,13 @@ export function CourseHero({ course }: CourseHeroProps) {
                 </div>
 
                 {/* Pricing & Offer Row */}
-                <div className="mb-4 pb-3.5 border-b border-white/10 flex items-center justify-between">
+                <div className="mb-3 pb-3 lg:mb-2.5 lg:pb-2 border-b border-white/10 flex items-center justify-between">
                   <div>
-                    <span className="text-white/50 block font-mono text-[10.5px] uppercase tracking-wider mb-0.5">
+                    <span className="text-white/50 block font-mono text-[10px] uppercase tracking-wider mb-0.5">
                       Course Investment
                     </span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-2xl font-bold text-white">
+                      <span className="text-2xl lg:text-xl font-bold text-white">
                         ₹{pricing.discountPrice.toLocaleString('en-IN')}
                       </span>
                       <span className="text-xs text-white/65 line-through">
@@ -297,64 +297,64 @@ export function CourseHero({ course }: CourseHeroProps) {
                 </div>
 
                 {/* Structured Specification Rows */}
-                <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-xs">
+                <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 lg:gap-y-2 text-xs">
                   <div>
-                    <span className="text-white/50 block font-mono text-[10.5px] uppercase tracking-wider mb-0.5">
+                    <span className="text-white/50 block font-mono text-[10px] uppercase tracking-wider mb-0.5">
                       Duration
                     </span>
-                    <span className="font-bold text-white text-[13px]">{course.duration}</span>
+                    <span className="font-bold text-white text-[13px] lg:text-[12px]">{course.duration}</span>
                   </div>
 
                   <div>
-                    <span className="text-white/50 block font-mono text-[10.5px] uppercase tracking-wider mb-0.5">
+                    <span className="text-white/50 block font-mono text-[10px] uppercase tracking-wider mb-0.5">
                       Skill Level
                     </span>
-                    <span className="font-bold text-white text-[13px]">{course.level}</span>
+                    <span className="font-bold text-white text-[13px] lg:text-[12px]">{course.level}</span>
                   </div>
 
                   <div>
-                    <span className="text-white/50 block font-mono text-[10.5px] uppercase tracking-wider mb-0.5">
+                    <span className="text-white/50 block font-mono text-[10px] uppercase tracking-wider mb-0.5">
                       Training Mode
                     </span>
-                    <span className="font-semibold text-white text-[12px] leading-snug">
+                    <span className="font-semibold text-white text-[12px] lg:text-[11.5px] leading-snug">
                       {isLiveCourse ? 'Live Instructor-Led Cohort & Labs' : '100% Self-Paced Video & Guided Labs'}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-white/50 block font-mono text-[10.5px] uppercase tracking-wider mb-0.5">
+                    <span className="text-white/50 block font-mono text-[10px] uppercase tracking-wider mb-0.5">
                       Curriculum Scope
                     </span>
-                    <span className="font-semibold text-[#38BDF8] text-[12px] leading-snug">
+                    <span className="font-semibold text-[#38BDF8] text-[12px] lg:text-[11.5px] leading-snug">
                       {course.modules.length} Modules
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-white/50 block font-mono text-[10.5px] uppercase tracking-wider mb-0.5">
+                    <span className="text-white/50 block font-mono text-[10px] uppercase tracking-wider mb-0.5">
                       Certification
                     </span>
-                    <span className="font-semibold text-white text-[12px]">
+                    <span className="font-semibold text-white text-[12px] lg:text-[11.5px]">
                       ISO 9001:2015 Accredited
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-white/50 block font-mono text-[10.5px] uppercase tracking-wider mb-0.5">
+                    <span className="text-white/50 block font-mono text-[10px] uppercase tracking-wider mb-0.5">
                       Learner Rating
                     </span>
-                    <span className="font-bold text-amber-300 text-[12px]">
+                    <span className="font-bold text-amber-300 text-[12px] lg:text-[11.5px]">
                       ★ {course.rating} / 5.0
                     </span>
                   </div>
                 </div>
 
                 {/* Instant Online Enrollment CTA */}
-                <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
+                <div className="mt-3 pt-3 lg:mt-2.5 lg:pt-2.5 border-t border-white/10 space-y-1.5">
                   <button
                     type="button"
                     onClick={handleBuyNow}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors shadow-md cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs bg-[#0EA5B7] text-[#062C3C] hover:bg-[#38BDF8] transition-colors shadow-md cursor-pointer"
                   >
                     <span>Instant Online Enrollment &bull; ₹{pricing.discountPrice.toLocaleString('en-IN')}</span>
                   </button>
@@ -362,7 +362,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                   <button
                     type="button"
                     onClick={() => setPreviewModalOpen(true)}
-                    className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-xs font-semibold text-white/80 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-1.5 px-4 rounded-xl text-xs font-semibold text-white/80 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
                   >
                     <svg className="w-3.5 h-3.5 text-[#38BDF8]" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
@@ -372,12 +372,12 @@ export function CourseHero({ course }: CourseHeroProps) {
                 </div>
 
                 {/* Admissions Footnote */}
-                <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                <div className="mt-2.5 pt-2.5 lg:mt-2 lg:pt-2 border-t border-white/10 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 text-[#38BDF8]">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    <span className="font-semibold text-[11.5px]">Admissions Open for Live Batches</span>
+                    <span className="font-semibold text-[11px]">Admissions Open for Live Batches</span>
                   </div>
-                  <span className="text-white/65 text-[11px] font-mono">Weekend &amp; Weekday</span>
+                  <span className="text-white/65 text-[10.5px] font-mono">Weekend &amp; Weekday</span>
                 </div>
               </div>
             </div>

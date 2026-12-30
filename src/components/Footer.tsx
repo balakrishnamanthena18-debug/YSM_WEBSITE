@@ -8,14 +8,18 @@ export function Footer() {
       <Container>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
           <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#0EA5B7] flex items-center justify-center text-[#062C3C] font-bold text-sm shadow-sm">
-                <span>Y</span>
-              </div>
-              <span className="font-bold text-lg tracking-tight text-white">
-                YSM <span className="font-normal text-[#38BDF8]">Infotech</span>
-              </span>
-            </div>
+            <Link
+              href="/"
+              className="inline-flex items-center rounded-xl bg-white px-3.5 py-2 shadow-sm"
+              aria-label="YSM Infotech Home"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo/ysm-brand-logo.webp"
+                alt="YSM Infotech"
+                className="h-8 sm:h-9 w-auto object-contain"
+              />
+            </Link>
             <p className="text-sm font-normal text-white/70 max-w-sm leading-relaxed">
               Empowering ambitious professionals and graduates in Data Analytics, AI/ML, and Cloud Computing through industry-led enterprise training. ISO 9001:2015 Certified.
             </p>
