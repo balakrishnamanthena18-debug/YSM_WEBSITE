@@ -214,39 +214,53 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
   return (
     <section
       id="placements"
-      className="py-16 sm:py-20 bg-[#FAF8F4] border-y border-[#D7E7ED] overflow-x-hidden"
+      className="relative py-16 sm:py-20 lg:py-24 bg-gradient-to-br from-[#062C3C] via-[#094860] to-[#073649] border-y border-[#0EA5B7]/20 overflow-hidden"
       aria-labelledby="placements-heading"
     >
-      <Container>
+      {/* Subtle architectural cyan radial highlight */}
+      <div
+        className="pointer-events-none absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full bg-[#22D3EE]/12 blur-[120px]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-28 left-1/4 w-[420px] h-[420px] rounded-full bg-[#0EA5B7]/12 blur-[110px]"
+        aria-hidden="true"
+      />
+
+      <Container className="relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* LEFT COLUMN — Editorial Storytelling */}
           <div className="lg:col-span-6 space-y-5">
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#094860]">
-              CAREERS &amp; STUDENT SUCCESS
-            </span>
+            <div className="inline-flex items-center gap-3">
+              <span className="h-[2px] w-7 rounded-full bg-[#22D3EE]" aria-hidden="true" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#7DD3FC]">
+                CAREERS &amp; STUDENT SUCCESS
+              </span>
+            </div>
 
             <h2
               id="placements-heading"
-              className="text-3xl sm:text-[2.35rem] font-bold tracking-tight text-[#062C3C] leading-[1.14]"
+              className="text-3xl sm:text-[2.35rem] lg:text-[2.65rem] font-bold tracking-[-0.025em] text-white leading-[1.12] text-balance"
             >
-              Where learning becomes opportunity.
+              Where learning becomes{' '}
+              <span className="text-[#7DD3FC]">opportunity.</span>
             </h2>
 
-            <p className="text-[15.5px] text-[#475569] leading-relaxed max-w-[520px]">
+            <p className="text-[15.5px] sm:text-[16px] text-[#D7E7ED] leading-[1.7] max-w-[520px]">
               At YSM Infotech, practical training goes beyond the classroom. We help learners build
               industry-relevant skills, gain confidence and prepare for meaningful career
               opportunities.
             </p>
 
-            <p className="text-xs sm:text-sm text-[#4C6670] border-l-2 border-[#094860] pl-3.5">
+            <p className="text-xs sm:text-sm font-medium text-[#E6F4F8] border-l-2 border-[#22D3EE] pl-3.5 py-0.5">
               Skills built through practice. Careers shaped through opportunity.
             </p>
 
-            <div className="pt-1 flex flex-wrap items-center gap-4">
+            <div className="pt-2 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 onClick={handleExploreClick}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#082734] hover:text-[#094860] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 h-11 px-6 rounded-lg bg-white hover:bg-[#E6F4F8] text-[#062C3C] text-sm font-bold shadow-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
               >
                 <span>Explore placement stories</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -257,7 +271,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                   type="button"
                   onClick={handleLoadAll}
                   disabled={loadingMore}
-                  className="px-3.5 py-1.5 rounded-lg border border-[#D7E7ED] bg-white text-xs font-semibold text-[#082734] hover:border-[#082734] transition-colors disabled:opacity-60 cursor-pointer"
+                  className="h-11 px-5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-xs font-semibold text-white backdrop-blur-xs transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   {loadingMore ? 'Loading...' : `View All Placements (${total})`}
                 </button>
@@ -265,7 +279,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
             </div>
 
             {error && (
-              <p className="text-xs text-red-700" role="alert">
+              <p className="text-xs text-rose-200" role="alert">
                 {error}
               </p>
             )}
@@ -288,10 +302,10 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
             aria-label="Student placement stories"
           >
             {count === 0 ? (
-              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-[#D7E7ED] bg-white px-7 py-10 sm:px-8 sm:py-11 shadow-xs flex flex-col justify-center">
-                <div className="w-9 h-9 rounded-lg border border-[#D7E7ED] bg-[#FAF8F4] flex items-center justify-center text-[#094860] mb-4">
+              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-white/15 bg-white px-7 py-10 sm:px-8 sm:py-11 shadow-[0_24px_60px_-16px_rgba(2,18,26,0.5)] ring-1 ring-white/10 flex flex-col justify-center">
+                <div className="w-10 h-10 rounded-xl border border-[#D7E7ED] bg-[#F2F8FA] flex items-center justify-center text-[#094860] mb-4">
                   <svg
-                    className="w-4 h-4"
+                    className="w-4.5 h-4.5"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -304,7 +318,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                     <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12" />
                   </svg>
                 </div>
-                <p className="text-[15px] font-semibold text-[#062C3C] leading-snug">
+                <p className="text-[15.5px] font-semibold text-[#062C3C] leading-snug">
                   Verified placement stories will appear here as profiles are published.
                 </p>
                 <p className="mt-2 text-xs sm:text-sm text-[#4C6670] leading-relaxed">
@@ -312,7 +326,7 @@ export function PlacementSection({ initialItems, initialTotal }: PlacementSectio
                 </p>
               </div>
             ) : (
-              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-[#D7E7ED] bg-white shadow-xs overflow-hidden">
+              <div className="max-w-[440px] w-full lg:ml-auto rounded-2xl border border-white/15 bg-white shadow-[0_24px_60px_-16px_rgba(2,18,26,0.55)] ring-1 ring-white/10 overflow-hidden">
                 {/* Controlled 4:3 Photograph Viewport */}
                 <div className="relative overflow-hidden bg-[#EAECEF]">
                   <div

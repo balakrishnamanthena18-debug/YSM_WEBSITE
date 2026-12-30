@@ -108,7 +108,7 @@ export function ProgramsSection() {
   return (
     <section
       id="programs"
-      className="relative pt-14 sm:pt-16 md:pt-20 pb-20 sm:pb-24 bg-[#FFFFFF]"
+      className="relative pt-14 sm:pt-16 md:pt-20 pb-20 sm:pb-24 bg-[#F3F8FA] border-b border-[#D7E7ED]"
       aria-labelledby="course-explorer-heading"
     >
       {/* Anchors for #courses links */}
@@ -118,35 +118,69 @@ export function ProgramsSection() {
         {/* =========================================================================
             1. EDITORIAL SECTION HEADER + ILLUSTRATION
             ========================================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-7 space-y-5 text-left">
-            <div className="flex items-center gap-3">
-              <span className="h-[2px] w-6 bg-[#0EA5B7]" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#094860]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-7 flex flex-col items-start text-left space-y-5">
+            <div className="inline-flex items-center gap-3">
+              <span className="h-[2px] w-7 rounded-full bg-[#0EA5B7]" aria-hidden="true" />
+              <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#094860]">
                 Programs &amp; Certifications
               </span>
             </div>
 
             <h2
               id="course-explorer-heading"
-              className="text-[30px] sm:text-[38px] md:text-[42px] font-bold tracking-tight text-[#082734] leading-[1.12]"
+              className="text-[30px] sm:text-[38px] md:text-[42px] lg:text-[44px] font-bold tracking-[-0.025em] text-[#082734] leading-[1.1] max-w-[620px] text-balance"
             >
-              Specialized tracks in Data, AI, and Cloud Engineering.
+              Specialized tracks in{' '}
+              <span className="text-[#094860]">Data, AI,</span> and{' '}
+              <span className="text-[#094860]">Cloud Engineering.</span>
             </h2>
 
-            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#4C6670] font-normal max-w-xl">
+            <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-[#4C6670] font-normal max-w-[540px]">
               Choose a structured live cohort or self-paced e-learning track. Every program includes practical lab manuals and direct instructor guidance.
             </p>
+
+            {/* Restrained editorial metadata strip */}
+            <div className="pt-4 mt-1 border-t border-[#D7E7ED] w-full max-w-[540px] grid grid-cols-3 gap-4 sm:gap-6">
+              <div>
+                <div className="text-[20px] sm:text-[22px] font-bold tracking-tight text-[#082734] leading-none">
+                  13
+                </div>
+                <div className="mt-1.5 text-[11.5px] sm:text-[12px] font-medium text-[#556D76] leading-snug">
+                  Approved Tracks
+                </div>
+              </div>
+              <div className="border-l border-[#D7E7ED] pl-4 sm:pl-6">
+                <div className="text-[20px] sm:text-[22px] font-bold tracking-tight text-[#082734] leading-none">
+                  2 Modes
+                </div>
+                <div className="mt-1.5 text-[11.5px] sm:text-[12px] font-medium text-[#556D76] leading-snug">
+                  Live &amp; E-Learning
+                </div>
+              </div>
+              <div className="border-l border-[#D7E7ED] pl-4 sm:pl-6">
+                <div className="text-[20px] sm:text-[22px] font-bold tracking-tight text-[#082734] leading-none">
+                  ISO
+                </div>
+                <div className="mt-1.5 text-[11.5px] sm:text-[12px] font-medium text-[#556D76] leading-snug">
+                  9001:2015 Certified
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-5 w-full">
-            <div className="relative rounded-2xl overflow-hidden border border-[#D7E7ED] bg-[#062C3C] shadow-lg">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/hero/data-engineering-lab-dashboard.webp"
-                alt="YSM Infotech Data Engineering Lab Dashboard"
-                className="w-full h-auto block object-cover"
-              />
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <div className="w-full max-w-[300px] sm:max-w-[330px] lg:max-w-[340px] xl:max-w-[360px]">
+              <div className="relative rounded-2xl overflow-hidden border border-[#094860]/15 bg-[#062C3C] shadow-[0_20px_50px_-12px_rgba(6,44,60,0.28)] ring-1 ring-[#22D3EE]/15">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/hero/data-engineering-lab-dashboard.webp"
+                  alt="YSM Infotech Data Engineering Lab Dashboard"
+                  width={1199}
+                  height={1312}
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -154,7 +188,7 @@ export function ProgramsSection() {
         {/* =========================================================================
             2. CATEGORY NAVIGATION
             ========================================================================= */}
-        <div ref={coursesGridRef} className="scroll-mt-24 mt-16 sm:mt-20 md:mt-24 mb-10 sm:mb-12">
+        <div ref={coursesGridRef} className="scroll-mt-24 mt-12 sm:mt-14 md:mt-16 mb-10 sm:mb-12">
 
           {/* Subtle transition divider with domain badge */}
           <div className="flex items-center justify-between gap-4 mb-5 pb-3 border-b border-slate-200/85">
@@ -202,8 +236,8 @@ export function ProgramsSection() {
                   aria-controls="course-collection-grid"
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#094860]/40 ${isActive
-                    ? 'bg-[#094860] text-white border border-[#094860]'
-                    : 'bg-[#F2F8FA] hover:bg-white text-[#082734] hover:text-[#094860] border border-[#D7E7ED]'
+                    ? 'bg-[#094860] text-white border border-[#094860] shadow-xs'
+                    : 'bg-white hover:bg-[#E5F2F4]/60 text-[#123B49] hover:text-[#094860] border border-[#D7E7ED]'
                     }`}
                 >
                   <span>{cat.label}</span>

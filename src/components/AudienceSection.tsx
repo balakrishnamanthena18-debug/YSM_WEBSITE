@@ -41,7 +41,7 @@ export function AudienceSection() {
     <section
       ref={sectionRef}
       id="audience"
-      className="relative py-16 sm:py-20 md:py-24 bg-[#F2F8FA] border-t border-[#D7E7ED] overflow-hidden"
+      className="relative py-16 sm:py-20 md:py-24 bg-[#E5F2F4] border-t border-[#D7E7ED] overflow-hidden"
       aria-labelledby="audience-section-heading"
     >
       {/* Anchors for #suitable-for and #learners */}

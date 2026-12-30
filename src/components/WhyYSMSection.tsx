@@ -35,7 +35,7 @@ export function WhyYSMSection() {
     <section
       ref={sectionRef}
       id="why-ysm"
-      className="relative py-16 sm:py-20 lg:py-24 bg-[#F2F8FA] border-t border-[#D7E7ED] overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-24 bg-[#F3F8FA] border-t border-[#D7E7ED] overflow-hidden"
       aria-labelledby="who-we-are-heading"
     >
       {/* Subtle Background Architectural Grid Pattern */}

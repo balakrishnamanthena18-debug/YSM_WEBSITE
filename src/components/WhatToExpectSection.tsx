@@ -102,7 +102,7 @@ export function WhatToExpectSection() {
                 <article
                   key={feature.number}
                   style={{ animationDelay: `${idx * 80}ms` }}
-                  className="group relative flex flex-col justify-between h-full rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] p-5 sm:p-6 transition-all duration-200 shadow-[0_2px_8px_rgba(17,24,23,0.02)] hover:shadow-md hover:border-[#0EA5B7]/60 hover:-translate-y-0.5 select-none"
+                  className="group relative flex flex-col justify-between h-full rounded-xl bg-[#F3F8FA] border border-[#D7E7ED] p-5 sm:p-6 transition-all duration-200 shadow-[0_2px_8px_rgba(17,24,23,0.02)] hover:shadow-md hover:border-[#0EA5B7]/60 hover:-translate-y-0.5 select-none"
                 >
                   {/* Card Content */}
                   <div>

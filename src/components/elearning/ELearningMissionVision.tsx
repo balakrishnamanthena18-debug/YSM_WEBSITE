@@ -41,7 +41,7 @@ export function ELearningMissionVision() {
                 <span className="font-mono text-xs font-bold text-[#38BDF8] uppercase tracking-wider">
                   {mission.label}
                 </span>
-                <span className="font-mono text-xs font-bold text-white/40">
+                <span className="font-mono text-xs font-bold text-white/65">
                   {`${mission.number} //`}
                 </span>
               </div>
@@ -77,7 +77,7 @@ export function ELearningMissionVision() {
                 <span className="font-mono text-xs font-bold text-[#38BDF8] uppercase tracking-wider">
                   {vision.label}
                 </span>
-                <span className="font-mono text-xs font-bold text-white/40">
+                <span className="font-mono text-xs font-bold text-white/65">
                   {`${vision.number} //`}
                 </span>
               </div>

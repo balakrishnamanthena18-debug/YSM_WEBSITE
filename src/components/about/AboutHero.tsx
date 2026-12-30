@@ -168,9 +168,9 @@ export function AboutHero() {
                     <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold tracking-tight text-[#082734] mb-2.5 group-hover:text-[#094860] transition-colors">
+                <h2 className="text-xl font-bold tracking-tight text-[#082734] mb-2.5 group-hover:text-[#094860] transition-colors">
                   ISO Certified IT Training
-                </h3>
+                </h2>
                 <p className="text-[14.5px] leading-relaxed text-[#4C6670] font-normal">
                   {introduction.paragraphs[0]}
                 </p>
@@ -189,9 +189,9 @@ export function AboutHero() {
                   <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
                   <span>CHOOSE THE BEST</span>
                 </div>
-                <h3 className="text-2xl sm:text-[26px] font-bold tracking-tight text-white mb-3 leading-snug">
+                <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-white mb-3 leading-snug">
                   Solutions Built for Technology Careers.
-                </h3>
+                </h2>
                 <p className="text-[14.5px] leading-relaxed text-white/80 font-normal">
                   {introduction.paragraphs[1]}
                 </p>
