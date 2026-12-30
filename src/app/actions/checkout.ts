@@ -199,6 +199,10 @@ export async function verifyPaymentAction(data: {
     verifiedVia: 'checkout_signature',
   });
 
+  if (!result.success && !result.pendingVerification) {
+    return result;
+  }
+
   const order = await getOrderById(data.orderId);
 
   if (result.pendingVerification && order?.studentEmail) {

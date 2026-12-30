@@ -686,13 +686,25 @@ export async function verifyAndFulfillPayment(params: {
     }
   }
 
-  if (gwAmount !== undefined && gwAmount !== expectedPaise) {
+  if (typeof gwAmount !== 'number' || !Number.isFinite(gwAmount) || gwAmount <= 0) {
+    return {
+      success: false,
+      error: 'Payment verification failed: missing or invalid gateway amount.',
+    };
+  }
+  if (gwAmount !== expectedPaise) {
     return {
       success: false,
       error: `Payment amount mismatch (expected ${expectedPaise} paise, got ${gwAmount}).`,
     };
   }
-  if (gwCurrency && gwCurrency.toUpperCase() !== order.currency.toUpperCase()) {
+  if (typeof gwCurrency !== 'string' || !gwCurrency.trim()) {
+    return {
+      success: false,
+      error: 'Payment verification failed: missing gateway currency.',
+    };
+  }
+  if (gwCurrency.trim().toUpperCase() !== order.currency.toUpperCase()) {
     return { success: false, error: `Currency mismatch (${gwCurrency}).` };
   }
 

@@ -212,6 +212,49 @@ export interface GatewayPaymentEntity {
   error_description?: string | null;
 }
 
+const RAZORPAY_FETCH_TIMEOUT_MS = 15_000;
+
+function redactRazorpaySecrets(input: string, secrets: Array<string | undefined>): string {
+  let out = String(input ?? '');
+  for (const s of secrets) {
+    if (s && s.length >= 4) {
+      out = out.split(s).join('[REDACTED]');
+    }
+  }
+  return out;
+}
+
+async function safeRazorpayFetch(
+  fetchImpl: typeof fetch,
+  url: string,
+  init: RequestInit,
+  secrets: Array<string | undefined>
+): Promise<Response> {
+  try {
+    return await fetchImpl(url, {
+      ...init,
+      redirect: 'error',
+      signal: AbortSignal.timeout(RAZORPAY_FETCH_TIMEOUT_MS),
+    });
+  } catch (err) {
+    const name = err instanceof Error ? err.name : 'Error';
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const causeMsg =
+      err && typeof err === 'object' && 'cause' in err && err.cause instanceof Error
+        ? err.cause.message
+        : '';
+    if (name === 'TimeoutError' || name === 'AbortError') {
+      throw new Error('RAZORPAY_HTTP_TIMEOUT');
+    }
+    if (/redirect/i.test(rawMsg) || /redirect/i.test(causeMsg)) {
+      throw new Error('RAZORPAY_HTTP_REDIRECT_BLOCKED');
+    }
+    const safeMsg = redactRazorpaySecrets(rawMsg, secrets).slice(0, 120);
+    console.error('[RAZORPAY_HTTP_ERROR]', { errorName: name, message: safeMsg });
+    throw new Error('RAZORPAY_HTTP_NETWORK_ERROR');
+  }
+}
+
 export async function createGatewayOrder(params: {
   amountInr: number;
   receipt: string;
@@ -257,23 +300,45 @@ export async function createGatewayOrder(params: {
   const f = params.fetchImpl ?? fetch;
   const auth = Buffer.from(`${cfg.keyId}:${cfg.keySecret}`).toString('base64');
 
-  const res = await f('https://api.razorpay.com/v1/orders', {
-    method: 'POST',
-    headers: {
-      Authorization: `Basic ${auth}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      amount: amountPaise,
-      currency: 'INR',
-      receipt: params.receipt.slice(0, 40),
-      notes: params.notes || {},
-    }),
-  });
+  let res: Response;
+  try {
+    res = await safeRazorpayFetch(
+      f,
+      'https://api.razorpay.com/v1/orders',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${auth}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: amountPaise,
+          currency: 'INR',
+          receipt: params.receipt.slice(0, 40),
+          notes: params.notes || {},
+        }),
+      },
+      [cfg.keySecret, auth, cfg.keyId]
+    );
+  } catch (err) {
+    const code = err instanceof Error ? err.message : '';
+    if (code === 'RAZORPAY_HTTP_TIMEOUT') {
+      return { ok: false, error: 'Payment gateway request timed out. Please try again.' };
+    }
+    if (code === 'RAZORPAY_HTTP_REDIRECT_BLOCKED') {
+      return { ok: false, error: 'Payment gateway request blocked due to unexpected redirect.' };
+    }
+    return { ok: false, error: 'Unable to reach payment gateway right now. Please try again.' };
+  }
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    return { ok: false, error: `Razorpay order creation failed (${res.status}): ${errText.slice(0, 120)}` };
+    const redactedErr = redactRazorpaySecrets(errText, [cfg.keySecret, auth, cfg.keyId]);
+    console.error('[RAZORPAY_ORDER_FAILED]', {
+      status: res.status,
+      detail: redactedErr.slice(0, 120),
+    });
+    return { ok: false, error: `Razorpay order creation failed (HTTP ${res.status}).` };
   }
 
   const data = (await res.json()) as GatewayOrderResult;
@@ -290,13 +355,30 @@ export async function fetchGatewayPayment(params: {
 
   const f = params.fetchImpl ?? fetch;
   const auth = Buffer.from(`${cfg.keyId}:${cfg.keySecret}`).toString('base64');
-  const res = await f(`https://api.razorpay.com/v1/payments/${encodeURIComponent(params.razorpayPaymentId)}`, {
-    method: 'GET',
-    headers: { Authorization: `Basic ${auth}` },
-  });
+  let res: Response;
+  try {
+    res = await safeRazorpayFetch(
+      f,
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(params.razorpayPaymentId)}`,
+      {
+        method: 'GET',
+        headers: { Authorization: `Basic ${auth}` },
+      },
+      [cfg.keySecret, auth, cfg.keyId]
+    );
+  } catch (err) {
+    const code = err instanceof Error ? err.message : '';
+    if (code === 'RAZORPAY_HTTP_TIMEOUT') {
+      return { ok: false, error: 'Razorpay payment lookup timed out.' };
+    }
+    if (code === 'RAZORPAY_HTTP_REDIRECT_BLOCKED') {
+      return { ok: false, error: 'Razorpay payment lookup blocked due to unexpected redirect.' };
+    }
+    return { ok: false, error: 'Razorpay payment lookup failed.' };
+  }
 
   if (!res.ok) {
-    return { ok: false, error: `Razorpay payment lookup failed (${res.status})` };
+    return { ok: false, error: `Razorpay payment lookup failed (HTTP ${res.status}).` };
   }
   const payment = (await res.json()) as GatewayPaymentEntity;
   return { ok: true, payment };
@@ -312,16 +394,30 @@ export async function fetchGatewayOrderPayments(params: {
 
   const f = params.fetchImpl ?? fetch;
   const auth = Buffer.from(`${cfg.keyId}:${cfg.keySecret}`).toString('base64');
-  const res = await f(
-    `https://api.razorpay.com/v1/orders/${encodeURIComponent(params.razorpayOrderId)}/payments`,
-    {
-      method: 'GET',
-      headers: { Authorization: `Basic ${auth}` },
+  let res: Response;
+  try {
+    res = await safeRazorpayFetch(
+      f,
+      `https://api.razorpay.com/v1/orders/${encodeURIComponent(params.razorpayOrderId)}/payments`,
+      {
+        method: 'GET',
+        headers: { Authorization: `Basic ${auth}` },
+      },
+      [cfg.keySecret, auth, cfg.keyId]
+    );
+  } catch (err) {
+    const code = err instanceof Error ? err.message : '';
+    if (code === 'RAZORPAY_HTTP_TIMEOUT') {
+      return { ok: false, error: 'Razorpay order payments lookup timed out.' };
     }
-  );
+    if (code === 'RAZORPAY_HTTP_REDIRECT_BLOCKED') {
+      return { ok: false, error: 'Razorpay order payments lookup blocked due to unexpected redirect.' };
+    }
+    return { ok: false, error: 'Razorpay order payments lookup failed.' };
+  }
 
   if (!res.ok) {
-    return { ok: false, error: `Razorpay order payments lookup failed (${res.status})` };
+    return { ok: false, error: `Razorpay order payments lookup failed (HTTP ${res.status}).` };
   }
   const data = (await res.json()) as { items?: GatewayPaymentEntity[] };
   return { ok: true, items: data.items || [] };
