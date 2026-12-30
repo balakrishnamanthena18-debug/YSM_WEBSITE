@@ -238,7 +238,7 @@ export function RegisterView({ redirectTo }: { redirectTo?: string }) {
 
           <div>
             <label htmlFor="phone" className="block text-[11px] font-bold uppercase tracking-wider text-[#4C6670] mb-1.5">
-              Mobile Number <span className="font-normal normal-case text-[#647E87]">(optional)</span>
+              Mobile Number <span className="font-normal normal-case text-[#556D76]">(optional)</span>
             </label>
             <input
               id="phone"

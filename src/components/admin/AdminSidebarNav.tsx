@@ -261,7 +261,7 @@ export function AdminSidebarNav({
         <Link href="/" className="inline-flex items-center gap-2" onClick={closeMobile}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo/ysm-brand-logo.png"
+            src="/images/logo/ysm-brand-logo.webp"
             alt="YSM Infotech"
             className="h-7 w-auto brightness-0 invert object-contain"
           />

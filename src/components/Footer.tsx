@@ -22,7 +22,7 @@ export function Footer() {
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-wider font-semibold text-white/90">Programs</h4>
+            <h3 className="text-xs uppercase tracking-wider font-semibold text-white/90">Programs</h3>
             <ul className="space-y-2 text-sm text-white/65">
               <li><Link href="/#programs" className="hover:text-[#38BDF8] transition-colors duration-200">Course Explorer</Link></li>
               <li><Link href="/#what-to-expect" className="hover:text-[#38BDF8] transition-colors duration-200">Our Approach</Link></li>
@@ -32,7 +32,7 @@ export function Footer() {
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-wider font-semibold text-white/90">Organization</h4>
+            <h3 className="text-xs uppercase tracking-wider font-semibold text-white/90">Organization</h3>
             <ul className="space-y-2 text-sm text-white/65">
               <li><Link href="/about" className="hover:text-[#38BDF8] transition-colors duration-200">About YSM</Link></li>
               <li><Link href="/e-learning" className="hover:text-[#38BDF8] transition-colors duration-200">E-Learning</Link></li>

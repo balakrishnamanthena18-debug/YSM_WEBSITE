@@ -143,7 +143,7 @@ export function ProgramsSection() {
             <div className="relative rounded-2xl overflow-hidden border border-[#D7E7ED] bg-[#062C3C] shadow-lg">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/hero/Data Engineering Lab Dashboard.png"
+                src="/images/hero/data-engineering-lab-dashboard.webp"
                 alt="YSM Infotech Data Engineering Lab Dashboard"
                 className="w-full h-auto block object-cover"
               />

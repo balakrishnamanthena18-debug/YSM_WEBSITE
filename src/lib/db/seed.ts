@@ -299,7 +299,7 @@ export function createInitialSeed(): LMSDatabase {
       trainingMode: 'Live Online Training + Hands-On Labs',
       price: 19999,
       discountPrice: 6999,
-      thumbnailUrl: '/images/courses/python-workspace.png',
+      thumbnailUrl: '/images/courses/python-workspace.webp',
       bannerUrl: '/images/hero/Modern Open-Plan Office with City Views.png',
       promoVideoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
       rating: 4.9,

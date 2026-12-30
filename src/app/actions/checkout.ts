@@ -104,7 +104,7 @@ export async function processCheckoutAction(data: {
     const attempt = await createPaymentAttemptForOrder({
       orderId: created.orderId,
       userId: session.user.id,
-      idempotencyKey: data.idempotencyKey ? `${data.idempotencyKey}_att1` : undefined,
+      idempotencyKey: data.idempotencyKey,
     });
 
     if (!attempt.success) {
@@ -238,6 +238,7 @@ export async function verifyPaymentAction(data: {
       toEmail: order.studentEmail,
       recipientName: order.studentName || session.user.name,
       orderNumber: order.orderNumber,
+      orderId: order.id,
       amountInr: order.totalAmount,
       courseTitles: (order.items || []).map((i) => i.courseTitle),
     }).catch(() => {});

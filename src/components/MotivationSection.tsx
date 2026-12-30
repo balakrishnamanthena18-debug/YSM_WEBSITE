@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -7,7 +5,10 @@ import { Container } from './ui/Container';
 
 export function MotivationSection() {
   return (
-    <section className="relative py-16 sm:py-20 lg:py-24 overflow-hidden bg-[#062C3C] text-white">
+    <section
+      aria-labelledby="motivation-heading"
+      className="relative py-16 sm:py-20 lg:py-24 overflow-hidden bg-[#062C3C] text-white"
+    >
       {/* Layer 1: Panoramic Mountain Background Image */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -52,7 +53,10 @@ export function MotivationSection() {
           </div>
 
           {/* Main Headline */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-extrabold tracking-tight text-white leading-[1.12]">
+          <h2
+            id="motivation-heading"
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-extrabold tracking-tight text-white leading-[1.12]"
+          >
             Every Great Career Peak Begins with a{' '}
             <span className="text-[#38BDF8]">
               Single Resolute Step

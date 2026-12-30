@@ -33,7 +33,7 @@ export default async function LearningPortalLayout({
               <Link href="/" className="inline-flex items-center gap-2 group">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/logo/ysm-brand-logo.png"
+                  src="/images/logo/ysm-brand-logo.webp"
                   alt="YSM Infotech"
                   className="h-9 w-auto object-contain"
                 />

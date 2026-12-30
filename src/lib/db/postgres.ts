@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import crypto from 'node:crypto';
 import { Pool, PoolClient } from 'pg';
+import { restoreCouponOnRefund } from '@/lib/payments/coupon-reservations';
 import {
   LMSDatabase,
   User,
@@ -1319,7 +1320,7 @@ export function rowToOrder(r: any): Order {
     orderNumber: r.order_number,
     studentId: r.user_id,
     studentName: r.user_name || r.student_name || 'Student',
-    studentEmail: r.user_email || r.student_email || 'student@ysminfotech.com',
+    studentEmail: r.user_email || r.student_email || '',
     items: [
       {
         id: `item_${r.id}`,
@@ -1449,17 +1450,17 @@ export async function pgGetCourseBySlug(slug: string): Promise<Course | undefine
 }
 
 export async function pgGetAllCourses(): Promise<Course[]> {
-  const rows = await query('SELECT * FROM courses ORDER BY display_order ASC;');
+  const rows = await query('SELECT * FROM courses ORDER BY display_order ASC LIMIT 200;');
   return rows.map(rowToCourse);
 }
 
 export async function pgGetPublishedCourses(): Promise<Course[]> {
-  const rows = await query('SELECT * FROM courses WHERE is_published = true ORDER BY display_order ASC;');
+  const rows = await query('SELECT * FROM courses WHERE is_published = true ORDER BY display_order ASC LIMIT 200;');
   return rows.map(rowToCourse);
 }
 
 export async function pgGetCategories(): Promise<CourseCategory[]> {
-  const rows = await query('SELECT * FROM course_categories WHERE is_active = true ORDER BY display_order ASC;');
+  const rows = await query('SELECT * FROM course_categories WHERE is_active = true ORDER BY display_order ASC LIMIT 100;');
   return rows.map((r: any) => ({
     id: r.id,
     slug: r.slug,
@@ -1587,7 +1588,10 @@ export async function pgGetEnrollment(studentId: string, courseId: string): Prom
 }
 
 export async function pgGetEnrollmentsByStudentId(studentId: string): Promise<Enrollment[]> {
-  const rows = await query("SELECT * FROM enrollments WHERE student_id = $1 AND status = 'active' ORDER BY enrolled_at DESC;", [studentId]);
+  const rows = await query(
+    "SELECT * FROM enrollments WHERE student_id = $1 AND status = 'active' ORDER BY enrolled_at DESC LIMIT 100;",
+    [studentId]
+  );
   return rows.map(rowToEnrollment);
 }
 
@@ -1817,18 +1821,39 @@ export async function pgMarkLessonCompleteTransactional(
 }
 
 export async function pgGetOrderById(orderId: string): Promise<Order | undefined> {
-  const rows = await query('SELECT * FROM orders WHERE id = $1 LIMIT 1;', [orderId]);
+  const rows = await query(
+    `SELECT o.*, u.name AS user_name, u.email AS user_email
+     FROM public.orders o
+     LEFT JOIN public.users u ON u.id = o.user_id
+     WHERE o.id = $1
+     LIMIT 1;`,
+    [orderId]
+  );
   return rows.length > 0 ? rowToOrder(rows[0]) : undefined;
 }
 
 export async function pgGetOrdersByStudentId(studentId: string): Promise<Order[]> {
-  const rows = await query('SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC;', [studentId]);
+  const rows = await query(
+    `SELECT o.*, u.name AS user_name, u.email AS user_email
+     FROM public.orders o
+     LEFT JOIN public.users u ON u.id = o.user_id
+     WHERE o.user_id = $1
+     ORDER BY o.created_at DESC;`,
+    [studentId]
+  );
   return rows.map(rowToOrder);
 }
 
 export async function pgGetAllOrders(opts?: PaginationOptions): Promise<Order[]> {
   const { pageSize, offset } = opts ? normalizePagination(opts) : { pageSize: DEFAULT_MAX_LIST_LIMIT, offset: 0 };
-  const rows = await query('SELECT * FROM orders ORDER BY created_at DESC LIMIT $1 OFFSET $2;', [pageSize, offset]);
+  const rows = await query(
+    `SELECT o.*, u.name AS user_name, u.email AS user_email
+     FROM public.orders o
+     LEFT JOIN public.users u ON u.id = o.user_id
+     ORDER BY o.created_at DESC
+     LIMIT $1 OFFSET $2;`,
+    [pageSize, offset]
+  );
   return rows.map(rowToOrder);
 }
 
@@ -2067,36 +2092,69 @@ export async function pgGetStudentLiveTraining(studentId: string) {
 }
 
 export async function pgGetStudentELearning(studentId: string) {
-  const enrollments = await pgGetEnrollmentsByStudentId(studentId);
-  const allCourses = await pgGetAllCourses();
+  const rows = await query<{
+    enrollment_row: Record<string, any>;
+    course_row: Record<string, any>;
+    progress_row: Record<string, any> | null;
+    sections_count: number;
+    lessons_count: number;
+    completed_lessons: number;
+  }>(
+    `SELECT
+       to_jsonb(e) AS enrollment_row,
+       to_jsonb(c) AS course_row,
+       CASE WHEN cp.id IS NOT NULL THEN to_jsonb(cp) ELSE NULL END AS progress_row,
+       COALESCE(sec.cnt, 0)::int AS sections_count,
+       COALESCE(les.cnt, 0)::int AS lessons_count,
+       COALESCE(lp.cnt, 0)::int AS completed_lessons
+     FROM enrollments e
+     JOIN courses c
+       ON c.id = e.course_id
+     LEFT JOIN course_progress cp
+       ON cp.student_id = e.student_id AND cp.course_id = e.course_id
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*)::int AS cnt
+       FROM course_sections cs
+       WHERE cs.course_id = c.id
+     ) sec ON TRUE
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*)::int AS cnt
+       FROM lessons l
+       WHERE l.course_id = c.id
+     ) les ON TRUE
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*)::int AS cnt
+       FROM lesson_progress p
+       WHERE p.student_id = e.student_id
+         AND p.course_id = c.id
+         AND p.is_completed = true
+     ) lp ON TRUE
+     WHERE e.student_id = $1
+       AND e.status = 'active'
+       AND e.delivery_type = 'RECORDED_SELF_PACED'
+     ORDER BY e.enrolled_at DESC
+     LIMIT 100;`,
+    [studentId]
+  );
 
-  const results = [];
-  for (const enr of enrollments.filter((e) => e.deliveryType === 'RECORDED_SELF_PACED')) {
-    const course = allCourses.find((c) => c.id === enr.courseId);
-    if (!course) continue;
-    const progress = await pgGetCourseProgress(studentId, course.id);
-    const sections = await pgGetSectionsByCourseId(course.id);
-    const lessons = await pgGetLessonsByCourseId(course.id);
-    const completedProgress = await query<any>(
-      "SELECT COUNT(*)::int as count FROM lesson_progress WHERE student_id = $1 AND course_id = $2 AND is_completed = true;",
-      [studentId, course.id]
-    );
-    const completedLessons = Number(completedProgress[0]?.count || 0);
-    const totalLessons = lessons.length;
-    const completionPercentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  return rows.map((r) => {
+    const sectionsCount = Number(r.sections_count || 0);
+    const totalLessons = Number(r.lessons_count || 0);
+    const completedLessons = Number(r.completed_lessons || 0);
+    const completionPercentage =
+      totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
-    results.push({
-      enrollment: enr,
-      course,
-      progress,
-      sectionsCount: sections.length,
-      lessonsCount: lessons.length,
+    return {
+      enrollment: rowToEnrollment(r.enrollment_row),
+      course: rowToCourse(r.course_row),
+      progress: r.progress_row ? rowToCourseProgress(r.progress_row) : undefined,
+      sectionsCount,
+      lessonsCount: totalLessons,
       totalLessons,
       completedLessons,
       completionPercentage,
-    });
-  }
-  return results;
+    };
+  });
 }
 
 export function rowToAuditLog(r: any): AuditLog {
@@ -2302,21 +2360,14 @@ export async function pgRefundOrder(
       );
     }
 
-    if (row.coupon_code && row.status === 'completed') {
-      await client.query(
-        `UPDATE public.coupons
-         SET usage_count = GREATEST(0, usage_count - 1), updated_at = NOW()
-         WHERE UPPER(code) = UPPER($1);`,
-        [row.coupon_code]
-      );
-    }
-
+    let insertedRefundId: string | null = null;
     if (paymentRes.rows.length > 0 && adminUserId) {
+      insertedRefundId = `ref_${orderId}_${Date.now()}`;
       await client.query(
         `INSERT INTO refunds (id, order_id, payment_id, amount, reason, processed_by_admin_id, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, NOW());`,
         [
-          `ref_${orderId}_${Date.now()}`,
+          insertedRefundId,
           orderId,
           paymentRes.rows[0].id,
           totalAmount,
@@ -2324,6 +2375,25 @@ export async function pgRefundOrder(
           adminUserId,
         ]
       );
+    }
+
+    if (row.coupon_code && row.status === 'completed') {
+      const cumRes = await client.query<{ sum_refunded: string }>(
+        `SELECT COALESCE(SUM(amount), 0)::text AS sum_refunded FROM public.refunds WHERE order_id = $1`,
+        [orderId]
+      );
+      const capturedAmt =
+        paymentRes.rows[0]?.amount !== undefined
+          ? Number(paymentRes.rows[0].amount)
+          : totalAmount;
+      await restoreCouponOnRefund(client, {
+        orderId,
+        couponCode: row.coupon_code,
+        refundId: insertedRefundId,
+        cumulativeRefundedAmount: Number(cumRes.rows[0]?.sum_refunded || totalAmount),
+        capturedPaymentAmount: capturedAmt,
+        isConfirmedFullRefund: totalAmount >= capturedAmt - 0.01,
+      });
     }
 
     if (adminUserId) {

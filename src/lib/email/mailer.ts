@@ -333,17 +333,22 @@ export async function sendPaymentConfirmationEmail(params: {
   toEmail: string;
   recipientName: string;
   orderNumber: string;
+  orderId?: string;
   amountInr: number;
   courseTitles: string[];
 }): Promise<SendMailResult> {
   const baseUrl = getAppBaseUrl();
   if (!baseUrl) return { sent: false, configured: false, errorCode: 'APP_URL_MISSING' };
+  const receiptUrl = params.orderId
+    ? `${baseUrl}/api/learning/orders/${encodeURIComponent(params.orderId)}/receipt`
+    : `${baseUrl}/learning/orders`;
   const tpl = buildPaymentConfirmationTemplate({
     recipientName: params.recipientName,
     orderNumber: params.orderNumber,
     amountInr: params.amountInr,
     courseTitles: params.courseTitles,
     portalUrl: `${baseUrl}/learning/my-courses`,
+    receiptUrl,
   });
   return await sendTransactionalEmail({
     category: 'payment_confirmation',

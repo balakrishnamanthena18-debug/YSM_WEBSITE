@@ -18,7 +18,7 @@ export function CourseEnquiryCTA({ course }: CourseEnquiryCTAProps) {
     <section className="bg-[#073649] text-white py-16 sm:py-20 lg:py-24 border-t border-[#1A3D3C]">
       <Container className="text-center max-w-3xl">
         {/* Eyebrow */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-[#38BDF8] border border-white/15 mb-5">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-[#7DD3FC] border border-white/15 mb-5">
           <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5B7]" />
           <span className="tracking-wider uppercase font-mono font-bold">ADMISSIONS OPEN</span>
         </div>

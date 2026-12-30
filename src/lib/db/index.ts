@@ -1468,8 +1468,8 @@ export async function createOrder(
     throw new Error('Cannot create an order with an empty cart.');
   }
 
-  const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  const orderNumber = `YSM-ORD-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+  const orderId = `ord_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+  const orderNumber = `YSM-ORD-${new Date().getFullYear()}-${crypto.randomInt(100000, 1000000)}`;
 
   let subtotal = 0;
   let total = 0;
@@ -1827,8 +1827,8 @@ export async function issueCertificate(studentId: string, courseId: string): Pro
   if (!user || !course) throw new Error('Student or Course not found for certificate issuance.');
 
   const certYear = new Date().getFullYear();
-  const certNumber = `YSM-CERT-${certYear}-${Math.floor(100000 + Math.random() * 900000)}`;
-  const verificationCode = `V-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+  const certNumber = `YSM-CERT-${certYear}-${crypto.randomInt(100000, 1000000)}`;
+  const verificationCode = `V-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
   const cert: Certificate = {
     id: `cert_${Date.now()}`,

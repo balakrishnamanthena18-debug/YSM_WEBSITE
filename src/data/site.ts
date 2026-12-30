@@ -65,7 +65,7 @@ export const siteConfig: SiteConfig = {
     softColor: '#F5FAF9',
     identityDescription: 'Turquoise, deep teal, editorial obsidian slate, and crisp white.',
     logo: {
-      brandLogo: '/images/logo/ysm-brand-logo.png',
+      brandLogo: '/images/logo/ysm-brand-logo.webp',
       svg: '/images/logo/ysm-logo.svg',
       original: '/images/logo/ysm-logo-original.png',
       trimmed: '/images/logo/ysm-logo-trimmed.png',

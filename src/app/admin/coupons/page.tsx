@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
 import { getAllCoupons, getOrdersSummary } from '@/lib/db';
 import { CouponsManagementView } from '@/components/admin/CouponsManagementView';
+import { CouponPolicyPanel } from '@/components/admin/CouponPolicyPanel';
+import { getCouponReservationAnalytics } from '@/lib/admin/payment-reconciliation';
 
 export const metadata = {
   title: 'Coupons & Discounts | YSM Admin LMS',
@@ -17,7 +19,11 @@ export default async function AdminCouponsPage() {
     redirect('/admin/courses');
   }
 
-  const [coupons, ordersSummary] = await Promise.all([getAllCoupons(), getOrdersSummary()]);
+  const [coupons, ordersSummary, analytics] = await Promise.all([
+    getAllCoupons(),
+    getOrdersSummary(),
+    getCouponReservationAnalytics(),
+  ]);
 
   return (
     <div className="p-6 sm:p-8 space-y-6">
@@ -45,6 +51,12 @@ export default async function AdminCouponsPage() {
           totalDiscountGiven: ordersSummary.totalCouponDiscount,
           couponOrdersCount: ordersSummary.couponOrdersCount,
         }}
+      />
+
+      <CouponPolicyPanel
+        migrationApplied={analytics.migrationApplied}
+        policies={analytics.policies}
+        history={analytics.history}
       />
     </div>
   );

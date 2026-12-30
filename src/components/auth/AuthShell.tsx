@@ -16,7 +16,7 @@ interface AuthShellProps {
  */
 export function AuthShell({ title, subtitle, badge, children }: AuthShellProps) {
   return (
-    <div className="min-h-screen bg-[#F2F8FA] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#F2F8FA] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-[440px]">
         {/* Brand Header */}
         <div className="text-center mb-7">
@@ -26,7 +26,7 @@ export function AuthShell({ title, subtitle, badge, children }: AuthShellProps) 
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/logo/ysm-brand-logo.png"
+              src="/images/logo/ysm-brand-logo.webp"
               alt="YSM Infotech"
               className="h-11 w-auto mx-auto object-contain"
             />
@@ -72,6 +72,6 @@ export function AuthShell({ title, subtitle, badge, children }: AuthShellProps) 
           </span>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

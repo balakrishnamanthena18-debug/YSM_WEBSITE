@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AuthShell } from '@/components/auth/AuthShell';
 import {
   requestPasswordResetAction,
   resetPasswordWithOtpAction,
@@ -206,328 +207,238 @@ export function ForgotPasswordView() {
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
 
   return (
-    <div className="min-h-screen bg-white grid grid-cols-1 lg:grid-cols-12">
-      {/* Left Enterprise Brand & Security Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 bg-[#082734] text-white px-12 py-12 flex-col justify-between border-r border-[#1E3A5F]">
-        <div>
-          <Link
-            href="/"
-            className="inline-flex items-center bg-white rounded-lg px-3.5 py-2 shadow-xs"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/logo/ysm-brand-logo.png"
-              alt="YSM Infotech"
-              className="h-8 w-auto object-contain"
-            />
-          </Link>
-
-          <div className="mt-12 max-w-sm">
-            <p className="text-sm font-medium text-[#93C5FD]">
-              YSM Infotech Learning Management System
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white leading-snug">
-              Enterprise account protection
-            </h2>
-            <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-              Password recovery uses single-use verification codes and automatic session revocation to protect your learning and administrative access.
-            </p>
-          </div>
-
-          <div className="mt-10 max-w-sm border-t border-white/15 pt-8 space-y-5">
-            <div className="flex items-baseline gap-3">
-              <span
-                className={`text-xs font-semibold w-5 shrink-0 ${
-                  step === 'request' ? 'text-white' : 'text-[#93C5FD]'
-                }`}
-              >
-                01
-              </span>
-              <div>
-                <div className="text-sm font-medium text-white">
-                  Identify your account
-                </div>
-                <div className="text-xs text-slate-300 mt-0.5">
-                  Request a single-use code to your registered email.
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-baseline gap-3">
-              <span
-                className={`text-xs font-semibold w-5 shrink-0 ${
-                  step === 'verify' ? 'text-white' : 'text-slate-400'
-                }`}
-              >
-                02
-              </span>
-              <div>
-                <div
-                  className={`text-sm font-medium ${
-                    step === 'verify' ? 'text-white' : 'text-slate-300'
-                  }`}
-                >
-                  Verify your identity
-                </div>
-                <div className="text-xs text-slate-400 mt-0.5">
-                  Confirm the six-digit code and set a new password.
-                </div>
-              </div>
-            </div>
-          </div>
+    <AuthShell
+      badge={step === 'request' ? 'Account Recovery · Step 1 of 2' : 'Account Recovery · Step 2 of 2'}
+      title={step === 'request' ? 'Reset your password' : 'Verify your identity'}
+      subtitle={
+        step === 'request'
+          ? 'Enter your registered email address to receive a single-use six-digit verification code.'
+          : 'A verification code has been sent to the email address below if an active account exists.'
+      }
+    >
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 px-3.5 py-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed"
+        >
+          {error}
         </div>
+      )}
 
-        <div className="max-w-sm border-t border-white/15 pt-6 text-xs text-slate-300 leading-relaxed space-y-2">
-          <p>Verification codes expire after 10 minutes and cannot be reused.</p>
-          <p>Updating your password immediately invalidates all prior active sessions.</p>
+      {infoMessage && step === 'verify' && !error && (
+        <div className="mb-5 px-3.5 py-3 rounded-xl bg-[#E6F4F8] border border-[#D7E7ED] text-xs text-[#082734] leading-relaxed">
+          {infoMessage}
         </div>
-      </aside>
+      )}
 
-      {/* Right Recovery Form Panel */}
-      <main className="lg:col-span-7 flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-16 bg-white">
-        <div className="w-full max-w-[400px] mx-auto">
-          {/* Mobile Brand Header */}
-          <div className="lg:hidden mb-8">
-            <Link href="/" className="inline-block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo/ysm-brand-logo.png"
-                alt="YSM Infotech"
-                className="h-9 w-auto object-contain"
-              />
-            </Link>
-          </div>
-
-          <div className="mb-7">
-            <p className="text-xs font-semibold text-[#094860] mb-1.5">
-              {step === 'request' ? 'Step 1 of 2' : 'Step 2 of 2'}
-            </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#082734]">
-              {step === 'request' ? 'Account recovery' : 'Verify your identity'}
-            </h1>
-            <p className="text-sm text-[#475569] mt-2 leading-relaxed">
-              {step === 'request'
-                ? 'Enter the email address associated with your YSM Infotech account to receive a verification code.'
-                : 'A verification code has been sent to the registered email address below if an active account exists.'}
-            </p>
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="mb-5 px-3.5 py-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed"
+      {step === 'request' ? (
+        <form onSubmit={handleRequestSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="email"
+              className="block text-xs font-semibold text-[#082734] mb-1.5"
             >
-              {error}
-            </div>
-          )}
+              Work or registered email address
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@company.com"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] bg-white text-sm text-[#082734] placeholder:text-[#647E87] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]/30 focus:border-[#094860] transition-colors"
+            />
+          </div>
 
-          {infoMessage && step === 'verify' && !error && (
-            <div className="mb-5 px-3.5 py-3 rounded-lg bg-[#F3F6FA] border border-[#E2E8F0] text-xs text-[#082734] leading-relaxed">
-              {infoMessage}
-            </div>
-          )}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
+          >
+            {loading ? 'Sending verification code...' : 'Send Verification Code'}
+          </button>
 
-          {step === 'request' ? (
-            <form onSubmit={handleRequestSubmit} className="space-y-5">
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-[#082734] mb-1.5"
-                >
-                  Work or registered email address
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#082734] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#094860] focus:border-[#094860] transition-colors"
-                />
-              </div>
+          <p className="text-[11px] text-[#556D76] leading-relaxed pt-1">
+            Codes expire after 10 minutes, cannot be reused, and updating your password immediately signs out all prior active sessions.
+          </p>
+        </form>
+      ) : (
+        <form onSubmit={handleVerifySubmit} className="space-y-4">
+          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] text-xs">
+            <span className="truncate font-medium text-[#082734]">{email}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setStep('request');
+                setError(null);
+                setInfoMessage(null);
+              }}
+              className="font-semibold text-[#094860] hover:underline shrink-0 cursor-pointer"
+            >
+              Change
+            </button>
+          </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full h-11 px-4 rounded-lg font-semibold text-sm bg-[#082734] text-white hover:bg-[#094860] transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <label className="text-xs font-semibold text-[#082734]">
+                Six-digit verification code
+              </label>
+              <span
+                className={`text-xs font-medium tabular-nums ${
+                  expiryRemaining > 0 ? 'text-[#4C6670]' : 'text-red-600'
+                }`}
               >
-                {loading ? 'Sending verification code...' : 'Continue securely'}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifySubmit} className="space-y-5">
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-[#F3F6FA] border border-[#E2E8F0] text-xs">
-                <span className="truncate font-medium text-[#082734]">{email}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep('request');
-                    setError(null);
-                    setInfoMessage(null);
+                {expiryRemaining > 0
+                  ? `Expires in ${formatCountdown(expiryRemaining)}`
+                  : 'Code expired'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-6 gap-2">
+              {digits.map((digit, idx) => (
+                <input
+                  key={idx}
+                  ref={(el) => {
+                    inputRefs.current[idx] = el;
                   }}
-                  className="font-semibold text-[#094860] hover:underline shrink-0 cursor-pointer"
-                >
-                  Change
-                </button>
-              </div>
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                  maxLength={1}
+                  aria-label={`Verification code digit ${idx + 1}`}
+                  value={digit}
+                  onChange={(e) => handleDigitChange(idx, e.target.value)}
+                  onKeyDown={(e) => handleDigitKeyDown(idx, e)}
+                  onPaste={handleOtpPaste}
+                  className={`w-full h-12 text-center text-lg font-semibold tabular-nums text-[#082734] rounded-xl border transition-colors focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]/30 focus:border-[#094860] ${
+                    digit
+                      ? 'bg-white border-[#094860]'
+                      : 'bg-[#F2F8FA] border-[#D7E7ED]'
+                  }`}
+                />
+              ))}
+            </div>
 
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <label className="text-sm font-medium text-[#082734]">
-                    Six-digit verification code
-                  </label>
-                  <span
-                    className={`text-xs font-medium tabular-nums ${
-                      expiryRemaining > 0 ? 'text-[#475569]' : 'text-red-600'
-                    }`}
-                  >
-                    {expiryRemaining > 0
-                      ? `Expires in ${formatCountdown(expiryRemaining)}`
-                      : 'Code expired'}
-                  </span>
-                </div>
+            <div className="mt-2.5 flex items-center justify-between text-xs">
+              <span className="text-[#4C6670]">Didn&apos;t receive a code?</span>
+              <button
+                type="button"
+                disabled={resendCooldown > 0 || resending}
+                onClick={() => sendOtpRequest(true)}
+                className="font-semibold text-[#094860] hover:underline disabled:text-[#647E87] disabled:no-underline cursor-pointer whitespace-nowrap"
+              >
+                {resending
+                  ? 'Resending...'
+                  : resendCooldown > 0
+                  ? `Resend in ${resendCooldown}s`
+                  : 'Resend code'}
+              </button>
+            </div>
+          </div>
 
-                <div className="grid grid-cols-6 gap-2">
-                  {digits.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        inputRefs.current[idx] = el;
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete={idx === 0 ? 'one-time-code' : 'off'}
-                      maxLength={1}
-                      aria-label={`Verification code digit ${idx + 1}`}
-                      value={digit}
-                      onChange={(e) => handleDigitChange(idx, e.target.value)}
-                      onKeyDown={(e) => handleDigitKeyDown(idx, e)}
-                      onPaste={handleOtpPaste}
-                      className={`w-full h-12 text-center text-lg font-semibold tabular-nums text-[#082734] rounded-lg border transition-colors focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#094860] focus:border-[#094860] ${
-                        digit
-                          ? 'bg-white border-[#094860]'
-                          : 'bg-[#F8FAFC] border-slate-300'
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="new-password"
+                className="block text-xs font-semibold text-[#082734]"
+              >
+                New password
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="text-[11px] font-semibold text-[#094860] hover:underline cursor-pointer"
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            <input
+              id="new-password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimum 8 characters"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] bg-white text-sm text-[#082734] placeholder:text-[#647E87] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]/30 focus:border-[#094860] transition-colors"
+            />
+
+            {password.length > 0 && (
+              <div className="mt-2">
+                <div className="grid grid-cols-4 gap-1.5 h-1">
+                  {[1, 2, 3, 4].map((lvl) => (
+                    <div
+                      key={lvl}
+                      className={`rounded-full ${
+                        strength.score >= lvl ? strength.color : 'bg-[#E3EEF2]'
                       }`}
                     />
                   ))}
                 </div>
-
-                <div className="mt-2.5 flex items-center justify-between text-xs">
-                  <span className="text-[#475569]">Didn&apos;t receive a code?</span>
-                  <button
-                    type="button"
-                    disabled={resendCooldown > 0 || resending}
-                    onClick={() => sendOtpRequest(true)}
-                    className="font-semibold text-[#094860] hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer whitespace-nowrap"
-                  >
-                    {resending
-                      ? 'Resending...'
-                      : resendCooldown > 0
-                      ? `Resend in ${resendCooldown}s`
-                      : 'Resend code'}
-                  </button>
-                </div>
+                <span className="text-xs text-[#4C6670] mt-1.5 block">
+                  Password strength:{' '}
+                  <span className="font-semibold text-[#082734]">{strength.label}</span>
+                </span>
               </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label
-                    htmlFor="new-password"
-                    className="block text-sm font-medium text-[#082734]"
-                  >
-                    New password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="text-xs font-medium text-[#094860] hover:underline cursor-pointer"
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-                <input
-                  id="new-password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#082734] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#094860] focus:border-[#094860] transition-colors"
-                />
-
-                {password.length > 0 && (
-                  <div className="mt-2">
-                    <div className="grid grid-cols-4 gap-1.5 h-1">
-                      {[1, 2, 3, 4].map((lvl) => (
-                        <div
-                          key={lvl}
-                          className={`rounded-full ${
-                            strength.score >= lvl ? strength.color : 'bg-slate-200'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-xs text-[#475569] mt-1.5 block">
-                      Password strength: <span className="font-medium text-[#082734]">{strength.label}</span>
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="confirm-password"
-                  className="block text-sm font-medium text-[#082734] mb-1.5"
-                >
-                  Confirm new password
-                </label>
-                <input
-                  id="confirm-password"
-                  name="confirmPassword"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter new password"
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#082734] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#094860] focus:border-[#094860] transition-colors"
-                />
-                {confirmPassword.length > 0 && (
-                  <span
-                    className={`text-xs mt-1.5 block ${
-                      passwordsMatch ? 'text-emerald-700' : 'text-red-600'
-                    }`}
-                  >
-                    {passwordsMatch ? 'Passwords match' : 'Passwords do not match'}
-                  </span>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading || expiryRemaining === 0}
-                className="w-full h-11 px-4 rounded-lg font-semibold text-sm bg-[#082734] text-white hover:bg-[#094860] transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
-              >
-                {loading ? 'Updating password...' : 'Update password'}
-              </button>
-            </form>
-          )}
-
-          <div className="mt-8 pt-6 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#475569]">
-            <span>Remembered your password?</span>
-            <Link href="/login" className="font-semibold text-[#094860] hover:underline whitespace-nowrap">
-              Return to sign in
-            </Link>
+            )}
           </div>
-        </div>
-      </main>
-    </div>
+
+          <div>
+            <label
+              htmlFor="confirm-password"
+              className="block text-xs font-semibold text-[#082734] mb-1.5"
+            >
+              Confirm new password
+            </label>
+            <input
+              id="confirm-password"
+              name="confirmPassword"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Re-enter new password"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D7E7ED] bg-white text-sm text-[#082734] placeholder:text-[#647E87] focus:outline-hidden focus:ring-2 focus:ring-[#0EA5B7]/30 focus:border-[#094860] transition-colors"
+            />
+            {confirmPassword.length > 0 && (
+              <span
+                className={`text-xs mt-1.5 block ${
+                  passwordsMatch ? 'text-emerald-700' : 'text-red-600'
+                }`}
+              >
+                {passwordsMatch ? 'Passwords match' : 'Passwords do not match'}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || expiryRemaining === 0}
+            className="w-full h-11 px-4 rounded-xl font-semibold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
+          >
+            {loading ? 'Updating password...' : 'Update Password'}
+          </button>
+
+          <p className="text-[11px] text-[#556D76] leading-relaxed pt-1">
+            Updating your password immediately invalidates all prior active sessions.
+          </p>
+        </form>
+      )}
+
+      <div className="mt-6 pt-5 border-t border-[#D7E7ED] flex items-center justify-between text-xs text-[#4C6670]">
+        <span>Remembered your password?</span>
+        <Link href="/login" className="font-semibold text-[#094860] hover:underline whitespace-nowrap">
+          Return to sign in
+        </Link>
+      </div>
+    </AuthShell>
   );
 }

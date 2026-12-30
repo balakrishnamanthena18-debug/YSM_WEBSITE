@@ -80,7 +80,7 @@ export function CourseHero({ course }: CourseHeroProps) {
     trainingMode: isLiveCourse ? 'Instructor-Led Live & Practical Labs' : 'Recorded Self-Paced Video & Labs',
     price: pricing.price,
     discountPrice: pricing.discountPrice,
-    thumbnailUrl: '/images/courses/python-workspace.png',
+    thumbnailUrl: '/images/courses/python-workspace.webp',
     bannerUrl: '/images/hero/Modern Open-Plan Office with City Views.png',
     rating: parseFloat(course.rating) || 4.8,
     reviewsCount: 42,
@@ -256,7 +256,7 @@ export function CourseHero({ course }: CourseHeroProps) {
               {/* Natural Full-Width Architectural Photograph */}
               <div className="relative aspect-[16/11] w-full bg-[#082734]">
                 <Image
-                  src="/images/courses/python-workspace.png"
+                  src="/images/courses/python-workspace.webp"
                   alt="Senior software engineer programming in Python with data science tools in modern development laboratory"
                   fill
                   sizes="(max-width: 768px) 100vw, 520px"
@@ -286,7 +286,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                       <span className="text-2xl font-bold text-white">
                         ₹{pricing.discountPrice.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-xs text-white/40 line-through">
+                      <span className="text-xs text-white/65 line-through">
                         ₹{pricing.price.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -377,7 +377,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     <span className="font-semibold text-[11.5px]">Admissions Open for Live Batches</span>
                   </div>
-                  <span className="text-white/40 text-[11px] font-mono">Weekend &amp; Weekday</span>
+                  <span className="text-white/65 text-[11px] font-mono">Weekend &amp; Weekday</span>
                 </div>
               </div>
             </div>

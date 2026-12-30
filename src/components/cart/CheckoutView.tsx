@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
@@ -41,13 +41,29 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
-export function CheckoutView({ authenticatedUser }: { authenticatedUser: AuthenticatedUserProps }) {
+interface PaymentModeStatusProps {
+  mode: 'test' | 'live';
+  allowLivePayments: boolean;
+  paymentsEnabled: boolean;
+  reason?: string;
+}
+
+export function CheckoutView({
+  authenticatedUser,
+  paymentStatus,
+}: {
+  authenticatedUser: AuthenticatedUserProps;
+  paymentStatus?: PaymentModeStatusProps;
+}) {
   const router = useRouter();
   const { cart, cartTotal, clearCart } = useCart();
+  const paymentsEnabled = paymentStatus?.paymentsEnabled ?? true;
+  const effectiveMode = paymentStatus?.mode ?? 'test';
 
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<{
     orderId: string;
@@ -84,11 +100,22 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!paymentsEnabled) {
+      setError(
+        paymentStatus?.reason ||
+          'LIVE MODE PREPARED — PAYMENTS DISABLED. Payment creation is currently disabled in this environment.'
+      );
+      return;
+    }
+    if (submittingRef.current || loading) {
+      return;
+    }
     if (cart.length === 0) {
       setError('Your cart is empty.');
       return;
     }
 
+    submittingRef.current = true;
     setLoading(true);
     setError(null);
     setStatusNotice(null);
@@ -209,6 +236,7 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
     } catch {
       setError('An error occurred during checkout processing.');
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
@@ -246,12 +274,35 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
         <div className="max-w-5xl mx-auto">
           <div className="mb-8">
             <span className="font-mono text-xs uppercase tracking-wider text-[#094860] font-bold block mb-1">
-              SECURE RAZORPAY TEST MODE CHECKOUT
+              {effectiveMode === 'live'
+                ? paymentsEnabled
+                  ? 'SECURE RAZORPAY LIVE CHECKOUT'
+                  : 'LIVE MODE PREPARED — PAYMENTS DISABLED'
+                : paymentsEnabled
+                ? 'SECURE RAZORPAY TEST MODE CHECKOUT'
+                : 'PAYMENT CONFIGURATION REQUIRED'}
             </span>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#082734]">
               Complete Your Enrollment
             </h1>
           </div>
+
+          {!paymentsEnabled && (
+            <div
+              role="status"
+              className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950 leading-relaxed"
+            >
+              <p className="font-bold text-amber-900">
+                {effectiveMode === 'live'
+                  ? 'LIVE MODE PREPARED — PAYMENTS DISABLED'
+                  : 'Checkout Payments Temporarily Disabled'}
+              </p>
+              <p className="mt-1">
+                {paymentStatus?.reason ||
+                  'Real payment creation is currently disabled in this environment.'}
+              </p>
+            </div>
+          )}
 
           {statusNotice && (
             <div
@@ -311,11 +362,15 @@ export function CheckoutView({ authenticatedUser }: { authenticatedUser: Authent
 
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors cursor-pointer disabled:opacity-50"
+                  disabled={loading || !paymentsEnabled}
+                  className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading
                     ? 'Preparing Order & Gateway...'
+                    : !paymentsEnabled
+                    ? effectiveMode === 'live'
+                      ? 'Live Payments Disabled'
+                      : 'Payments Unavailable'
                     : `Pay ₹${finalPayable.toLocaleString('en-IN')} with Razorpay`}
                 </button>
               </form>

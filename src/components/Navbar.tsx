@@ -108,7 +108,7 @@ export function Navbar() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo/ysm-brand-logo.png"
+                src="/images/logo/ysm-brand-logo.webp"
                 alt="YSM Infotech — ISO 9001:2015 Certified"
                 className="h-9 sm:h-10 md:h-11 w-auto object-contain select-none pointer-events-none"
               />

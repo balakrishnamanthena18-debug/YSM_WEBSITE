@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import { TechMarquee } from './TechMarquee';
@@ -14,20 +12,21 @@ export function Hero() {
       <div className="relative w-full flex-1 min-h-[480px] lg:min-h-0 flex items-stretch overflow-hidden bg-[#094860]">
         {/* Centered Full-Height Photographic Stage */}
         <div className="ysm-hero-stage relative flex-1 w-full mx-auto flex items-center">
-          {/* Mobile / Tablet Background Image (< 1024px) */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/hero/Data Engineering Online Learning Setup.png"
-            alt="YSM Infotech student attending a live Data Engineer online training session"
-            className="lg:hidden absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
-          />
-          {/* Desktop Background Image (>= 1024px) */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/hero/Data Engineering Online Learning Desk (1).png"
-            alt="YSM Infotech student attending a live Data Engineer online training session"
-            className="hidden lg:block absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none"
-          />
+          {/* Responsive Hero Background Image — downloads only the active breakpoint variant */}
+          <picture className="absolute inset-0 block w-full h-full pointer-events-none select-none">
+            <source
+              media="(min-width: 1024px)"
+              srcSet="/images/hero/data-engineering-online-learning-desk.webp"
+              type="image/webp"
+            />
+            <img
+              src="/images/hero/data-engineering-online-learning-setup.webp"
+              alt="YSM Infotech student attending a live Data Engineer online training session"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center lg:object-contain lg:object-right select-none pointer-events-none"
+            />
+          </picture>
 
           {/* Subtle right-edge fade when stage is narrower than ultrawide/4K viewport */}
           <div

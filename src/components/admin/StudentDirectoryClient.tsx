@@ -3,7 +3,24 @@
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { GrantEnrollmentModal } from '@/components/admin/GrantEnrollmentModal';
+import dynamic from 'next/dynamic';
+
+const GrantEnrollmentModal = dynamic(
+  () =>
+    import('@/components/admin/GrantEnrollmentModal').then(
+      (mod) => mod.GrantEnrollmentModal
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl border border-[#E3ECEA] px-6 py-4 text-sm font-semibold text-[#071B1C]">
+          Loading enrollment dialog…
+        </div>
+      </div>
+    ),
+  }
+);
 import type {
   GrantEnrollmentBatchOption,
   GrantEnrollmentCourseOption,
@@ -560,16 +577,18 @@ export function StudentDirectoryClient({
       </div>
 
       {/* Single Grant Enrollment Modal */}
-      <GrantEnrollmentModal
-        open={grantModalOpen}
-        onClose={() => setGrantModalOpen(false)}
-        courses={modalCourses}
-        batches={enrollmentBatches || []}
-        onSuccess={(msg) => {
-          setFeedback({ type: 'ok', text: msg });
-          router.refresh();
-        }}
-      />
+      {grantModalOpen && (
+        <GrantEnrollmentModal
+          open={grantModalOpen}
+          onClose={() => setGrantModalOpen(false)}
+          courses={modalCourses}
+          batches={enrollmentBatches || []}
+          onSuccess={(msg) => {
+            setFeedback({ type: 'ok', text: msg });
+            router.refresh();
+          }}
+        />
+      )}
     </div>
   );
 }

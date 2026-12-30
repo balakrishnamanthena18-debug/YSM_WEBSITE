@@ -7,6 +7,10 @@ import {
   getRazorpayConfig,
   verifyRazorpayPaymentSignature,
 } from './razorpay';
+import {
+  consumeCouponReservationOnCapture,
+  reserveCouponForOrder,
+} from './coupon-reservations';
 
 function requirePool() {
   const pool = getPool();
@@ -255,6 +259,26 @@ export async function createIdempotentPendingOrder(params: {
       }
     }
 
+    if (quoted.couponCode) {
+      try {
+        await client.query('SAVEPOINT sp_reserve_coupon');
+        await reserveCouponForOrder(client, {
+          couponCode: quoted.couponCode,
+          orderId,
+          userId: params.userId,
+          discountAmount: quoted.couponDiscount,
+        });
+        await client.query('RELEASE SAVEPOINT sp_reserve_coupon');
+      } catch (err: unknown) {
+        await client.query('ROLLBACK TO SAVEPOINT sp_reserve_coupon');
+        const code =
+          typeof err === 'object' && err !== null && 'code' in err
+            ? String((err as { code?: unknown }).code)
+            : '';
+        if (code !== '42P01' && code !== '42703') throw err;
+      }
+    }
+
     for (const it of quoted.items) {
       try {
         await client.query(
@@ -385,9 +409,10 @@ export async function createPaymentAttemptForOrder(params: {
         [order.id]
       );
 
+      // If the caller explicitly supplied an idempotency key matching an ACTIVE reusable attempt, return it.
       if (params.idempotencyKey) {
         const sameKey = attemptsRes.rows.find((a) => a.idempotency_key === params.idempotencyKey);
-        if (sameKey && sameKey.razorpay_order_id) {
+        if (sameKey && sameKey.razorpay_order_id && sameKey.status === 'created') {
           existingAttemptResult = {
             success: true,
             attemptId: sameKey.id,
@@ -408,7 +433,11 @@ export async function createPaymentAttemptForOrder(params: {
           await client.query('RELEASE SAVEPOINT sp_att_check');
           return;
         }
-        if (latest.status === 'pending' || latest.status === 'authorized' || (latest.status === 'created' && !latest.razorpay_order_id)) {
+        if (
+          latest.status === 'pending' ||
+          latest.status === 'authorized' ||
+          (latest.status === 'created' && !latest.razorpay_order_id)
+        ) {
           existingAttemptResult = {
             success: false,
             uncertainState: true,
@@ -418,8 +447,32 @@ export async function createPaymentAttemptForOrder(params: {
           await client.query('RELEASE SAVEPOINT sp_att_check');
           return;
         }
+        // Reuse an already-created, open Razorpay order for the same order instead of creating duplicates.
+        if (latest.status === 'created' && latest.razorpay_order_id) {
+          existingAttemptResult = {
+            success: true,
+            attemptId: latest.id,
+            attemptNumber: latest.attempt_number,
+            razorpayOrderId: latest.razorpay_order_id,
+            razorpayKeyId: cfg.keyId,
+            amountPaise: Math.round(Number(order.total_amount) * 100),
+          };
+          await client.query('RELEASE SAVEPOINT sp_att_check');
+          return;
+        }
+        // Previous attempt is failed/cancelled: start a strictly new attempt with a fresh unique key.
         nextAttemptNumber = latest.attempt_number + 1;
       }
+
+      // Derive a per-attempt unique idempotency key inside the FOR UPDATE order lock so retrying
+      // after a failed attempt (including failed pre-gateway attempts with NULL razorpay_order_id)
+      // can never collide with payment_attempts_idempotency_key_key.
+      const baseAttemptKey = params.idempotencyKey?.trim()
+        ? `${params.idempotencyKey.trim()}_att${nextAttemptNumber}`
+        : `att_${order.id}_n${nextAttemptNumber}`;
+      const attemptIdempotencyKey = attemptsRes.rows.some((a) => a.idempotency_key === baseAttemptKey)
+        ? `${baseAttemptKey}_${crypto.randomBytes(6).toString('hex')}`
+        : baseAttemptKey;
 
       placeholderAttemptId = `att_${crypto.randomBytes(8).toString('hex')}`;
       await client.query(
@@ -431,7 +484,7 @@ export async function createPaymentAttemptForOrder(params: {
           order.id,
           order.user_id,
           nextAttemptNumber,
-          params.idempotencyKey || null,
+          attemptIdempotencyKey,
           Number(order.total_amount),
           order.currency,
         ]
@@ -596,7 +649,13 @@ export async function verifyAndFulfillPayment(params: {
     }
     const fetched = await fetchGatewayPayment({
       razorpayPaymentId: params.razorpayPaymentId,
-      configOverride: cfg ?? { keyId: 'rzp_test_override', keySecret: 'override', isTestMode: true },
+      configOverride: cfg ?? {
+        keyId: 'rzp_test_override',
+        keySecret: 'override',
+        isTestMode: true,
+        mode: 'test',
+        allowLivePayments: false,
+      },
       fetchImpl: params.fetchImpl,
     });
     if (!fetched.ok) {
@@ -758,15 +817,20 @@ export async function verifyAndFulfillPayment(params: {
     }
 
     if (lockedOrder.coupon_code) {
-      const coupUpd = await client.query(
-        `UPDATE public.coupons
-         SET usage_count = usage_count + 1, updated_at = NOW()
-         WHERE UPPER(code) = UPPER($1) AND (max_uses IS NULL OR usage_count < max_uses)
-         RETURNING id`,
-        [lockedOrder.coupon_code]
-      );
-      if (coupUpd.rows.length === 0) {
-        throw new Error(`Coupon ${lockedOrder.coupon_code} usage limit has been exhausted.`);
+      const consumeResult = await consumeCouponReservationOnCapture(client, {
+        orderId: lockedOrder.id,
+        couponCode: lockedOrder.coupon_code,
+        razorpayOrderId: params.razorpayOrderId || null,
+        razorpayPaymentId: params.razorpayPaymentId || null,
+      });
+      if (consumeResult.status === 'conflict_captured') {
+        // Persist captured payment & reconciliation exception for admin review; do NOT enroll automatically.
+        return {
+          success: false,
+          error:
+            consumeResult.conflictReason ||
+            'Payment captured after coupon reservation expired and capacity was exhausted. Flagged for admin reconciliation.',
+        };
       }
     }
 

@@ -21,6 +21,9 @@ export function verifyPassword(password: string, hash: string, salt: string): bo
   try {
     const derivedKey = crypto.scryptSync(password, salt, 64);
     const storedBuffer = Buffer.from(hash, 'hex');
+    if (derivedKey.length !== storedBuffer.length) {
+      return false;
+    }
     return crypto.timingSafeEqual(derivedKey, storedBuffer);
   } catch {
     return false;
@@ -76,7 +79,12 @@ export function verifySignedPayload<T = unknown>(token: string, secret: string):
     if (parts.length !== 2) return null;
     const [base64Payload, signature] = parts;
     const expectedSig = crypto.createHmac('sha256', secret).update(base64Payload).digest('base64url');
-    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) {
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length) {
+      return null;
+    }
+    if (!crypto.timingSafeEqual(sigBuf, expBuf)) {
       return null;
     }
     const jsonStr = Buffer.from(base64Payload, 'base64url').toString('utf8');

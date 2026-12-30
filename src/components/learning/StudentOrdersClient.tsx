@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 import {
@@ -65,6 +66,7 @@ export function StudentOrdersClient({
   const [isPending, startTransition] = useTransition();
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed' | 'failed' | 'refunded'>('all');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err' | 'warn'; text: string } | null>(null);
+  const [downloadingOrderId, setDownloadingOrderId] = useState<string | null>(null);
 
   // Support modal state
   const [supportOrder, setSupportOrder] = useState<OrderItemView | null>(null);
@@ -78,28 +80,42 @@ export function StudentOrdersClient({
     return o.status === filter;
   });
 
-  const handleDownloadReceipt = (o: OrderItemView) => {
-    const lines = [
-      'YSM INFOTECH LMS — OFFICIAL PAYMENT RECEIPT',
-      '==========================================',
-      `Order Reference : ${o.orderNumber}`,
-      `Student Name    : ${studentName}`,
-      `Student Email   : ${studentEmail}`,
-      `Program         : ${o.courseTitle}`,
-      `Base Amount     : INR ${o.baseAmount.toLocaleString('en-IN')}`,
-      `Discount        : INR ${o.discountAmount.toLocaleString('en-IN')}${o.couponCode ? ` (${o.couponCode})` : ''}`,
-      `Total Paid      : INR ${o.totalAmount.toLocaleString('en-IN')}`,
-      `Gateway Payment : ${o.razorpayPaymentId || 'Verified'}`,
-      `Status          : ${o.status.toUpperCase()}`,
-      `Date            : ${new Date(o.createdAt).toLocaleString('en-IN')}`,
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `receipt-${o.orderNumber}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleDownloadReceipt = async (o: OrderItemView) => {
+    if (downloadingOrderId) return;
+    setDownloadingOrderId(o.id);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/learning/orders/${encodeURIComponent(o.id)}/receipt`, {
+        method: 'GET',
+        credentials: 'same-origin',
+      });
+      if (!res.ok) {
+        let message = 'Unable to download receipt. Please try again.';
+        try {
+          const body = (await res.json()) as { error?: string };
+          if (body?.error) message = body.error;
+        } catch {
+          // ignore non-JSON error body
+        }
+        setFeedback({ type: 'err', text: message });
+        return;
+      }
+
+      const blob = await res.blob();
+      const safeOrderRef = (o.orderNumber || o.id).replace(/[^a-zA-Z0-9_-]/g, '');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `YSM-Infotech-Receipt-${safeOrderRef || 'order'}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setFeedback({ type: 'err', text: 'Network error while downloading your PDF receipt.' });
+    } finally {
+      setDownloadingOrderId(null);
+    }
   };
 
   const handleReconcile = (orderId: string) => {
@@ -318,13 +334,22 @@ export function StudentOrdersClient({
 
                       <div className="flex flex-wrap gap-2">
                         {o.status === 'completed' && (
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadReceipt(o)}
-                            className="px-3.5 py-2 rounded-lg bg-[#094860] text-white font-bold cursor-pointer"
-                          >
-                            Download Receipt
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              disabled={downloadingOrderId === o.id}
+                              onClick={() => handleDownloadReceipt(o)}
+                              className="px-3.5 py-2 rounded-lg bg-[#094860] hover:bg-[#073649] text-white font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                            >
+                              {downloadingOrderId === o.id ? 'Preparing PDF...' : 'Download Receipt'}
+                            </button>
+                            <Link
+                              href={`/checkout/success?orderId=${encodeURIComponent(o.id)}`}
+                              className="px-3.5 py-2 rounded-lg border border-[#D7E7ED] hover:border-[#094860] text-[#094860] font-semibold transition-colors"
+                            >
+                              View Details
+                            </Link>
+                          </>
                         )}
                         {o.status === 'pending' && (
                           <button

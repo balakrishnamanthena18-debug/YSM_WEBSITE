@@ -24,12 +24,13 @@ export default async function PublicVerifyPage({ searchParams }: VerifyPageProps
           <div className="text-center space-y-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/logo/ysm-brand-logo.png"
+              src="/images/logo/ysm-brand-logo.webp"
               alt="YSM Infotech"
-              className="h-10 w-auto mx-auto mb-3 object-contain"
+              className="h-11 w-auto mx-auto mb-3 object-contain"
             />
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#094860] block">
-              YSM INFOTECH CREDENTIAL VERIFICATION
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6F4F8] border border-[#094860]/20 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#094860]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#094860]" aria-hidden="true" />
+              Credential Verification
             </span>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#082734]">
               Verify Certificate Authenticity

@@ -5,6 +5,7 @@ import { requirePool } from '@/lib/db/postgres';
 import { processStorageCleanupQueue } from '@/lib/db/learning-workspace';
 import { sendAdminLifecycleAlertEmail } from '@/lib/email/mailer';
 import { processEmailOutboxBatch } from '@/lib/email/outbox';
+import { expireStaleCouponReservations } from '@/lib/payments/coupon-reservations';
 import {
   acquireMaintenanceLease,
   releaseMaintenanceLease,
@@ -191,19 +192,22 @@ async function runMaintenanceHandler(req: NextRequest) {
       }).catch(() => {});
     }
 
+    const expiredCouponReservations = await expireStaleCouponReservations(pool, BATCH_LIMIT);
+
     const durationMs = Date.now() - startedAt;
     console.info(
       JSON.stringify({
         event: 'CRON_MAINTENANCE_COMPLETE',
         actor: auth.actor,
         durationMs,
+        expiredCouponReservations,
         summary,
         timestamp: new Date().toISOString(),
       })
     );
 
     return NextResponse.json(
-      { success: true, durationMs, summary },
+      { success: true, durationMs, expiredCouponReservations, summary },
       { status: 200, headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err) {

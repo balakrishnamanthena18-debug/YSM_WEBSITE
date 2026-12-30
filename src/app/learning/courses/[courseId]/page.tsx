@@ -89,13 +89,18 @@ export default async function CourseLearningPage({ params, searchParams }: PageP
     );
   }
 
+  const isAssignedInstructor =
+    user.role === 'instructor' &&
+    (course.instructorId === user.id ||
+      (Array.isArray(course.instructorIds) && course.instructorIds.includes(user.id)));
+
   const [sections, userProgress, courseProgress, quizzesStatus, assignmentsStatus, courseResources, bookmarkedIds] = await Promise.all([
     getSectionsByCourseId(course.id),
     getLessonProgressByCourse(user.id, course.id),
     getCourseProgress(user.id, course.id),
     getCourseQuizzesStatus(course.id, user.id),
     getCourseAssignmentsStatus(course.id, user.id),
-    listCourseResources(course.id, user.role === 'admin' || user.role === 'instructor'),
+    listCourseResources(course.id, user.role === 'admin' || isAssignedInstructor),
     getCourseBookmarks(user.id, course.id),
   ]);
 

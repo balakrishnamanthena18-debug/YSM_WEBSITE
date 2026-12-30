@@ -60,17 +60,34 @@ export async function requireCourseOwnership(
 }
 
 /**
- * Verifies that the authenticated user owns an active, unexpired enrollment for a course.
- * Universal bypass for Admins and Instructors.
+ * Verifies that the authenticated user is authorized to access a course:
+ * - Admin: universal preview access.
+ * - Instructor: strictly assigned/owned courses via requireCourseOwnership()
+ *   (or an active personal enrollment).
+ * - Student: active, unexpired course enrollment required.
  */
 export async function requireActiveEnrollment(
   courseId: string
 ): Promise<{ user: User; enrollment?: Enrollment }> {
   const user = await requireAuth();
 
-  // Admin and instructors have universal learning preview access
-  if (user.role === 'admin' || user.role === 'instructor') {
+  if (user.role === 'admin') {
     return { user };
+  }
+
+  if (user.role === 'instructor') {
+    try {
+      await requireCourseOwnership(courseId);
+      return { user };
+    } catch {
+      // Allow fallback only if the instructor personally holds an active enrollment
+      const enrollment = await getEnrollment(user.id, courseId);
+      const isAuthorized = await hasCourseAccess(user.id, courseId);
+      if (isAuthorized && enrollment && enrollment.status === 'active') {
+        return { user, enrollment };
+      }
+      throw new Error('FORBIDDEN: Instructors may only access assigned or actively enrolled courses.');
+    }
   }
 
   const enrollment = await getEnrollment(user.id, courseId);

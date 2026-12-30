@@ -369,6 +369,7 @@ export function buildPaymentConfirmationTemplate(params: {
   amountInr: number;
   courseTitles: string[];
   portalUrl: string;
+  receiptUrl?: string;
   logoSrc?: string;
 }): EmailTemplateOutput {
   const name = params.recipientName?.trim() || 'Learner';
@@ -376,7 +377,7 @@ export function buildPaymentConfirmationTemplate(params: {
   const amountText = `INR ${Number(params.amountInr || 0).toLocaleString('en-IN')}`;
   const titles = (params.courseTitles || []).filter((t) => Boolean(t && t.trim()));
   const safeName = escapeHtml(name);
-  const subject = `Payment confirmed for order ${orderNumber}`.slice(0, 140);
+  const subject = 'Your YSM Infotech Enrollment is Confirmed!';
 
   const courseListHtml = titles.length
     ? `<div style="margin:18px 0 8px;font-size:13.5px;font-weight:600;color:#111817;">Enrolled programs</div>
@@ -385,16 +386,25 @@ export function buildPaymentConfirmationTemplate(params: {
        </ul>`
     : '';
 
+  const receiptLinkHtml = params.receiptUrl
+    ? `<p style="margin:0 0 16px;font-size:13.5px;line-height:1.55;color:#586765;">
+        <a href="${escapeHtml(sanitizeUrl(params.receiptUrl))}" target="_blank" style="color:#094860;font-weight:600;text-decoration:underline;">Download your PDF Payment Receipt</a>
+        (sign in required for your account security).
+      </p>`
+    : '';
+
   const bodyHtml = `
     <p style="margin:0 0 14px;color:#111817;">Hello ${safeName},</p>
-    <p style="margin:0 0 14px;">Thank you for your payment. Your transaction has been verified and your course access is now active.</p>
+    <p style="margin:0 0 14px;">Thank you for your payment. Your transaction has been verified and your course enrollment is now active.</p>
     ${renderKeyValueTable([
       { label: 'Order reference', value: orderNumber, mono: true },
       { label: 'Amount paid', value: amountText },
       { label: 'Payment status', value: 'Verified & completed' },
+      { label: 'Enrollment status', value: 'Active' },
     ])}
     ${courseListHtml}
-    ${renderPrimaryButton('Access my courses', params.portalUrl)}
+    ${renderPrimaryButton('Go to My Courses', params.portalUrl)}
+    ${receiptLinkHtml}
     ${renderNotice('Please retain your order reference for any future billing or support inquiries.')}
   `;
 
@@ -402,7 +412,7 @@ export function buildPaymentConfirmationTemplate(params: {
     title: subject,
     preheader: `Payment of ${amountText} confirmed for order ${orderNumber}.`,
     categoryLabel: 'Payment receipt',
-    heading: 'Payment receipt',
+    heading: 'Enrollment confirmed',
     bodyHtml,
     logoSrc: params.logoSrc,
   });
@@ -412,9 +422,10 @@ export function buildPaymentConfirmationTemplate(params: {
     '',
     `Hello ${name},`,
     '',
-    `Your payment of ${amountText} for order ${orderNumber} has been verified.`,
+    `Your payment of ${amountText} for order ${orderNumber} has been verified and your enrollment is active.`,
     titles.length ? `Programs: ${titles.join(', ')}` : '',
     `Access your courses: ${params.portalUrl}`,
+    params.receiptUrl ? `Download your PDF Payment Receipt (sign in required): ${params.receiptUrl}` : '',
     '',
     'Regards,',
     'YSM Infotech',

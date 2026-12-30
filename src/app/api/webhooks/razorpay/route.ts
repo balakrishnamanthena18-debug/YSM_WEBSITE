@@ -110,6 +110,7 @@ export async function POST(req: NextRequest) {
                 toEmail: order.studentEmail,
                 recipientName: order.studentName || 'Learner',
                 orderNumber: order.orderNumber,
+                orderId: order.id,
                 amountInr: order.totalAmount,
                 courseTitles: (order.items || []).map((i) => i.courseTitle),
               }).catch(() => {});

@@ -1,10 +1,146 @@
 import crypto from 'node:crypto';
 
+export type RazorpayMode = 'test' | 'live';
+
+export interface RazorpayModeStatus {
+  mode: RazorpayMode;
+  allowLivePayments: boolean;
+  keyPrefix: 'rzp_test' | 'rzp_live' | 'missing' | 'invalid';
+  keysMatch: boolean;
+  paymentsEnabled: boolean;
+  reason?: string;
+}
+
 export interface RazorpayConfig {
   keyId: string;
   keySecret: string;
   webhookSecret?: string;
   isTestMode: boolean;
+  mode: RazorpayMode;
+  allowLivePayments: boolean;
+}
+
+function classifyKeyPrefix(keyId: string): RazorpayModeStatus['keyPrefix'] {
+  if (!keyId) return 'missing';
+  if (keyId.startsWith('rzp_test_')) return 'rzp_test';
+  if (keyId.startsWith('rzp_live_')) return 'rzp_live';
+  return 'invalid';
+}
+
+export function getRazorpayModeStatus(env: NodeJS.ProcessEnv = process.env): RazorpayModeStatus {
+  const rawMode = (env.RAZORPAY_MODE || '').trim().toLowerCase();
+  const modeValid = rawMode === '' || rawMode === 'test' || rawMode === 'live';
+  const mode: RazorpayMode = rawMode === 'live' ? 'live' : 'test';
+  const allowLivePayments = (env.ALLOW_LIVE_PAYMENTS || '').trim().toLowerCase() === 'true';
+
+  const keyId = (env.RAZORPAY_KEY_ID || '').trim();
+  const publicKeyId = (env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (env.RAZORPAY_KEY_SECRET || '').trim();
+  const keyPrefix = classifyKeyPrefix(keyId);
+  const keysMatch = !publicKeyId || publicKeyId === keyId;
+
+  if (!modeValid) {
+    return {
+      mode: 'test',
+      allowLivePayments: false,
+      keyPrefix,
+      keysMatch,
+      paymentsEnabled: false,
+      reason: 'Invalid RAZORPAY_MODE value. Allowed values are "test" or "live".',
+    };
+  }
+
+  if (!keyId || !keySecret) {
+    return {
+      mode,
+      allowLivePayments,
+      keyPrefix,
+      keysMatch,
+      paymentsEnabled: false,
+      reason: 'Razorpay credentials are not configured in this environment.',
+    };
+  }
+
+  if (!keysMatch) {
+    return {
+      mode,
+      allowLivePayments,
+      keyPrefix,
+      keysMatch: false,
+      paymentsEnabled: false,
+      reason: 'Configuration mismatch: NEXT_PUBLIC_RAZORPAY_KEY_ID does not match RAZORPAY_KEY_ID.',
+    };
+  }
+
+  if (mode === 'test') {
+    if (keyPrefix === 'rzp_live') {
+      return {
+        mode,
+        allowLivePayments,
+        keyPrefix,
+        keysMatch,
+        paymentsEnabled: false,
+        reason: 'Blocked: Razorpay must remain in TEST MODE. Live credentials cannot be used when RAZORPAY_MODE=test.',
+      };
+    }
+    if (keyPrefix !== 'rzp_test') {
+      return {
+        mode,
+        allowLivePayments,
+        keyPrefix,
+        keysMatch,
+        paymentsEnabled: false,
+        reason: 'Invalid Razorpay key prefix for TEST mode.',
+      };
+    }
+    return {
+      mode: 'test',
+      allowLivePayments: false,
+      keyPrefix,
+      keysMatch,
+      paymentsEnabled: true,
+    };
+  }
+
+  // mode === 'live'
+  if (keyPrefix === 'rzp_test') {
+    return {
+      mode: 'live',
+      allowLivePayments,
+      keyPrefix,
+      keysMatch,
+      paymentsEnabled: false,
+      reason: 'Configuration mismatch: Test credentials (rzp_test_) cannot be used when RAZORPAY_MODE=live.',
+    };
+  }
+  if (keyPrefix !== 'rzp_live') {
+    return {
+      mode: 'live',
+      allowLivePayments,
+      keyPrefix,
+      keysMatch,
+      paymentsEnabled: false,
+      reason: 'Invalid Razorpay key prefix for LIVE mode.',
+    };
+  }
+  if (!allowLivePayments) {
+    return {
+      mode: 'live',
+      allowLivePayments: false,
+      keyPrefix,
+      keysMatch,
+      paymentsEnabled: false,
+      reason: 'LIVE MODE PREPARED — PAYMENTS DISABLED. Set ALLOW_LIVE_PAYMENTS=true to enable real charges.',
+    };
+  }
+
+  return {
+    mode: 'live',
+    allowLivePayments: true,
+    keyPrefix,
+    keysMatch,
+    paymentsEnabled: true,
+  };
 }
 
 export function getRazorpayConfig(): RazorpayConfig | null {
@@ -13,8 +149,16 @@ export function getRazorpayConfig(): RazorpayConfig | null {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || undefined;
   if (!keyId || !keySecret) return null;
 
+  const status = getRazorpayModeStatus();
   const isTestMode = keyId.startsWith('rzp_test_');
-  return { keyId, keySecret, webhookSecret, isTestMode };
+  return {
+    keyId,
+    keySecret,
+    webhookSecret,
+    isTestMode,
+    mode: status.mode,
+    allowLivePayments: status.allowLivePayments,
+  };
 }
 
 export function verifyRazorpayPaymentSignature(params: {
@@ -79,8 +223,30 @@ export async function createGatewayOrder(params: {
   if (!cfg) {
     return { ok: false, error: 'Razorpay credentials are not configured.' };
   }
+  if (!params.configOverride) {
+    const modeStatus = getRazorpayModeStatus();
+    if (!modeStatus.paymentsEnabled) {
+      return {
+        ok: false,
+        error: modeStatus.reason || 'Blocked: Razorpay must remain in TEST MODE.',
+      };
+    }
+  }
   if (!cfg.isTestMode) {
-    return { ok: false, error: 'Blocked: Razorpay must remain in TEST MODE.' };
+    if (cfg.mode !== 'live' || !cfg.allowLivePayments || !cfg.keyId.startsWith('rzp_live_')) {
+      return {
+        ok: false,
+        error:
+          cfg.mode === 'live'
+            ? 'LIVE MODE PREPARED — PAYMENTS DISABLED. Real payment creation is disabled in this environment.'
+            : 'Blocked: Razorpay must remain in TEST MODE.',
+      };
+    }
+  } else if (cfg.mode === 'live') {
+    return {
+      ok: false,
+      error: 'Configuration mismatch: Test credentials (rzp_test_) cannot be used when RAZORPAY_MODE=live.',
+    };
   }
 
   const amountPaise = Math.round(params.amountInr * 100);

@@ -1,20 +1,41 @@
 import React from 'react';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getSession } from '@/lib/auth/session';
+import { getPool } from '@/lib/db/postgres';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { Container } from '@/components/ui/Container';
-import { getOrderById } from '@/lib/db';
+import { PaymentSuccessView, type ActivatedCourseItem } from '@/components/checkout/PaymentSuccessView';
+import {
+  computeAuthoritativePricingSummary,
+  type HistoricalOrderItemInput,
+} from '@/lib/payments/pricing-summary';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Enrollment Confirmed | YSM Infotech',
-  description: 'Your payment has been verified and your course enrollment is active.',
+  description: 'Your payment verification status and activated course enrollment details.',
 };
 
 interface PageProps {
   searchParams: Promise<{ orderId?: string }>;
+}
+
+function formatIstFull(date: Date): string {
+  const d = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+  const t = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(date);
+  return `${d}, ${t} IST`;
 }
 
 export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
@@ -24,167 +45,170 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
   }
 
   const { orderId } = await searchParams;
-  if (!orderId) {
+  const cleanOrderId = (orderId || '').trim();
+  if (!cleanOrderId) {
     redirect('/learning/orders');
   }
 
-  const order = await getOrderById(orderId);
-  if (!order) {
+  const pool = getPool();
+  if (!pool) {
     redirect('/learning/orders');
   }
 
-  // Security guard: Fail closed on cross-user order snooping
+  // Authoritative order joined with owning student record (never hardcoded placeholder email)
+  const orderRes = await pool.query<{
+    id: string;
+    order_number: string;
+    user_id: string;
+    course_id: string;
+    course_title: string;
+    delivery_type: string | null;
+    base_price: string;
+    discount_amount: string;
+    coupon_code: string | null;
+    total_amount: string;
+    currency: string;
+    status: string;
+    created_at: Date;
+    user_name: string | null;
+    user_email: string | null;
+  }>(
+    `SELECT o.id, o.order_number, o.user_id, o.course_id, o.course_title,
+            o.delivery_type::text AS delivery_type, o.base_price, o.discount_amount, o.coupon_code,
+            o.total_amount, o.currency, o.status::text AS status, o.created_at,
+            u.name AS user_name, u.email AS user_email
+     FROM public.orders o
+     LEFT JOIN public.users u ON u.id = o.user_id
+     WHERE o.id = $1
+     LIMIT 1`,
+    [cleanOrderId]
+  );
+
+  const orderRow = orderRes.rows[0];
+  if (!orderRow) {
+    redirect('/learning/orders');
+  }
+  const order = { ...orderRow, studentId: orderRow.user_id };
+
+  // Security guard: fail closed on cross-student order snooping
   if (order.studentId !== session.user.id && session.user.role !== 'admin') {
     redirect('/learning');
   }
 
-  const isCompleted = order?.status === 'completed';
+  const [payRes, enrolledRes] = await Promise.all([
+    pool.query<{
+      razorpay_payment_id: string | null;
+      amount: string | null;
+      method: string | null;
+      captured_at: Date | null;
+    }>(
+      `SELECT razorpay_payment_id, amount, method, captured_at
+       FROM public.payments
+       WHERE order_id = $1 AND status = 'captured'
+       ORDER BY captured_at DESC NULLS LAST
+       LIMIT 1`,
+      [order.id]
+    ),
+    pool.query<{ course_id: string }>(
+      `SELECT course_id FROM public.enrollments WHERE student_id = $1 AND status = 'active'`,
+      [order.user_id]
+    ),
+  ]);
+
+  const enrolledSet = new Set(enrolledRes.rows.map((r) => r.course_id));
+  const payment = payRes.rows[0];
+  const paidDate = payment?.captured_at ? new Date(payment.captured_at) : new Date(order.created_at);
+
+  let courses: ActivatedCourseItem[] = [];
+  let historicalOrderItems: HistoricalOrderItemInput[] = [];
+  try {
+    const itemsRes = await pool.query<{
+      id: string;
+      course_id: string;
+      course_title: string;
+      delivery_type: string | null;
+      unit_price: string;
+      discount_amount: string;
+      final_price: string;
+    }>(
+      `SELECT id, course_id, course_title, delivery_type::text AS delivery_type,
+              unit_price, discount_amount, final_price
+       FROM public.order_items
+       WHERE order_id = $1`,
+      [order.id]
+    );
+    historicalOrderItems = itemsRes.rows.map((it) => ({
+      courseTitle: it.course_title,
+      deliveryType: it.delivery_type,
+      unitPrice: Number(it.unit_price),
+      discountAmount: Number(it.discount_amount),
+      finalPrice: Number(it.final_price),
+    }));
+    courses = itemsRes.rows.map((it) => ({
+      id: it.id,
+      courseId: it.course_id,
+      courseTitle: it.course_title,
+      deliveryType: it.delivery_type,
+      enrolled: order.status === 'completed' && enrolledSet.has(it.course_id),
+    }));
+  } catch (err: unknown) {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    if (code !== '42P01') throw err;
+  }
+
+  const pricingSummary = computeAuthoritativePricingSummary({
+    orderBasePrice: Number(order.base_price),
+    orderCouponDiscount: Number(order.discount_amount),
+    couponCode: order.coupon_code,
+    orderTotalAmount: Number(order.total_amount),
+    capturedPaymentAmount: payment?.amount != null ? Number(payment.amount) : null,
+    currency: order.currency || 'INR',
+    orderItems: historicalOrderItems,
+  });
+
+  if (courses.length === 0) {
+    courses = [
+      {
+        id: `item_${order.id}`,
+        courseId: order.course_id,
+        courseTitle: order.course_title,
+        deliveryType: order.delivery_type,
+        enrolled: order.status === 'completed' && enrolledSet.has(order.course_id),
+      },
+    ];
+  }
+
+  const normalizedStatus =
+    order.status === 'completed' ||
+    order.status === 'pending' ||
+    order.status === 'failed' ||
+    order.status === 'cancelled' ||
+    order.status === 'refunded'
+      ? order.status
+      : 'pending';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F2F8FA]">
       <Navbar />
-
-      <main className="flex-1 py-14 sm:py-20">
-        <Container className="max-w-2xl text-center">
-          {/* Status Icon */}
-          <div
-            className={`w-20 h-20 rounded-full border-2 flex items-center justify-center mx-auto mb-6 shadow-sm ${
-              isCompleted
-                ? 'bg-[#E6F4F8] border-[#0EA5B7] text-[#094860]'
-                : 'bg-amber-50 border-amber-300 text-amber-600'
-            }`}
-          >
-            {isCompleted ? (
-              <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            ) : (
-              <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-            )}
-          </div>
-
-          {/* Heading */}
-          <span
-            className={`font-mono text-xs font-bold uppercase tracking-widest block mb-2 ${
-              isCompleted ? 'text-[#094860]' : 'text-amber-700'
-            }`}
-          >
-            {isCompleted
-              ? 'TRANSACTION VERIFIED • ENROLLMENT ACTIVE'
-              : 'ORDER RECORDED • PAYMENT VERIFICATION PENDING'}
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#082734] mb-3">
-            {isCompleted ? 'Welcome to YSM Infotech!' : 'Order Placed Successfully'}
-          </h1>
-          <p className="text-sm text-[#4C6670] max-w-lg mx-auto mb-8 leading-relaxed">
-            {isCompleted
-              ? 'Your payment was successfully verified and your student learning access has been activated in the portal.'
-              : 'Your order has been recorded in the platform database. Payment verification from the gateway is currently pending. Your course access will activate immediately once payment is confirmed.'}
-          </p>
-
-          {/* Order Details Receipt Card */}
-          <div className="bg-white rounded-2xl border border-[#D7E7ED] p-6 sm:p-8 text-left shadow-xs mb-8 space-y-5">
-            <div className="flex items-center justify-between pb-4 border-b border-[#D7E7ED]">
-              <div>
-                <span className="text-[10px] font-mono uppercase font-bold text-[#4C6670] block">
-                  Order Reference
-                </span>
-                <span className="text-sm font-bold text-[#082734]">
-                  {order?.orderNumber || 'YSM-ORD-CONFIRMED'}
-                </span>
-              </div>
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                  isCompleted
-                    ? 'bg-[#E6F4F8] text-[#094860]'
-                    : 'bg-amber-100 text-amber-800'
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isCompleted ? 'bg-[#0EA5B7]' : 'bg-amber-500'
-                  }`}
-                />
-                {isCompleted ? 'Paid • Verified' : 'Payment Pending'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 text-xs">
-              <div>
-                <span className="text-[#6D858E] block mb-0.5">Enrolled Student</span>
-                <span className="font-bold text-[#082734]">{order?.studentName || 'Student'}</span>
-              </div>
-              <div>
-                <span className="text-[#6D858E] block mb-0.5">Login Email</span>
-                <span className="font-bold text-[#082734]">{order?.studentEmail || 'Registered Email'}</span>
-              </div>
-              <div>
-                <span className="text-[#6D858E] block mb-0.5">Total Amount</span>
-                <span className="font-bold text-[#094860] text-sm">
-                  ₹{order ? order.totalAmount.toLocaleString('en-IN') : 'Confirmed'}
-                </span>
-              </div>
-              <div>
-                <span className="text-[#6D858E] block mb-0.5">Payment Gateway</span>
-                <span className="font-bold text-[#082734]">Razorpay Secure</span>
-              </div>
-            </div>
-
-            {/* Enrolled Courses */}
-            {order && order.items && (
-              <div className="pt-3 border-t border-[#D7E7ED] space-y-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#4C6670] block font-bold">
-                  {isCompleted
-                    ? `Activated Course Programs (${order.items.length})`
-                    : `Course Programs in Order (${order.items.length})`}
-                </span>
-                {order.items.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-[#F2F8FA] border border-[#D7E7ED]">
-                    <span className="text-xs font-bold text-[#082734]">{item.courseTitle}</span>
-                    {isCompleted ? (
-                      <Link
-                        href={`/learning/courses/${item.courseId}`}
-                        className="text-xs font-bold text-[#094860] hover:underline"
-                      >
-                        Open in Portal &rarr;
-                      </Link>
-                    ) : (
-                      <span className="text-xs text-amber-700 font-semibold">
-                        Awaiting Payment
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Primary Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href={isCompleted ? '/learning' : '/courses'}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-8 rounded-xl font-bold text-sm bg-[#094860] text-white hover:bg-[#073649] transition-colors shadow-sm"
-            >
-              <span>{isCompleted ? 'Go to Student Dashboard' : 'Explore More Courses'}</span>
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </Link>
-
-            <Link
-              href="/learning/my-courses"
-              className="w-full sm:w-auto inline-flex items-center justify-center py-3.5 px-6 rounded-xl font-semibold text-sm text-[#4C6670] bg-white border border-[#D7E7ED] hover:bg-neutral-50 transition-colors"
-            >
-              My Learning View
-            </Link>
-          </div>
-        </Container>
+      <main className="flex-1">
+        <PaymentSuccessView
+          orderId={order.id}
+          orderNumber={order.order_number}
+          status={normalizedStatus}
+          studentName={order.user_name || (order.user_id === session.user.id ? session.user.name : 'Student')}
+          studentEmail={order.user_email || (order.user_id === session.user.id ? session.user.email : '')}
+          totalAmount={Number(order.total_amount)}
+          currency={order.currency || 'INR'}
+          paymentMethod={payment?.method ? payment.method.toUpperCase() : 'Razorpay'}
+          razorpayPaymentId={payment?.razorpay_payment_id || null}
+          paymentDateTimeIst={formatIstFull(paidDate)}
+          courses={courses}
+          pricing={pricingSummary}
+        />
       </main>
-
       <Footer />
     </div>
   );

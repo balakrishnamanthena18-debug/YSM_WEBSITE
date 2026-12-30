@@ -12,7 +12,7 @@ import { ContactSection } from '@/components/ContactSection';
 import { Footer } from '@/components/Footer';
 import { getPublishedPlacements } from '@/lib/placements/placement-queries';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function Home() {
   const { items: placementItems, total: placementTotal } = await getPublishedPlacements(8, 0);

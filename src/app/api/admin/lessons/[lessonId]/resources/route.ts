@@ -89,8 +89,24 @@ export async function POST(
       throw dbErr;
     }
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Upload failed.';
-    const status = msg.startsWith('FORBIDDEN') ? 403 : msg.includes('UNAUTHORIZED') ? 401 : 400;
-    return NextResponse.json({ error: msg }, { status });
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.startsWith('FORBIDDEN')) {
+      return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+    }
+    if (msg.includes('UNAUTHORIZED')) {
+      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    }
+    // Preserve explicit file/input validation messages; mask unexpected internal errors
+    const isKnownValidationError =
+      /^(Invalid |Only |File |Resource |Maximum |Unsupported |Empty |Filename )/.test(msg) ||
+      /size|MIME|extension|characters|required/i.test(msg);
+    if (isKnownValidationError && msg.length > 0 && msg.length <= 200) {
+      return NextResponse.json({ error: msg }, { status: 400 });
+    }
+    console.error('[RESOURCE_UPLOAD] Unexpected internal error:', err instanceof Error ? err.message : 'Unknown error');
+    return NextResponse.json(
+      { error: 'Resource upload failed due to an internal error.' },
+      { status: 500 }
+    );
   }
 }

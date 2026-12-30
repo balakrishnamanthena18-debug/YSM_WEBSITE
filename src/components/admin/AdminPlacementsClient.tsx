@@ -12,10 +12,25 @@ import {
 } from '@/app/actions/admin-placements';
 import { PlacementCard } from '@/components/PlacementCard';
 import { PlacementCandidatePhoto } from '@/components/placements/PlacementCandidatePhoto';
-import {
-  PlacementImageEditorModal,
-  type EditorKind,
-} from '@/components/admin/PlacementImageEditorModal';
+import dynamic from 'next/dynamic';
+import type { EditorKind } from '@/components/admin/PlacementImageEditorModal';
+
+const PlacementImageEditorModal = dynamic(
+  () =>
+    import('@/components/admin/PlacementImageEditorModal').then(
+      (mod) => mod.PlacementImageEditorModal
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl border border-[#E3ECEA] px-6 py-4 text-sm font-semibold text-[#071B1C]">
+          Loading image editor…
+        </div>
+      </div>
+    ),
+  }
+);
 import { cleanupUnusedPlacementAssetsAction } from '@/app/actions/admin-placements';
 import type {
   AdminPlacementProfile,
