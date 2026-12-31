@@ -12,16 +12,11 @@ export function Hero() {
       <div className="relative w-full flex-1 min-h-[480px] lg:min-h-0 flex items-stretch overflow-hidden bg-[#094860]">
         {/* Centered Full-Height Photographic Stage */}
         <div className="ysm-hero-stage relative flex-1 w-full mx-auto flex items-center">
-          {/* Responsive Hero Background Image — downloads only the active breakpoint variant */}
+          {/* Responsive Hero Background Image */}
           <picture className="absolute inset-0 block w-full h-full pointer-events-none select-none">
-            <source
-              media="(min-width: 1024px)"
-              srcSet="/images/hero/data-engineering-online-learning-desk.webp"
-              type="image/webp"
-            />
             <img
-              src="/images/hero/data-engineering-online-learning-setup.webp"
-              alt="YSM Infotech student attending a live Data Engineer online training session"
+              src="/images/hero/online-learning-at-ysm-infotech.webp"
+              alt="Online learning at YSM Infotech"
               fetchPriority="high"
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover object-center lg:object-contain lg:object-right select-none pointer-events-none"
@@ -37,19 +32,23 @@ export function Hero() {
             }}
           />
 
-          {/* Deep Ocean Teal-Blue Left Gradient Scrim for Seamless Blend & Readability */}
+          {/* Single Continuous Horizontal Teal Gradient — covers 27% image edge & blends smoothly */}
           <div
-            className="absolute inset-0 pointer-events-none"
+            className="hidden lg:block absolute inset-0 pointer-events-none"
             aria-hidden="true"
             style={{
               background:
-                'linear-gradient(90deg, rgba(8, 70, 95, 1) 0%, rgba(10, 86, 114, 1) 28%, rgba(13, 102, 134, 0.86) 44%, rgba(17, 118, 150, 0.28) 62%, rgba(17, 118, 150, 0) 78%)',
+                'linear-gradient(90deg, rgba(8, 70, 95, 1) 0%, rgba(8, 70, 95, 1) 28%, rgba(8, 70, 95, 0.96) 33%, rgba(8, 70, 95, 0.88) 40%, rgba(8, 70, 95, 0.74) 48%, rgba(8, 70, 95, 0.56) 56%, rgba(8, 70, 95, 0.38) 64%, rgba(8, 70, 95, 0.22) 72%, rgba(8, 70, 95, 0.10) 80%, rgba(8, 70, 95, 0.03) 86%, rgba(8, 70, 95, 0) 92%)',
             }}
           />
-          {/* Extra mobile readability overlay */}
+          {/* Smooth Mobile Scrim */}
           <div
-            className="absolute inset-0 bg-[#08465F]/65 lg:hidden pointer-events-none"
+            className="lg:hidden absolute inset-0 pointer-events-none"
             aria-hidden="true"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(8, 70, 95, 0.88) 0%, rgba(8, 70, 95, 0.80) 48%, rgba(8, 70, 95, 0.66) 78%, rgba(8, 70, 95, 0.54) 100%)',
+            }}
           />
 
           <div className="ysm-container relative z-10 w-full mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-10 lg:pb-20">
