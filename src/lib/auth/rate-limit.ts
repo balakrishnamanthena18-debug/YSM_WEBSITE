@@ -138,13 +138,32 @@ async function evaluateBuckets(
 
       return { allowed: emailRes.allowed && ipRes.allowed };
     } catch (err) {
-      console.error(
-        '[RATE LIMIT] Distributed rate limiter unavailable:',
-        err instanceof Error ? err.message : 'Unknown error'
-      );
+      const errorMessage = err instanceof Error ? err.message.slice(0, 200) : 'Unknown error';
       if (failOpenOnTransientDbError) {
+        console.error(
+          JSON.stringify({
+            event: 'AUTH_RATE_LIMIT_FAIL_OPEN',
+            severity: 'HIGH',
+            prefix,
+            emailBucket,
+            ipBucketPresent: Boolean(ipBucket),
+            error: errorMessage,
+            timestamp: new Date().toISOString(),
+          })
+        );
         return { allowed: true, unavailable: true };
       }
+      console.error(
+        JSON.stringify({
+          event: 'AUTH_RATE_LIMIT_FAIL_CLOSED',
+          severity: 'MEDIUM',
+          prefix,
+          emailBucket,
+          ipBucketPresent: Boolean(ipBucket),
+          error: errorMessage,
+          timestamp: new Date().toISOString(),
+        })
+      );
       return { allowed: false, unavailable: true };
     }
   }

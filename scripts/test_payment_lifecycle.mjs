@@ -7,6 +7,8 @@ const root = process.cwd();
 const checkoutActions = fs.readFileSync(path.join(root, 'src/app/actions/checkout.ts'), 'utf8');
 const checkoutPage = fs.readFileSync(path.join(root, 'src/app/checkout/page.tsx'), 'utf8');
 const authActions = fs.readFileSync(path.join(root, 'src/app/actions/auth.ts'), 'utf8');
+const redirectHelper = fs.readFileSync(path.join(root, 'src/lib/auth/redirect.ts'), 'utf8');
+const { sanitizeRedirectPath } = await import('../src/lib/auth/redirect.ts');
 const razorpayLib = fs.readFileSync(path.join(root, 'src/lib/payments/razorpay.ts'), 'utf8');
 const lifecycleLib = fs.readFileSync(path.join(root, 'src/lib/payments/lifecycle.ts'), 'utf8');
 const couponReservationsLib = fs.readFileSync(
@@ -31,8 +33,21 @@ const migrationSql = fs.readFileSync(
 // 1. Auth & Guest Checkout Removal + Checkout Success Ownership (M-01) + Redirect Preservation (L-02)
 assert.match(checkoutPage, /if \(!session\)\s*\{\s*redirect\('\/register\?redirectTo=\/checkout'\);/);
 assert.doesNotMatch(checkoutActions, /findUserByEmail|createUser|generatedPassword/);
+assert.match(authActions, /import \{ sanitizeRedirectPath \} from '@\/lib\/auth\/redirect';/);
 assert.match(authActions, /sanitizeRedirectPath/);
-assert.match(authActions, /trimmed\.includes\('\\\\'\)/);
+assert.match(redirectHelper, /trimmed\.includes\('\\\\'\)/);
+assert.match(redirectHelper, /APPROVED_REDIRECT_PREFIXES/);
+// Functional redirect allowlist checks (SEC-10-02)
+assert.equal(sanitizeRedirectPath('https://evil.example/learning'), null);
+assert.equal(sanitizeRedirectPath('//evil.example/learning'), null);
+assert.equal(sanitizeRedirectPath('/learning\\evil'), null);
+assert.equal(sanitizeRedirectPath('/learning/%2e%2e/evil'), null);
+assert.equal(sanitizeRedirectPath('/admin-evil'), null);
+assert.equal(sanitizeRedirectPath('/api/cron/maintenance'), null);
+assert.equal(sanitizeRedirectPath('/learning'), '/learning');
+assert.equal(sanitizeRedirectPath('/admin/courses'), '/admin/courses');
+assert.equal(sanitizeRedirectPath('/instructor/students'), '/instructor/students');
+assert.equal(sanitizeRedirectPath('/checkout?course=sql'), '/checkout?course=sql');
 assert.match(authActions, /Unable to complete registration with these details/);
 assert.match(checkoutSuccess, /if \(!session\)\s*\{\s*redirect\('\/login'\);/);
 assert.match(checkoutSuccess, /if \(order\.studentId !== session\.user\.id && session\.user\.role !== 'admin'\)/);

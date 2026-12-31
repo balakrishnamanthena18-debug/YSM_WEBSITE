@@ -12,6 +12,7 @@ import {
   getMfaChallengeCookie,
   setMfaChallengeCookie,
 } from '@/lib/auth/session';
+import { sanitizeRedirectPath } from '@/lib/auth/redirect';
 import { activateStudentAccountWithToken } from '@/lib/auth/student-activation';
 import {
   checkActivationRateLimit,
@@ -91,13 +92,6 @@ export interface AuthActionResult {
 /**
  * Handle student/admin/instructor login.
  */
-function sanitizeRedirectPath(raw?: string | null): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) return null;
-  return trimmed;
-}
-
 export async function loginAction(
   prevState: AuthActionResult | null,
   formData: FormData

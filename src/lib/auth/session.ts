@@ -27,9 +27,8 @@ const MFA_CHALLENGE_MAX_AGE_SECONDS = 60 * 5; // 5 minutes
 export function getSessionSecret(): string {
   const secret = process.env.SESSION_SECRET?.trim();
   const isProduction = process.env.NODE_ENV === 'production';
-  const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
 
-  if (isProduction && !isBuildPhase) {
+  if (isProduction) {
     if (!secret || secret.length < 32) {
       throw new Error(
         'SECURITY MISCONFIGURATION: SESSION_SECRET must be configured with at least 32 characters in production.'
@@ -38,7 +37,7 @@ export function getSessionSecret(): string {
     return secret;
   }
 
-  // Non-production development, test & static build fallback:
+  // Non-production development and test fallback only:
   if (secret) {
     return secret;
   }
