@@ -14,6 +14,7 @@ import {
   buildELearningEnrollmentTemplate,
   buildEmailConfirmationTemplate,
   buildLiveTrainingEnrollmentTemplate,
+  buildPaymentConfirmationTemplate,
   buildStudentInvitationTemplate,
 } from './templates';
 
@@ -24,6 +25,7 @@ export type EmailOutboxTemplateKey =
   | 'student_email_confirmation'
   | 'elearning_enrollment'
   | 'live_training_enrollment'
+  | 'payment_confirmation'
   | 'raw_non_sensitive';
 
 export interface EmailOutboxPayload {
@@ -36,6 +38,10 @@ export interface EmailOutboxPayload {
   batchTitle?: string;
   instructorName?: string;
   scheduleDescription?: string;
+  orderId?: string;
+  orderNumber?: string;
+  amountInr?: number;
+  courseTitles?: string[];
 }
 
 export interface EmailOutboxRow {
@@ -176,6 +182,66 @@ export async function enqueueEmailOutboxEvent(params: {
     console.error('[EMAIL_OUTBOX] Enqueue failed:', msg);
     return { enqueued: false, alreadyExists: false, error: msg };
   }
+}
+
+export async function queueAndDispatchPaymentConfirmationEmail(params: {
+  orderId: string;
+  orderNumber: string;
+  toEmail: string;
+  recipientName: string;
+  amountInr: number;
+  courseTitles: string[];
+  sender?: OutboxSender;
+}): Promise<{ queued: boolean; alreadyExists: boolean; sent: boolean; error?: string }> {
+  const eventKey = `pay_confirm_${params.orderId}`;
+  const enq = await enqueueEmailOutboxEvent({
+    eventKey,
+    category: 'payment_confirmation',
+    templateKey: 'payment_confirmation',
+    toEmail: params.toEmail,
+    subject: 'Your YSM Infotech Enrollment is Confirmed!',
+    payload: {
+      orderId: params.orderId,
+      orderNumber: params.orderNumber,
+      recipientName: params.recipientName,
+      amountInr: params.amountInr,
+      courseTitles: params.courseTitles,
+    },
+  });
+
+  if (!enq.enqueued && !enq.alreadyExists) {
+    console.error(
+      JSON.stringify({
+        event: 'PAYMENT_CONFIRMATION_OUTBOX_ENQUEUE_FAILED',
+        orderId: params.orderId,
+        error: (enq.error || 'UNKNOWN').slice(0, 120),
+        timestamp: new Date().toISOString(),
+      })
+    );
+    return { queued: false, alreadyExists: false, sent: false, error: enq.error };
+  }
+
+  let batch: OutboxBatchResult = { claimed: 0, sent: 0, retried: 0, failed: 0 };
+  try {
+    batch = await processEmailOutboxBatch(`pay_confirm_${params.orderId}`, 5, {
+      sender: params.sender,
+    });
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        event: 'PAYMENT_CONFIRMATION_OUTBOX_DISPATCH_ERROR',
+        orderId: params.orderId,
+        error: err instanceof Error ? err.message.slice(0, 120) : 'UNKNOWN',
+        timestamp: new Date().toISOString(),
+      })
+    );
+  }
+
+  return {
+    queued: enq.enqueued,
+    alreadyExists: enq.alreadyExists,
+    sent: batch.sent > 0,
+  };
 }
 
 export async function hasActiveOrSentOutboxEvent(eventKeyPrefix: string): Promise<boolean> {
@@ -410,6 +476,28 @@ export async function processEmailOutboxBatch(
           instructorName: row.payload?.instructorName,
           scheduleDescription: row.payload?.scheduleDescription,
           portalUrl: `${baseUrl}/learning/my-courses`,
+        });
+        subject = tpl.subject;
+        html = tpl.html;
+        text = tpl.text;
+      } else if (row.template_key === 'payment_confirmation') {
+        const baseUrl = resolveAuthoritativeAppBaseUrl();
+        if (!baseUrl) {
+          await markOutboxFailed(row.id, workerId, row.attempts + 1, 'APP_URL_MISSING');
+          summary.failed += 1;
+          continue;
+        }
+        const orderId = row.payload?.orderId;
+        const receiptUrl = orderId
+          ? `${baseUrl}/api/learning/orders/${encodeURIComponent(orderId)}/receipt`
+          : `${baseUrl}/learning/orders`;
+        const tpl = buildPaymentConfirmationTemplate({
+          recipientName: row.payload?.recipientName || 'Learner',
+          orderNumber: row.payload?.orderNumber || orderId || 'YSM-ORDER',
+          amountInr: typeof row.payload?.amountInr === 'number' ? row.payload.amountInr : 0,
+          courseTitles: Array.isArray(row.payload?.courseTitles) ? row.payload.courseTitles : [],
+          portalUrl: `${baseUrl}/learning/my-courses`,
+          receiptUrl,
         });
         subject = tpl.subject;
         html = tpl.html;

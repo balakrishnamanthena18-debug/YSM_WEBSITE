@@ -4,10 +4,10 @@ import { getPool } from '@/lib/db/postgres';
 import { getOrderById, refundOrder } from '@/lib/db';
 import {
   sendAdminLifecycleAlertEmail,
-  sendPaymentConfirmationEmail,
   sendPaymentFailureEmail,
   sendRefundCompletedEmail,
 } from '@/lib/email/mailer';
+import { queueAndDispatchPaymentConfirmationEmail } from '@/lib/email/outbox';
 import { recordAdminNotification } from '@/lib/notifications/admin-notifications';
 import { verifyRazorpayWebhookSignature } from '@/lib/payments/razorpay';
 import { recordAttemptOutcome, verifyAndFulfillPayment } from '@/lib/payments/lifecycle';
@@ -103,19 +103,19 @@ export async function POST(req: NextRequest) {
             gatewayMethod: paymentEntity?.method,
             skipSignatureCheck: true,
           });
-          if (res.success && !res.alreadyFulfilled) {
+          if (res.success) {
             const order = await getOrderById(orderId);
             if (order?.studentEmail) {
-              sendPaymentConfirmationEmail({
+              await queueAndDispatchPaymentConfirmationEmail({
                 toEmail: order.studentEmail,
                 recipientName: order.studentName || 'Learner',
                 orderNumber: order.orderNumber,
                 orderId: order.id,
                 amountInr: order.totalAmount,
                 courseTitles: (order.items || []).map((i) => i.courseTitle),
-              }).catch(() => {});
+              });
             }
-            if (order) {
+            if (!res.alreadyFulfilled && order) {
               recordAdminNotification({
                 dedupeKey: `cap_${order.id}_${razorpayPaymentId}`,
                 eventType: 'PAYMENT_CAPTURED',

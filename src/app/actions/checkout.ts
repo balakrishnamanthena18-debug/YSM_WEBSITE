@@ -5,10 +5,10 @@ import { getOrderById, logAuditAction } from '@/lib/db';
 import {
   sendAdminLifecycleAlertEmail,
   sendOrderConfirmationEmail,
-  sendPaymentConfirmationEmail,
   sendPaymentFailureEmail,
   sendPaymentVerificationPendingEmail,
 } from '@/lib/email/mailer';
+import { queueAndDispatchPaymentConfirmationEmail } from '@/lib/email/outbox';
 import { recordAdminNotification } from '@/lib/notifications/admin-notifications';
 import {
   createIdempotentPendingOrder,
@@ -247,15 +247,17 @@ export async function verifyPaymentAction(data: {
     return result;
   }
 
-  if (result.success && !result.alreadyFulfilled && order?.studentEmail) {
-    sendPaymentConfirmationEmail({
+  if (result.success && order?.studentEmail) {
+    await queueAndDispatchPaymentConfirmationEmail({
       toEmail: order.studentEmail,
       recipientName: order.studentName || session.user.name,
       orderNumber: order.orderNumber,
       orderId: order.id,
       amountInr: order.totalAmount,
       courseTitles: (order.items || []).map((i) => i.courseTitle),
-    }).catch(() => {});
+    });
+  }
+  if (result.success && !result.alreadyFulfilled && order?.studentEmail) {
     recordAdminNotification({
       dedupeKey: `cap_${order.id}_${data.razorpayPaymentId}`,
       eventType: 'PAYMENT_CAPTURED',
