@@ -86,9 +86,13 @@ export function CouponPolicyPanel({
       </div>
 
       {!migrationApplied && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-          <strong>Migration Pending:</strong> Apply{' '}
-          <code className="font-mono">20261230000000_coupon_reservations.sql</code> to enable live reservation analytics and per-student limits.
+        <div className="rounded-xl border border-[#D7E7ED] bg-[#F2F8FA] px-4 py-3.5 text-xs text-[#082F3A] flex flex-col sm:flex-row sm:items-center gap-2">
+          <span className="inline-flex w-fit shrink-0 items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-bold uppercase tracking-wider bg-[#E6F4F8] text-[#094860] border border-[#B8D8E3]">
+            Planned for Next Phase
+          </span>
+          <span className="text-[#4C6670] leading-relaxed">
+            Advanced coupon reservation holds, per-student redemption limits, and live capacity controls are planned for an upcoming development phase. All existing active coupons, pricing, and discount rules continue to work normally.
+          </span>
         </div>
       )}
 

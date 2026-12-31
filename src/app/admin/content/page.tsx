@@ -51,8 +51,8 @@ export default async function AdminContentPage() {
 
       <PendingSchemaNotice
         moduleName="Dynamic CMS Content Editor"
-        reason="Public marketing copy and catalog landing pages are currently version-controlled in TypeScript data modules. A site_content table is required for live CMS editing from the Admin Panel."
-        requiredTable="site_content (key, section, payload_json, updated_at, updated_by)"
+        reason="Your live public website and catalog tracks remain active and are currently maintained in version-controlled modules. A self-service Admin CMS editor for editing marketing copy directly inside the dashboard is outside the current release scope and is planned for an upcoming development phase."
+        requiredTable="Self-service website content & section management"
       />
     </AdminPageShell>
   );

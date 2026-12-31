@@ -24,13 +24,13 @@ export default async function AdminAssessmentsPage() {
     <AdminPageShell
       eyebrow="Academic Management • Evaluations"
       title="Assignments & Assessments"
-      description="Track quiz/assignment lessons and review database schema readiness for submission grading."
+      description="View existing quiz and assignment lesson items. Full submission and grading workflows are planned for the next phase."
     >
       <PendingSchemaNotice
         moduleName="Submission & Grading Engine"
-        reason="The current PostgreSQL schema stores lesson items with type 'quiz' or 'assignment', but does not yet include dedicated tables for student assignment submissions, rubrics, or persisted quiz attempts."
-        requiredTable="assignments, assignment_submissions, quizzes, quiz_attempts"
-        notes={`Currently ${assessmentLessons.length} quiz/assignment lesson item(s) exist in public.lessons.`}
+        reason="Existing quiz and assignment lessons continue to display in your course curriculum. Advanced student submission uploads, grading rubrics, and persisted quiz attempt tracking are outside the current release scope and are planned for an upcoming development phase."
+        requiredTable="Assignment submissions, grading rubrics & quiz attempt tracking"
+        notes={`Currently ${assessmentLessons.length} quiz/assignment lesson item(s) exist in your course catalog.`}
       />
     </AdminPageShell>
   );

@@ -74,14 +74,23 @@ function hasHeaderInjection(value: string): boolean {
   return CR_LF_REGEX.test(value);
 }
 
+const CANONICAL_PRODUCTION_URL = 'https://www.ysminfotech.com';
+const DISALLOWED_PRODUCTION_HOSTS = new Set(['ysmdemo.vercel.app']);
+
 /**
  * Validate and return trusted application base URL from environment configuration.
  * Evaluates each candidate in priority order so an invalid/localhost value in one
  * variable does not prevent falling back to another valid HTTPS production origin.
+ * In production (VERCEL_ENV === 'production' or non-preview NODE_ENV === 'production'),
+ * demo Vercel origins (ysmdemo.vercel.app) are rejected and fall back safely to the
+ * canonical production domain https://www.ysminfotech.com.
  * Never reads Host or X-Forwarded-Host headers.
  */
 export function getAppBaseUrl(): string | null {
   const isProd = process.env.NODE_ENV === 'production';
+  const isVercelPreview = process.env.VERCEL_ENV === 'preview';
+  const isStrictProdEnv = isProd && !isVercelPreview;
+
   const candidates: Array<{ name: string; raw: string }> = [
     { name: 'APP_URL', raw: process.env.APP_URL?.trim() || '' },
     { name: 'NEXT_PUBLIC_APP_URL', raw: process.env.NEXT_PUBLIC_APP_URL?.trim() || '' },
@@ -118,6 +127,14 @@ export function getAppBaseUrl(): string | null {
           console.warn(`[EMAIL_CONFIG] Skipping ${candidate.name}: localhost origin disallowed in production.`);
           continue;
         }
+        if (
+          isStrictProdEnv &&
+          (DISALLOWED_PRODUCTION_HOSTS.has(parsed.hostname.toLowerCase()) ||
+            parsed.hostname.toLowerCase().endsWith('.vercel.app'))
+        ) {
+          console.warn(`[EMAIL_CONFIG] Skipping ${candidate.name}: vercel.app origin disallowed in production.`);
+          continue;
+        }
       } else if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
         console.warn(`[EMAIL_CONFIG] Skipping ${candidate.name}: unsupported URL protocol.`);
         continue;
@@ -128,6 +145,10 @@ export function getAppBaseUrl(): string | null {
       console.warn(`[EMAIL_CONFIG] Skipping ${candidate.name}: malformed URL.`);
       continue;
     }
+  }
+
+  if (process.env.VERCEL_ENV === 'production') {
+    return CANONICAL_PRODUCTION_URL;
   }
 
   return null;

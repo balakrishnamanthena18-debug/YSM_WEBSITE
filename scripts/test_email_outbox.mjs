@@ -108,35 +108,38 @@ async function runDirectOutboxIntegrationTests() {
     const savedEnv = {
       NODE_ENV: process.env.NODE_ENV,
       APP_URL: process.env.APP_URL,
+      VERCEL_ENV: process.env.VERCEL_ENV,
       NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
       VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
       VERCEL_URL: process.env.VERCEL_URL,
     };
     try {
       process.env.NODE_ENV = 'production';
+      process.env.VERCEL_ENV = 'production';
       process.env.APP_URL = 'http://localhost:3000';
       process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
       process.env.VERCEL_PROJECT_PRODUCTION_URL = 'ysmdemo.vercel.app';
       process.env.VERCEL_URL = 'ysmdemo-preview.vercel.app';
-      assert.equal(getAppBaseUrl(), 'https://ysmdemo.vercel.app');
+      assert.equal(getAppBaseUrl(), 'https://www.ysminfotech.com');
 
       process.env.APP_URL = 'not-a-url';
       process.env.NEXT_PUBLIC_APP_URL = 'https://ysmdemo.vercel.app/';
-      assert.equal(getAppBaseUrl(), 'https://ysmdemo.vercel.app');
+      assert.equal(getAppBaseUrl(), 'https://www.ysminfotech.com');
 
-      // IPv6 loopback [::1] rejected in production -> falls back to Vercel production URL
+      // IPv6 loopback [::1] rejected in production -> never falls back to ysmdemo.vercel.app
       process.env.APP_URL = 'https://[::1]:3000';
       process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
       process.env.VERCEL_PROJECT_PRODUCTION_URL = 'ysmdemo.vercel.app';
       process.env.VERCEL_URL = 'ysmdemo-preview.vercel.app';
-      assert.equal(getAppBaseUrl(), 'https://ysmdemo.vercel.app');
+      assert.equal(getAppBaseUrl(), 'https://www.ysminfotech.com');
 
       // Valid APP_URL takes priority over NEXT_PUBLIC_APP_URL
-      process.env.APP_URL = 'https://primary.ysmdemo.vercel.app/';
-      process.env.NEXT_PUBLIC_APP_URL = 'https://secondary.ysmdemo.vercel.app/';
-      assert.equal(getAppBaseUrl(), 'https://primary.ysmdemo.vercel.app');
+      process.env.APP_URL = 'https://www.ysminfotech.com/';
+      process.env.NEXT_PUBLIC_APP_URL = 'https://portal.ysminfotech.com/';
+      assert.equal(getAppBaseUrl(), 'https://www.ysminfotech.com');
 
-      // VERCEL_URL fallback when VERCEL_PROJECT_PRODUCTION_URL is absent
+      // Preview deployment retains VERCEL_URL fallback
+      process.env.VERCEL_ENV = 'preview';
       process.env.APP_URL = 'http://localhost:3000';
       process.env.NEXT_PUBLIC_APP_URL = 'https://[::1]:3000';
       delete process.env.VERCEL_PROJECT_PRODUCTION_URL;

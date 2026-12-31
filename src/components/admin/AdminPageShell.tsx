@@ -48,16 +48,17 @@ export function PendingSchemaNotice({
   notes,
 }: PendingSchemaNoticeProps) {
   return (
-    <div className="rounded-2xl bg-white border border-amber-200 p-6 shadow-2xs space-y-3">
-      <div className="flex items-center gap-2.5">
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
-          Pending Migration Approval
+    <div className="rounded-2xl bg-white border border-[#D7E7ED] p-6 shadow-2xs space-y-3">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-[#E6F4F8] text-[#094860] border border-[#B8D8E3]">
+          Planned for Next Phase
         </span>
         <h2 className="text-base font-bold text-[#111817]">{moduleName}</h2>
       </div>
-      <p className="text-sm text-[#586765] leading-relaxed">{reason}</p>
-      <div className="rounded-xl bg-[#F8FAFA] border border-[#E3ECEA] px-4 py-3 text-xs font-mono text-[#111817]">
-        Required PostgreSQL schema addition: <span className="font-bold text-[#176B68]">{requiredTable}</span>
+      <p className="text-sm text-[#4C6670] leading-relaxed">{reason}</p>
+      <div className="rounded-xl bg-[#F2F8FA] border border-[#D7E7ED] px-4 py-3 text-xs text-[#082F3A]">
+        <span className="font-semibold text-[#094860]">Upcoming development scope:</span>{' '}
+        <span className="font-mono text-[#4C6670]">{requiredTable}</span>
       </div>
       {notes && <p className="text-xs text-[#586765]">{notes}</p>}
     </div>
