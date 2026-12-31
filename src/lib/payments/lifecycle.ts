@@ -5,6 +5,7 @@ import {
   fetchGatewayOrderPayments,
   fetchGatewayPayment,
   getRazorpayConfig,
+  toPaise,
   verifyRazorpayPaymentSignature,
 } from './razorpay';
 import {
@@ -181,25 +182,41 @@ export async function createIdempotentPendingOrder(params: {
   const pool = requirePool();
   const cleanKey = params.idempotencyKey?.trim() || null;
 
+  const quoted = await quoteCheckoutOrder(params.courseIds, params.couponCode);
+  const quotedPaise = toPaise(quoted.totalAmount);
+  if (quotedPaise === null) {
+    throw new Error('Invalid calculated payable amount.');
+  }
+
+  let effectiveKey = cleanKey;
   if (cleanKey) {
     try {
       const existing = await pool.query<{
         id: string;
         order_number: string;
         total_amount: string;
+        status: string;
       }>(
-        `SELECT id, order_number, total_amount FROM public.orders WHERE idempotency_key = $1 AND user_id = $2 LIMIT 1`,
+        `SELECT id, order_number, total_amount, status::text AS status
+         FROM public.orders
+         WHERE idempotency_key = $1 AND user_id = $2
+         LIMIT 1`,
         [cleanKey, params.userId]
       );
       if (existing.rows[0]) {
-        const quoted = await quoteCheckoutOrder(params.courseIds, params.couponCode);
-        return {
-          orderId: existing.rows[0].id,
-          orderNumber: existing.rows[0].order_number,
-          totalAmount: Number(existing.rows[0].total_amount),
-          items: quoted.items,
-          reused: true,
-        };
+        const existingPaise = toPaise(Number(existing.rows[0].total_amount));
+        // Only reuse an existing order if it is STILL pending AND matches the freshly quoted amount exactly.
+        if (existing.rows[0].status === 'pending' && existingPaise === quotedPaise) {
+          return {
+            orderId: existing.rows[0].id,
+            orderNumber: existing.rows[0].order_number,
+            totalAmount: Number(existing.rows[0].total_amount),
+            items: quoted.items,
+            reused: true,
+          };
+        }
+        // Stale amount or terminal (completed/refunded/cancelled) order: generate a fresh order key.
+        effectiveKey = `${cleanKey}_p${quotedPaise}_${crypto.randomBytes(4).toString('hex')}`;
       }
     } catch (err: unknown) {
       const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
@@ -207,7 +224,6 @@ export async function createIdempotentPendingOrder(params: {
     }
   }
 
-  const quoted = await quoteCheckoutOrder(params.courseIds, params.couponCode);
   const primary = quoted.items[0];
   const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
   const orderNumber = `YSM-ORD-${new Date().getFullYear()}-${crypto.randomInt(100000, 999999)}`;
@@ -230,7 +246,7 @@ export async function createIdempotentPendingOrder(params: {
           quoted.couponDiscount,
           quoted.couponCode,
           quoted.totalAmount,
-          cleanKey,
+          effectiveKey,
         ]
       );
     } catch (err: unknown) {
@@ -395,31 +411,45 @@ export async function createPaymentAttemptForOrder(params: {
 
     try {
       await client.query('SAVEPOINT sp_att_check');
+      const orderAmountPaise = toPaise(Number(order.total_amount));
+      if (orderAmountPaise === null || orderAmountPaise <= 0) {
+        existingAttemptResult = { success: false, error: 'Order payable amount is invalid.' };
+        await client.query('RELEASE SAVEPOINT sp_att_check');
+        return;
+      }
+
       const attemptsRes = await client.query<{
         id: string;
         attempt_number: number;
         status: PaymentAttemptStatus;
         razorpay_order_id: string | null;
         idempotency_key: string | null;
+        amount: string;
       }>(
-        `SELECT id, attempt_number, status, razorpay_order_id, idempotency_key
+        `SELECT id, attempt_number, status, razorpay_order_id, idempotency_key, amount
          FROM public.payment_attempts
          WHERE order_id = $1
          ORDER BY attempt_number DESC`,
         [order.id]
       );
 
-      // If the caller explicitly supplied an idempotency key matching an ACTIVE reusable attempt, return it.
+      // If the caller explicitly supplied an idempotency key matching an ACTIVE reusable attempt
+      // with the EXACT same authoritative amount, return it.
       if (params.idempotencyKey) {
         const sameKey = attemptsRes.rows.find((a) => a.idempotency_key === params.idempotencyKey);
-        if (sameKey && sameKey.razorpay_order_id && sameKey.status === 'created') {
+        if (
+          sameKey &&
+          sameKey.razorpay_order_id &&
+          sameKey.status === 'created' &&
+          toPaise(Number(sameKey.amount)) === orderAmountPaise
+        ) {
           existingAttemptResult = {
             success: true,
             attemptId: sameKey.id,
             attemptNumber: sameKey.attempt_number,
             razorpayOrderId: sameKey.razorpay_order_id,
             razorpayKeyId: cfg.keyId,
-            amountPaise: Math.round(Number(order.total_amount) * 100),
+            amountPaise: orderAmountPaise,
           };
           await client.query('RELEASE SAVEPOINT sp_att_check');
           return;
@@ -447,20 +477,29 @@ export async function createPaymentAttemptForOrder(params: {
           await client.query('RELEASE SAVEPOINT sp_att_check');
           return;
         }
-        // Reuse an already-created, open Razorpay order for the same order instead of creating duplicates.
+        // Reuse an already-created, open Razorpay order ONLY if its amount matches the order's exact paise amount.
         if (latest.status === 'created' && latest.razorpay_order_id) {
-          existingAttemptResult = {
-            success: true,
-            attemptId: latest.id,
-            attemptNumber: latest.attempt_number,
-            razorpayOrderId: latest.razorpay_order_id,
-            razorpayKeyId: cfg.keyId,
-            amountPaise: Math.round(Number(order.total_amount) * 100),
-          };
-          await client.query('RELEASE SAVEPOINT sp_att_check');
-          return;
+          if (toPaise(Number(latest.amount)) === orderAmountPaise) {
+            existingAttemptResult = {
+              success: true,
+              attemptId: latest.id,
+              attemptNumber: latest.attempt_number,
+              razorpayOrderId: latest.razorpay_order_id,
+              razorpayKeyId: cfg.keyId,
+              amountPaise: orderAmountPaise,
+            };
+            await client.query('RELEASE SAVEPOINT sp_att_check');
+            return;
+          }
+          // Stale Razorpay order with mismatched amount: supersede it and create a fresh attempt.
+          await client.query(
+            `UPDATE public.payment_attempts
+             SET status = 'cancelled', error_description = 'Superseded due to order amount change', updated_at = NOW()
+             WHERE id = $1`,
+            [latest.id]
+          );
         }
-        // Previous attempt is failed/cancelled: start a strictly new attempt with a fresh unique key.
+        // Previous attempt is failed/cancelled/superseded: start a strictly new attempt with a fresh unique key.
         nextAttemptNumber = latest.attempt_number + 1;
       }
 

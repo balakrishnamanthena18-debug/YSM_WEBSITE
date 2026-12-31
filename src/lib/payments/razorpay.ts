@@ -255,6 +255,18 @@ async function safeRazorpayFetch(
   }
 }
 
+export function toPaise(amountInr: number): number | null {
+  if (typeof amountInr !== 'number' || !Number.isFinite(amountInr) || amountInr < 0) {
+    return null;
+  }
+  const scaled = amountInr * 100;
+  const rounded = Math.round(scaled);
+  if (!Number.isSafeInteger(rounded) || Math.abs(scaled - rounded) > 1e-6) {
+    return null;
+  }
+  return rounded;
+}
+
 export async function createGatewayOrder(params: {
   amountInr: number;
   receipt: string;
@@ -292,10 +304,11 @@ export async function createGatewayOrder(params: {
     };
   }
 
-  const amountPaise = Math.round(params.amountInr * 100);
-  if (!Number.isFinite(amountPaise) || amountPaise <= 0) {
+  const expectedPaise = toPaise(params.amountInr);
+  if (expectedPaise === null || expectedPaise <= 0) {
     return { ok: false, error: 'Invalid payable amount.' };
   }
+  const amountPaise = expectedPaise;
 
   const f = params.fetchImpl ?? fetch;
   const auth = Buffer.from(`${cfg.keyId}:${cfg.keySecret}`).toString('base64');
@@ -342,6 +355,23 @@ export async function createGatewayOrder(params: {
   }
 
   const data = (await res.json()) as GatewayOrderResult;
+  if (
+    typeof data?.amount !== 'number' ||
+    !Number.isInteger(data.amount) ||
+    data.amount !== amountPaise ||
+    typeof data?.currency !== 'string' ||
+    data.currency.trim().toUpperCase() !== 'INR'
+  ) {
+    console.error('[RAZORPAY_ORDER_AMOUNT_MISMATCH]', {
+      expectedPaise: amountPaise,
+      receivedPaise: data?.amount,
+      receivedCurrency: data?.currency,
+    });
+    return {
+      ok: false,
+      error: 'Payment amount mismatch detected with Razorpay. Please refresh checkout and try again.',
+    };
+  }
   return { ok: true, order: data };
 }
 

@@ -120,6 +120,16 @@ export async function processCheckoutAction(data: {
       };
     }
 
+    const expectedPaise = Math.round(created.totalAmount * 100);
+    if (attempt.amountPaise !== expectedPaise) {
+      return {
+        success: false,
+        orderId: created.orderId,
+        orderNumber: created.orderNumber,
+        error: 'Payment amount mismatch detected. Please refresh checkout and try again.',
+      };
+    }
+
     return {
       success: true,
       orderId: created.orderId,

@@ -72,15 +72,16 @@ export function CheckoutView({
     uncertain?: boolean;
   } | null>(null);
 
+  const couponDiscountAmount = appliedCoupon?.discount ?? 0;
+  const finalPayable = Math.max(0, cartTotal - couponDiscountAmount);
+  const expectedAmountPaise = Math.round(finalPayable * 100);
+
   const normalizedCoupon = (appliedCoupon?.code || '').trim().toUpperCase() || 'NONE';
   const idempotencyKey = useMemo(
     () =>
-      `chk_${authenticatedUser.id}_${cart.map((c) => c.courseId).sort().join('_')}_${normalizedCoupon}`,
-    [authenticatedUser.id, cart, normalizedCoupon]
+      `chk_${authenticatedUser.id}_${cart.map((c) => c.courseId).sort().join('_')}_${normalizedCoupon}_${expectedAmountPaise}`,
+    [authenticatedUser.id, cart, normalizedCoupon, expectedAmountPaise]
   );
-
-  const couponDiscountAmount = appliedCoupon?.discount ?? 0;
-  const finalPayable = Math.max(0, cartTotal - couponDiscountAmount);
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,6 +146,13 @@ export function CheckoutView({
             res.message ||
             'Order preserved as pending. Complete or retry payment from My Orders & Payments.',
         });
+        return;
+      }
+
+      if (res.amountPaise !== expectedAmountPaise) {
+        setError(
+          'Course pricing was updated since you opened checkout. Please refresh the page before paying.'
+        );
         return;
       }
 
