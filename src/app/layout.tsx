@@ -1,10 +1,12 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { siteConfig } from '@/data/site';
 import { CartProvider } from '@/context/CartContext';
 import { AppDialogProvider } from '@/components/ui/AppDialogProvider';
 import { LegacyHashRedirect } from '@/components/navigation/LegacyHashRedirect';
 import './globals.css';
+
+const SITE_URL = 'https://www.ysminfotech.com';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -20,8 +22,18 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: '#094860',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
-  title: `${siteConfig.name} | ${siteConfig.certification} IT Training & Professional Education`,
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `YSM INFOTECH | ${siteConfig.certification} IT Training & Professional Education`,
+    template: '%s | YSM INFOTECH',
+  },
   description: siteConfig.description,
   keywords: [
     'YSM Infotech',
@@ -35,6 +47,52 @@ export const metadata: Metadata = {
     'Microsoft Fabric Data Engineer',
     'Databricks',
   ],
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: SITE_URL,
+    siteName: 'YSM INFOTECH',
+    title: `YSM INFOTECH | ${siteConfig.certification} IT Training & Professional Education`,
+    description: siteConfig.description,
+    images: [
+      {
+        url: '/images/logo/ysm-brand-logo.png',
+        width: 1002,
+        height: 262,
+        alt: siteConfig.brand.logo.alt,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `YSM INFOTECH | ${siteConfig.certification} IT Training & Professional Education`,
+    description: siteConfig.description,
+    images: ['/images/logo/ysm-brand-logo.png'],
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  manifest: '/site.webmanifest',
 };
 
 export default function RootLayout({

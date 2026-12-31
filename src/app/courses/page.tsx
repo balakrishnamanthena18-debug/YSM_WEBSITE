@@ -6,14 +6,22 @@ import { CourseMarketplaceView } from '@/components/courses/CourseMarketplaceVie
 import { getPublishedCourses, getCategories } from '@/lib/db';
 
 export const metadata: Metadata = {
-  title: 'Course Marketplace & Professional Specializations | YSM Infotech',
+  title: 'Course Catalogue & Specializations',
   description:
-    'Browse and enroll in 13 industry-leading technology training programs in Artificial Intelligence, Data Analytics, Python, Cloud & DevOps, and Software Architecture.',
+    'Browse and enroll in industry-oriented technology training programs in Artificial Intelligence, Data Analytics, Python, Cloud & DevOps, and Software Architecture.',
+  alternates: { canonical: '/courses' },
   openGraph: {
-    title: 'Course Marketplace | YSM Infotech — ISO 9001:2015 Certified IT Academy',
+    title: 'Course Catalogue | YSM INFOTECH',
     description:
-      'Professional training programs with live interactive labs, 24/7 LMS curriculum access, and recognized certification.',
+      'Professional training programs with live interactive labs, 24/7 LMS curriculum access, and ISO 9001:2015 certification.',
+    url: 'https://www.ysminfotech.com/courses',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Course Catalogue | YSM INFOTECH',
+    description:
+      'Professional training programs with live interactive labs, 24/7 LMS curriculum access, and ISO 9001:2015 certification.',
   },
 };
 

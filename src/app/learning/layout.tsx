@@ -1,10 +1,15 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSessionWithStatus } from '@/lib/auth/session';
 import { logoutAction } from '@/app/actions/auth';
 import { Container } from '@/components/ui/Container';
 import { LearningHeaderNav } from '@/components/learning/LearningHeaderNav';
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function LearningPortalLayout({
   children,

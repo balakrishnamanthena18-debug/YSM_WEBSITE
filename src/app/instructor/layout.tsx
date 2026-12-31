@@ -1,6 +1,11 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { requireInstructorOrAdmin } from '@/lib/auth/authorization';
 import { InstructorSidebar } from '@/components/instructor/InstructorSidebar';
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export const dynamic = 'force-dynamic';
 

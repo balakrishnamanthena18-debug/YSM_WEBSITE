@@ -1,0 +1,41 @@
+# YSM INFOTECH
+
+> Live Training + E-Learning, hands-on practical labs, ISO 9001:2015 certification, and placement guidance in AI, Data Analytics, and Cloud Engineering.
+
+Official Website: https://www.ysminfotech.com
+Certification: ISO 9001:2015 Certified
+
+## Public Pages
+
+- [Homepage](https://www.ysminfotech.com/)
+- [Course Catalogue](https://www.ysminfotech.com/courses)
+- [E-Learning Programs](https://www.ysminfotech.com/e-learning)
+- [About YSM Infotech](https://www.ysminfotech.com/about)
+- [Contact Admissions & Support](https://www.ysminfotech.com/contact)
+
+## Training Programs
+
+- [Advanced Excel with AI](https://www.ysminfotech.com/courses/advanced-excel-with-ai)
+- [SQL](https://www.ysminfotech.com/courses/sql)
+- [Power BI with AI](https://www.ysminfotech.com/courses/power-bi-with-ai)
+- [Tableau](https://www.ysminfotech.com/courses/tableau)
+- [Data Analytics with Gen AI](https://www.ysminfotech.com/courses/data-analytics-gen-ai)
+- [Python for AI](https://www.ysminfotech.com/courses/python-for-ai)
+- [AI & Machine Learning](https://www.ysminfotech.com/courses/ai-ml)
+- [Data Science with Gen AI](https://www.ysminfotech.com/courses/data-science-with-gen-ai)
+- [AI Engineer](https://www.ysminfotech.com/courses/ai-engineer)
+- [Gen AI with Agentic AI](https://www.ysminfotech.com/courses/gen-ai-agentic-ai)
+- [Azure DevOps](https://www.ysminfotech.com/courses/azure-devops)
+- [Microsoft Fabric Data Engineer](https://www.ysminfotech.com/courses/microsoft-fabric-data-engineer)
+- [Databricks](https://www.ysminfotech.com/courses/databricks)
+
+## Contact
+
+- Email: info@ysminfotech.com
+- Phone / WhatsApp: +91 79977 91456
+- Inquiry Form: https://www.ysminfotech.com/contact
+
+## Notes
+
+- Private student, instructor, admin, checkout, and API routes are intentionally excluded from indexing.
+- Placement guidance is provided as support; no job or placement guarantees are stated.

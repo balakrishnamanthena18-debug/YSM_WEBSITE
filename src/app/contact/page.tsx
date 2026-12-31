@@ -5,14 +5,22 @@ import { ContactView } from '@/components/contact/ContactView';
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | YSM Infotech — ISO 9001:2015 Certified IT Training Academy',
+  title: 'Contact Us',
   description:
-    'Contact Our Support Team to Know What You Want. You are just a step away from us. Fill out our inquiry form or contact us directly via phone, WhatsApp, or email.',
+    'Contact our support and admissions team for course inquiries, curriculum details, and upcoming training schedules via phone, WhatsApp, or email.',
+  alternates: { canonical: '/contact' },
   openGraph: {
-    title: 'Contact Us | YSM Infotech',
+    title: 'Contact Us | YSM INFOTECH',
     description:
       'Contact our admissions and technical support team for course inquiries, curriculum syllabi, and upcoming cohort schedules.',
+    url: 'https://www.ysminfotech.com/contact',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Contact Us | YSM INFOTECH',
+    description:
+      'Contact our admissions and technical support team for course inquiries, curriculum syllabi, and upcoming cohort schedules.',
   },
 };
 

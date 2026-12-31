@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getAppBaseUrl } from '@/lib/email/mailer';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getAppBaseUrl() || 'https://ysminfotech.com';
+  const baseUrl = getAppBaseUrl() || 'https://www.ysminfotech.com';
 
   return {
     rules: [
@@ -12,6 +12,8 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/admin',
           '/admin/',
+          '/instructor',
+          '/instructor/',
           '/learning',
           '/learning/',
           '/api/',
@@ -21,9 +23,13 @@ export default function robots(): MetadataRoute.Robots {
           '/register',
           '/forgot-password',
           '/reset-password',
+          '/activate-account',
+          '/elearning',
+          '/verify',
         ],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

@@ -57,7 +57,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#0078D4]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/azure.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/azure.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -68,7 +68,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#3776AB]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/python.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/python.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -91,7 +91,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#FF3621]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/images/program-logos/databricks.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/images/program-logos/databricks.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -102,7 +102,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#107C41]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/excel.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/excel.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -113,7 +113,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#D97706]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/powerbi.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/powerbi.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -124,7 +124,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#E97627]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/tableau.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/tableau.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -135,7 +135,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#336791]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/postgresql.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/postgresql.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -146,7 +146,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#00758F]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/mysql.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/mysql.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -157,7 +157,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#10A37F]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/openai.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/openai.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -168,7 +168,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#EE4C2C]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/pytorch.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/pytorch.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -179,7 +179,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#FF6F00]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/tensorflow.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/tensorflow.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -205,7 +205,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#2496ED]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/docker.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/docker.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -216,7 +216,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#326CE5]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/kubernetes.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/kubernetes.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -227,7 +227,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#844FBA]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/terraform.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/terraform.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 
@@ -252,7 +252,7 @@ export const TECH_LOGOS: TechLogoItem[] = [
     hoverColor: 'hover:text-[#062C3C]',
     renderIcon: () => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/logos/tools/github.svg" alt="" className="w-5 h-5 object-contain shrink-0" />
+      <img src="/logos/tools/github.svg" alt="" aria-hidden="true" className="w-5 h-5 object-contain shrink-0" />
     ),
   },
 ];

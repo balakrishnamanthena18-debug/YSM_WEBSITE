@@ -10,14 +10,22 @@ import { AboutClosingCTA } from '@/components/about/AboutClosingCTA';
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'About Us | YSM Infotech — ISO 9001:2015 Certified IT Training Academy',
+  title: 'About Us',
   description:
     'Learn about YSM Infotech, an ISO 9001:2015 certified IT training organization committed to practical, industry-aligned technology courses, expert instructors, and student career advancement.',
+  alternates: { canonical: '/about' },
   openGraph: {
-    title: 'About Us | YSM Infotech',
+    title: 'About Us | YSM INFOTECH',
     description:
-      'ISO 9001:2015 Certified IT Training Academy in Hyderabad providing practical, real-world tech education in Cloud, Data, and Software Engineering.',
+      'ISO 9001:2015 Certified IT Training Academy providing practical, real-world tech education in Cloud, Data, and Software Engineering.',
+    url: 'https://www.ysminfotech.com/about',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About Us | YSM INFOTECH',
+    description:
+      'ISO 9001:2015 Certified IT Training Academy providing practical, real-world tech education in Cloud, Data, and Software Engineering.',
   },
 };
 

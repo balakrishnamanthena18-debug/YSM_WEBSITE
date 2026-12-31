@@ -10,6 +10,8 @@ import { WhyYSMSection } from '@/components/WhyYSMSection';
 import { MotivationSection } from '@/components/MotivationSection';
 import { ContactSection } from '@/components/ContactSection';
 import { Footer } from '@/components/Footer';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { siteConfig } from '@/data/site';
 import { getPublishedPlacements } from '@/lib/placements/placement-queries';
 
 export const revalidate = 60;
@@ -19,6 +21,48 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen flex flex-col text-[#062C3C] bg-white">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Organization',
+              '@id': 'https://www.ysminfotech.com/#organization',
+              name: siteConfig.name,
+              url: 'https://www.ysminfotech.com',
+              logo: 'https://www.ysminfotech.com/images/logo/ysm-brand-logo.png',
+              email: siteConfig.contact.email,
+              telephone: siteConfig.contact.phone,
+              sameAs: [
+                siteConfig.socialLinks.facebook,
+                siteConfig.socialLinks.instagram,
+                siteConfig.socialLinks.linkedin,
+              ],
+            },
+            {
+              '@type': 'EducationalOrganization',
+              '@id': 'https://www.ysminfotech.com/#educational-organization',
+              name: siteConfig.name,
+              url: 'https://www.ysminfotech.com',
+              description: siteConfig.description,
+              logo: 'https://www.ysminfotech.com/images/logo/ysm-brand-logo.png',
+              parentOrganization: {
+                '@id': 'https://www.ysminfotech.com/#organization',
+              },
+            },
+            {
+              '@type': 'WebSite',
+              '@id': 'https://www.ysminfotech.com/#website',
+              url: 'https://www.ysminfotech.com',
+              name: 'YSM INFOTECH',
+              description: siteConfig.description,
+              publisher: {
+                '@id': 'https://www.ysminfotech.com/#organization',
+              },
+            },
+          ],
+        }}
+      />
       <HashRedirectHandler />
       {/* 1. Editorial Hero Stage with Refined Navbar & Asymmetric Hero */}
       <div className="flex flex-col bg-[#FAF8F4]">

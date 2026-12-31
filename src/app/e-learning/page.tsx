@@ -10,14 +10,22 @@ import { ELearningClosingCTA } from '@/components/elearning/ELearningClosingCTA'
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'E-Learning Programs & Digital Tech Training | YSM Infotech',
+  title: 'E-Learning Programs',
   description:
     'Empowering your future through digital learning. Industry-oriented online technology training with live sessions, 24/7 LMS access, practical labs, and ISO 9001:2015 certification.',
+  alternates: { canonical: '/e-learning' },
   openGraph: {
-    title: 'E-Learning Programs | YSM Infotech — ISO 9001:2015 Certified IT Academy',
+    title: 'E-Learning Programs | YSM INFOTECH',
     description:
-      'Explore 13 specialized digital training tracks in AI, Machine Learning, Data Analytics, Cloud & DevOps, and Software Architecture.',
+      'Explore specialized digital training tracks in AI, Machine Learning, Data Analytics, Cloud & DevOps, and Software Architecture.',
+    url: 'https://www.ysminfotech.com/e-learning',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'E-Learning Programs | YSM INFOTECH',
+    description:
+      'Explore specialized digital training tracks in AI, Machine Learning, Data Analytics, Cloud & DevOps, and Software Architecture.',
   },
 };
 

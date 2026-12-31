@@ -3,8 +3,8 @@ import { getAllCourseSlugs } from '@/data/courses';
 import { getAppBaseUrl } from '@/lib/email/mailer';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = getAppBaseUrl() || 'https://ysminfotech.com';
-  const lastModified = new Date('2026-12-25T00:00:00.000Z');
+  const baseUrl = getAppBaseUrl() || 'https://www.ysminfotech.com';
+  const lastModified = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified, changeFrequency: 'weekly', priority: 1.0 },

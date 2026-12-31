@@ -8,6 +8,7 @@ import {
 import { getCourseBySlug as getDbCourseBySlug } from '@/lib/db';
 import { isApprovedCourse } from '@/lib/catalog/approved-courses';
 import { CourseDetailView } from '@/components/courses/CourseDetailView';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { DetailedCourse } from '@/data/courses/types';
 
 interface PageProps {
@@ -38,26 +39,30 @@ export async function generateMetadata({
       : `${course.title} professional training program at YSM Infotech.`;
 
   return {
-    title: `${course.title} Training & Certification | YSM Infotech`,
+    title: `${course.title} Training & Certification`,
     description,
     keywords: [
       course.title,
       'YSM Infotech',
       'ISO 9001:2015 certified IT training',
-      'Hyderabad tech academy',
       ...course.highlights.slice(0, 6),
       ...course.careerRoles.slice(0, 4),
     ],
     openGraph: {
-      title: `${course.title} | YSM Infotech`,
+      title: `${course.title} | YSM INFOTECH`,
       description,
-      url: `https://ysminfotech.com/courses/${course.slug}`,
-      siteName: 'YSM Infotech',
+      url: `https://www.ysminfotech.com/courses/${course.slug}`,
+      siteName: 'YSM INFOTECH',
       locale: 'en_IN',
-      type: 'article',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${course.title} | YSM INFOTECH`,
+      description,
     },
     alternates: {
-      canonical: `https://ysminfotech.com/courses/${course.slug}`,
+      canonical: `https://www.ysminfotech.com/courses/${course.slug}`,
     },
   };
 }
@@ -123,6 +128,27 @@ export default async function CoursePage({ params }: PageProps) {
       };
 
   const related = getRelatedCourses(slug, 3);
+  const courseDescription =
+    mergedCourse.overviewParagraphs?.[0] ||
+    `${mergedCourse.title} professional training program at YSM Infotech.`;
 
-  return <CourseDetailView course={mergedCourse} relatedCourses={related} />;
+  return (
+    <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Course',
+          name: mergedCourse.title,
+          description: courseDescription,
+          url: `https://www.ysminfotech.com/courses/${mergedCourse.slug}`,
+          provider: {
+            '@type': 'EducationalOrganization',
+            name: 'YSM Infotech',
+            url: 'https://www.ysminfotech.com',
+          },
+        }}
+      />
+      <CourseDetailView course={mergedCourse} relatedCourses={related} />
+    </>
+  );
 }

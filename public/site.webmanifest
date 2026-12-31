@@ -1,0 +1,21 @@
+{
+  "name": "YSM INFOTECH",
+  "short_name": "YSM INFOTECH",
+  "description": "Live Training + E-Learning, hands-on practical labs, ISO 9001:2015 certification, and placement guidance in AI, Data Analytics, and Cloud Engineering.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#094860",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
